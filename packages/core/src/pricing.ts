@@ -10,6 +10,11 @@ export interface Price {
 }
 
 export const DEFAULT_PRICES: Price[] = [
+  { match: 'fable-5-[12]|mythos-5-2', input: 8, output: 40, cacheRead: 0.2, cacheWrite: 10 },
+  { match: 'fable|mythos', input: 10, output: 50, cacheRead: 1, cacheWrite: 12.5 },
+  { match: 'opus-5-5', input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
+  { match: 'sonnet-5', input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
+  { match: 'haiku-5', input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
   { match: 'opus-4-[01]|opus-4$|claude-3-opus', input: 15, output: 75, cacheRead: 1.5, cacheWrite: 18.75 },
   { match: 'opus', input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
   { match: 'sonnet', input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 },

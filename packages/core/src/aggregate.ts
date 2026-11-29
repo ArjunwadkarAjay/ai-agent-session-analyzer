@@ -134,8 +134,23 @@ export function aggregate(sessions: Session[], metrics?: Map<string, SessionMetr
     errorProneTools,
     patterns,
     candidates: skillCandidates(multi(cmds), multi(prompts), errorProneTools, sessions.length),
-    daily: [...days.values()].filter((d) => d.day !== 'unknown').sort((a, b) => a.day.localeCompare(b.day)).map((d) => ({ day: d.day, sessions: d.sessions, tokens: d.tokens, cost: d.cost, score: Math.round(d.scoreSum / d.sessions) })),
+    daily: fillDays([...days.values()].filter((d) => d.day !== 'unknown').sort((a, b) => a.day.localeCompare(b.day)).map((d) => ({ day: d.day, sessions: d.sessions, tokens: d.tokens, cost: d.cost, score: Math.round(d.scoreSum / d.sessions) }))),
   };
+}
+
+/** Insert zero rows for missing days (up to 180) so time charts stay continuous. */
+function fillDays(rows: Aggregate['daily']): Aggregate['daily'] {
+  if (rows.length < 2) return rows;
+  const out: Aggregate['daily'] = [];
+  const by = new Map(rows.map((r) => [r.day, r]));
+  const start = Date.parse(rows[0].day + 'T00:00:00Z');
+  const end = Date.parse(rows[rows.length - 1].day + 'T00:00:00Z');
+  if ((end - start) / 864e5 > 180) return rows;
+  for (let t = start; t <= end; t += 864e5) {
+    const day = new Date(t).toISOString().slice(0, 10);
+    out.push(by.get(day) ?? { day, sessions: 0, tokens: 0, cost: 0, score: NaN });
+  }
+  return out;
 }
 
 function slug(s: string) {
