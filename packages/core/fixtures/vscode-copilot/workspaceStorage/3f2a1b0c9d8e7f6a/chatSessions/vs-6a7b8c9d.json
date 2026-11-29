@@ -1,0 +1,100 @@
+{
+ "version": 3,
+ "requesterUsername": "dev",
+ "responderUsername": "GitHub Copilot",
+ "sessionId": "vs-6a7b8c9d",
+ "creationDate": 1795597920000,
+ "lastMessageDate": 1795598160000,
+ "requests": [
+  {
+   "requestId": "request_1",
+   "timestamp": 1795597921000,
+   "modelId": "copilot/gpt-5",
+   "message": {
+    "text": "Why does useEffect in Profile.tsx run twice?",
+    "parts": []
+   },
+   "response": [
+    {
+     "value": "In development, React 18 **StrictMode** intentionally mounts components twice to surface side-effects. It does not happen in production builds."
+    }
+   ],
+   "result": {
+    "timings": {
+     "firstProgress": 900,
+     "totalElapsed": 5200
+    },
+    "metadata": {
+     "toolCallRounds": [
+      {
+       "response": "",
+       "toolCalls": [
+        {
+         "name": "read_file",
+         "arguments": "{\"filePath\":\"/Users/dev/code/app/src/Profile.tsx\",\"startLine\":1,\"endLine\":80}",
+         "id": "tc_v1"
+        }
+       ]
+      },
+      {
+       "response": "In development, React 18 **StrictMode** intentionally mounts components twice to surface side-effects. It does not happen in production builds.",
+       "toolCalls": []
+      }
+     ],
+     "toolCallResults": {
+      "tc_v1": {
+       "content": [
+        {
+         "value": "useEffect(() => { fetchProfile() }, [])"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "requestId": "request_2",
+   "timestamp": 1795598040000,
+   "modelId": "copilot/gpt-5",
+   "message": {
+    "text": "Make the fetch idempotent with an AbortController",
+    "parts": []
+   },
+   "response": [],
+   "result": {
+    "timings": {
+     "firstProgress": 1200,
+     "totalElapsed": 21000
+    },
+    "metadata": {
+     "toolCallRounds": [
+      {
+       "response": "I'll update the effect.",
+       "toolCalls": [
+        {
+         "name": "replace_string_in_file",
+         "arguments": "{\"filePath\":\"/Users/dev/code/app/src/Profile.tsx\",\"oldString\":\"useEffect(() => { fetchProfile() }, [])\",\"newString\":\"useEffect(() => { const ac = new AbortController(); fetchProfile(ac.signal); return () => ac.abort() }, [])\"}",
+         "id": "tc_v2"
+        }
+       ]
+      },
+      {
+       "response": "Updated the effect to create an `AbortController` and abort on cleanup, so the duplicate StrictMode mount cancels the first request.",
+       "toolCalls": []
+      }
+     ],
+     "toolCallResults": {
+      "tc_v2": {
+       "content": [
+        {
+         "value": "The file was updated successfully."
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

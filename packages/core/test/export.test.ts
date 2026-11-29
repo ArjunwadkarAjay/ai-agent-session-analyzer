@@ -1,0 +1,73 @@
+import { describe, it, expect } from 'vitest';
+import { parseAgentFiles, sessionToHtml, importFile, memoryFile, toOtlp, sessionSummary, summaryMailto, computeMetrics, redactText, aggregate, normalizeEval, extractJson, judgePrompt, applyWal } from '../src';
+import { loadDir, loadSqlJs } from './helpers';
+
+describe('exports', () => {
+  it('HTML export round-trips through import', async () => {
+    const { sessions } = await parseAgentFiles('claude-code', loadDir('claude-code'));
+    const html = sessionToHtml(sessions[0]);
+    expect(html).toContain('<!doctype html>');
+    const back = await importFile(memoryFile('x.html', html));
+    expect(back.format).toBe('html');
+    expect(back.sessions[0]).toEqual(sessions[0]);
+  });
+  it('OTLP export uses GenAI semconv and round-trips', async () => {
+    const { sessions } = await parseAgentFiles('codex', loadDir('codex'));
+    const doc = toOtlp(sessions);
+    const spans = doc.resourceSpans[0].scopeSpans[0].spans;
+    const ops = spans.map((s: any) => s.attributes.find((a: any) => a.key === 'gen_ai.operation.name')?.value.stringValue).filter(Boolean);
+    expect(ops).toContain('invoke_agent');
+    expect(ops).toContain('chat');
+    expect(ops).toContain('execute_tool');
+    const back = await importFile(memoryFile('trace.json', JSON.stringify(doc)));
+    expect(back.format).toBe('otlp');
+    expect(back.sessions[0].id).toBe(sessions[0].id);
+  });
+  it('summary mailto fits QR budget', async () => {
+    const { sessions } = await parseAgentFiles('claude-code', loadDir('claude-code'));
+    const m = computeMetrics(sessions[0]);
+    const body = sessionSummary(sessions[0], m, { appUrl: 'https://example.github.io/app' });
+    expect(body).toContain('Quality score');
+    const url = summaryMailto('Agent session', body + '\n' + 'x'.repeat(5000));
+    expect(url.length).toBeLessThanOrEqual(1800);
+    expect(url.startsWith('mailto:?subject=')).toBe(true);
+  });
+  it('redacts secrets', () => {
+    const t = redactText('key sk-ant-api03-abcdefghijklmnopqrstuv and token=hunter2hunter2 at /Users/alice/x', { secrets: true, homePaths: true });
+    expect(t).not.toContain('sk-ant-api03');
+    expect(t).not.toContain('hunter2');
+    expect(t).toContain('/Users/<user>/x');
+  });
+});
+
+describe('aggregate & evals', () => {
+  it('mines patterns across sessions', async () => {
+    const all = [
+      ...(await parseAgentFiles('claude-code', loadDir('claude-code'))).sessions,
+      ...(await parseAgentFiles('codex', loadDir('codex'))).sessions,
+      ...(await parseAgentFiles('opencode', loadDir('opencode'), { loadSqlJs })).sessions,
+    ];
+    const agg = aggregate(all);
+    expect(agg.sessions).toBe(4);
+    expect(agg.byProject.length).toBe(4);
+    expect(agg.errorProneTools[0].name).toBe('Bash');
+    const twice = aggregate([...all, ...all.map((s) => ({ ...s, id: s.id + ':copy' }))]);
+    expect(twice.patterns.some((p) => p.key === 'npm test' && p.sessions.length === 2)).toBe(true);
+    expect(twice.candidates.some((c) => c.name === 'run-project-tests')).toBe(true);
+  });
+  it('parses judge output', async () => {
+    const raw = extractJson('Sure!\n```json\n{"overall": 72, "verdict":"partial","summary":"ok","criteria":[{"id":"correctness","score":4,"rationale":"tests pass"}],"failureModes":[{"label":"no_verification","severity":"low"}]}\n```');
+    const e = normalizeEval(raw, 'test');
+    expect(e.overall).toBe(72);
+    expect(e.criteria[0].score).toBe(4);
+    const { sessions } = await parseAgentFiles('codex', loadDir('codex'));
+    expect(judgePrompt(sessions[0])).toContain('[#');
+  });
+  it('applyWal is a no-op without a wal and flips journal mode', () => {
+    const db = new Uint8Array(4096);
+    db[18] = 2;
+    db[19] = 2;
+    const out = applyWal(db, null);
+    expect(out[18]).toBe(1);
+  });
+});
