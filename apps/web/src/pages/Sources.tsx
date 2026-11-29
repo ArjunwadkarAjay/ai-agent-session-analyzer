@@ -11,6 +11,8 @@ import { CopyButton } from '@/components/content';
 import { filesFromInput, filesFromZip, filesFromDrop, fileToSource } from '@/lib/fs';
 import { cn, supportsDirectoryPicker } from '@/lib/utils';
 import { lsGet, lsSet } from '@/lib/db';
+import { bridge } from '@/lib/bridge';
+import { memoryFile } from '@asa/core';
 
 const OS_LABEL: Record<OS, string> = { macos: 'macOS', windows: 'Windows', linux: 'Linux' };
 
@@ -222,6 +224,25 @@ function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)
         <Button size="sm" variant={fsApi ? 'outline' : 'default'} onClick={() => inputRef.current?.click()} disabled={!!busy}>
           <FolderInput /> {fsApi ? 'Upload folder' : 'Choose folder'}
         </Button>
+        {bridge.connected && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!!busy}
+            onClick={async () => {
+              try {
+                const files = await bridge.readSessions(loc.agent);
+                const src = files.map((f) => memoryFile(f.path, Uint8Array.from(atob(f.b64), (c) => c.charCodeAt(0))));
+                const n = await useStore.getState().addFiles(loc.agent, src, `${loc.agent} (via bridge)`);
+                toast.success(`${n} sessions loaded via bridge`);
+              } catch (e: any) {
+                toast.error('Bridge read failed', { description: e.message });
+              }
+            }}
+          >
+            <Plug /> Load via bridge
+          </Button>
+        )}
         <input ref={inputRef} type="file" className="hidden" onChange={onFallback} {...({ webkitdirectory: '', directory: '' } as any)} multiple />
       </div>
     </div>

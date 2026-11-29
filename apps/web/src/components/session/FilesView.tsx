@@ -36,7 +36,12 @@ export function FilesView({ session, onOpen }: { session: Session; onOpen: (id: 
     const ps = files.map((f) => f.path);
     if (ps.length < 2) return '';
     let pre = ps[0];
-    for (const p of ps) while (!p.startsWith(pre)) pre = pre.slice(0, pre.lastIndexOf('/', pre.length - 2) + 1);
+    for (const p of ps) {
+      while (pre && !p.startsWith(pre)) {
+        const cut = pre.lastIndexOf('/', pre.length - 2);
+        pre = cut > 0 ? pre.slice(0, cut + 1) : '';
+      }
+    }
     return pre.includes('/') ? pre : '';
   }, [files]);
 

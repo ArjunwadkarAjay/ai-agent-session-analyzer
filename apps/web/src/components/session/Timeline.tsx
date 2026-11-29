@@ -83,7 +83,7 @@ export function Timeline({ root, onSelect, selectedId }: { root: Span; onSelect:
         <div className="relative min-w-[720px]">
           <div className="sticky top-0 z-10 grid grid-cols-[260px_1fr] border-b border-border bg-card text-[10px] text-muted-foreground">
             <div className="px-3 py-1.5">Span</div>
-            <div className="relative h-6">
+            <div className="relative mr-8 h-6">
               {Array.from({ length: ticks + 1 }, (_, i) => (
                 <span key={i} className="absolute top-1.5 -translate-x-1/2 tabular-nums" style={{ left: `${(i / ticks) * 100}%` }}>
                   {fmtDuration((scale.total * i) / ticks) === '–' ? '0s' : fmtDuration((scale.total * i) / ticks)}
@@ -103,7 +103,7 @@ export function Timeline({ root, onSelect, selectedId }: { root: Span; onSelect:
                   {s.kind === 'tool' ? <KindIcon kind={s.toolKind ?? 'other'} className="size-4 [&_svg]:size-2.5" /> : <span className="size-2 shrink-0 rounded-full" style={{ background: color }} />}
                   <span className={cn('truncate', s.kind === 'tool' && 'font-mono text-[11px]')}>{s.name}</span>
                 </button>
-                <div className="relative">
+                <div className="relative mr-8">
                   {i % 2 === 0 && <div className="absolute inset-0 bg-muted/30" />}
                   {scale.breaks.map((b) => (
                     <div key={b} className="absolute inset-y-0 w-px border-l border-dashed border-border" style={{ left: `${(b / scale.total) * 100}%` }} />
@@ -112,7 +112,7 @@ export function Timeline({ root, onSelect, selectedId }: { root: Span; onSelect:
                     onClick={() => onSelect(s.id)}
                     onMouseMove={(e) => setHover({ span: s, x: e.clientX, y: e.clientY })}
                     className={cn('absolute top-1/2 h-3 -translate-y-1/2 cursor-pointer rounded-[4px] ring-2 ring-card', s.status === 'error' && 'outline outline-2 outline-critical')}
-                    style={{ left: `${left}%`, width: `max(6px, ${right - left}%)`, background: color }}
+                    style={{ left: `min(${left}%, calc(100% - 6px))`, width: `max(6px, ${right - left}%)`, background: color }}
                     aria-label={`${s.name} ${s.end && s.start ? fmtDuration(s.end - s.start) : ''}`}
                   />
                 </div>
