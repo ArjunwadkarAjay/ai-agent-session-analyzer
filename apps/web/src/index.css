@@ -460,3 +460,10 @@ code,
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+/* user-authored text (titles, prompts, model output) takes its direction from its own content */
+.auto-dir,
+.prose-asa {
+  unicode-bidi: plaintext;
+  text-align: start;
+}

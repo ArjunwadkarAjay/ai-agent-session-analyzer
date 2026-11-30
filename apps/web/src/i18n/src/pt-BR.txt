@@ -1,0 +1,680 @@
+## app
+Analisador de sessões
+para agentes de programação com IA
+Carregando…
+Somente local
+Seus dados ficam neste dispositivo
+Os arquivos de sessão são lidos no seu navegador e guardados no IndexedDB. Não há servidor: nada é enviado, a menos que você use uma chave de API ou compartilhe uma exportação.
+## nav
+Explorar
+Analisar
+Dados
+Começar
+Sessões
+Painel
+Comparar
+Laboratório de agentes
+Metodologia
+Fontes de dados
+Importar e compartilhar
+Configurações
+Recolher barra lateral
+Expandir barra lateral
+Abrir menu
+Buscar sessões…
+Atalhos de teclado
+## palette
+Busque sessões, páginas e ações…
+Nenhum resultado.
+Páginas
+Ações
+Sessões
+Tema: {{mode}}
+Destaque: {{accent}}
+Idioma: {{name}}
+## shortcuts
+Atalhos de teclado
+Abrir a paleta de comandos
+Ir para sessões
+Ir para o painel
+Ir para comparar
+Ir para o laboratório de agentes
+Ir para fontes de dados
+Mostrar esta ajuda
+Navegar entre spans
+Recolher / expandir span
+depois
+## appearance
+Aparência e idioma
+Modo
+Claro
+Escuro
+Sistema
+Cor de destaque
+Cantos
+Retos
+Padrão
+Arredondados
+Idioma
+Pré-visualização
+Grafite
+Verde-azulado
+Azul
+Âmbar
+Rosa
+Violeta
+## common
+Cancelar
+Fechar
+Salvar
+Redefinir
+Copiar
+Copiado
+Baixar
+Abrir
+Remover
+Limpar
+Todas
+Nenhuma
+Adicionar
+Buscar
+Filtrar…
+Mais ações
+Voltar
+Anterior
+Próximo
+Importar
+Ver
+Instalar
+Tentar novamente
+Pronto
+Não configurado
+{{count}} sessão
+{{count}} sessões
+{{count}} arquivo
+{{count}} arquivos
+{{count}} com falha
+{{count}} negadas
+estimado
+informado
+desconhecido
+–
+## start
+Entenda como seus agentes de programação realmente trabalham
+Conecte os logs de sessão do Claude Code, Codex, OpenCode, Pi ou Copilot, explore cada chamada ao modelo e às ferramentas, meça a qualidade e deixe seu próprio agente sugerir melhorias.
+Conecte seus agentes
+Conceda acesso de leitura à pasta de sessões de cada agente ou solte arquivos exportados.
+Explore uma sessão
+Trace, linha do tempo, conversa, arquivos e métricas de cada execução.
+Analise com seu agente
+Avalie a qualidade e receba dicas de otimização e skills recomendadas.
+Conectar agentes
+Testar com sessões de exemplo
+Importar um relatório compartilhado
+Tudo roda no seu navegador. Sem conta e sem servidor.
+## sources
+Fontes de dados
+Escolha os agentes que você usa e conceda acesso às pastas de sessões deles. As sessões são processadas localmente em um formato de trace único.
+Agentes a acompanhar
+Selecione um ou mais agentes. Os caminhos são exibidos para o seu sistema operacional.
+Caminhos para
+Este navegador não consegue manter o acesso a pastas
+Chrome, Edge, Arc e Brave permitem verificar de novo com um clique. Aqui você ainda pode escolher uma pasta ou soltar arquivos ou um .zip; tudo fica local.
+Pasta de sessões
+Também
+Conceder acesso à pasta
+Enviar pasta
+Escolher pasta
+Carregar pela ponte
+Copiar caminho
+Copiar comando
+Local personalizado? Verifique ${{env}}.
+Não conectado
+{{count}} sessões · verificado {{when}}
+Precisa de permissão
+Fontes conectadas
+Ainda não há fontes. Conceda uma pasta acima, solte arquivos ou carregue os exemplos.
+Verificar a pasta novamente
+Permitir
+Conceder acesso de novo e verificar
+Remover a fonte e suas sessões
+{{count}} aviso(s)
+{{agent}}: {{count}} sessões carregadas
+Nenhum arquivo de sessão encontrado nessa pasta
+Não foi possível abrir a pasta
+Carregar sessões de exemplo
+{{count}} sessões de exemplo carregadas
+Ver {{count}} sessões
+pasta
+arquivos
+exemplos
+importação
+ponte
+## drop
+Solte arquivos de sessão, pastas, um .zip ou um relatório exportado
+Detecta automaticamente Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, chat do VS Code e gravações ACP, além de exportações .html / .asa.json / OTLP deste app.
+Escolher arquivos
+Usar a ponte local
+{{count}} sessão importada
+{{count}} sessões importadas
+{{count}} arquivo(s) ignorado(s)
+Nada foi importado
+## sessions
+Sessões
+{{shown}} de {{total}} sessões de {{agents}} agentes
+Buscar título, projeto, modelo…
+Todos os projetos
+Qualquer nota
+Nota ≥ {{n}}
+Limpar filtros
+Nenhuma sessão corresponde a esses filtros
+Tente remover um filtro ou buscar outra coisa.
+Ainda não há sessões
+Conecte a pasta de sessões de um agente, solte arquivos ou carregue os exemplos incluídos para conhecer o visualizador.
+Sessão
+Início
+Tempo
+Ferramentas
+Tokens
+Custo
+Nota
+loop
+Selecionar para comparar
+{{count}} selecionada
+{{count}} selecionadas
+Comparar
+Apagar todos os dados locais
+Remover todas as sessões deste navegador? Os arquivos no disco não são alterados.
+Estimado a partir dos tokens × preços de tabela (Configurações → Preços)
+Informado pelo agente
+Selecione de 2 a 4 sessões para comparar
+## detail
+Sessão não encontrada
+Ela pode ter sido removida, ou sua fonte não foi carregada neste navegador.
+Voltar para sessões
+Exportar e compartilhar
+Adicionar à comparação
+Remover da comparação
+Analisar com meu agente
+Baixar JSON
+Remover deste navegador
+Duração
+Tokens
+Custo
+Ferramentas
+Nota de qualidade (heurística)
+Juiz LLM: {{verdict}}
+Trace
+Linha do tempo
+Conversa
+Arquivos
+Métricas
+Avaliações
+Insights
+## trace
+Filtrar spans…
+Todos
+Erros
+Expandir tudo
+Recolher turnos
+{{count}} spans · ↑↓ mover · ←→ recolher
+sessão
+turno
+chamada ao modelo
+ferramenta
+subagente
+compactação
+sistema
+plano
+chamada ao modelo
+Filhos
+Prompt do usuário
+Agente
+Diretório de trabalho
+Branch do Git
+Modelos
+Versão do agente
+Arquivo de origem
+Ramificações
+Entrada
+sem cache
+Leitura de cache
+escrita
+Saída
+raciocínio
+Raciocínio
+Resposta
+Sem saída de texto. Esta chamada só pediu ferramentas ({{count}}).
+Chamadas de ferramentas solicitadas
+Saída (erro)
+saída {{code}}
+Subagente com {{count}} eventos. Expanda-o na árvore para ver as próprias chamadas.
+O agente compactou o contexto aqui. Detalhes anteriores podem ter se perdido.
+Resumo mantido
+Contexto injetado
+Redimensionar painéis
+Span anterior
+Próximo span
+## timeline
+Comprimir pausas maiores que {{s}} s
+Span
+{{count}} spans · tempo real {{time}}
+Esta sessão não tem carimbos de data e hora, então não há linha do tempo para desenhar.
+instantâneo
+## conversation
+Usuário
+Agente
+Tarefa do agente principal
+Contexto injetado
+Mostrar {{count}} mensagem(ns) de contexto injetado
+Ocultar contexto injetado
+Subagente: {{title}}
+{{count}} eventos
+Contexto compactado
+Plano
+Abrir no trace
+Expandir chamadas de ferramentas
+Recolher chamadas de ferramentas
+## files
+Nenhum arquivo alterado
+O agente não informou caminhos de arquivo nesta sessão.
+Filtrar {{count}} arquivos…
+{{reads}} leituras/buscas · {{edits}} edições
+Muitas alterações: editado várias vezes
+## metrics
+Duração
+ativo {{time}}
+O tempo ativo exclui pausas maiores que 5 minutos.
+Tokens
+{{pct}} de acertos de cache
+Custo
+Os custos estimados usam a tabela de preços editável nas Configurações.
+Chamadas de ferramentas
+Arquivos editados
+{{count}} lidos
+Testes / builds
+verificado após a última edição
+não verificado após a última edição
+Nota de qualidade · {{score}}/100
+Heurísticas determinísticas. Os pesos podem ser editados nas Configurações.
+Tokens por chamada ao modelo
+Lado da entrada: sem cache, leitura e escrita de cache
+Tokens de saída por chamada
+Entrada
+Saída
+Nenhum uso de tokens registrado.
+Chamada nº {{n}}
+Distribuição por etapa
+Parcela de chamadas por etapa (buscar → ler → editar → executar)
+Ler antes de editar
+primeira edição após {{time}}
+Atritos e riscos
+Loops de chamadas repetidas
+Cadeias de novas tentativas após falha
+Correções do usuário
+Interrupções
+Compactações de contexto
+Erros de API / sistema
+Alterações repetidas
+Arquivos mais editados
+Nenhuma edição.
+Ferramentas
+Chamadas e falhas por ferramenta
+Ferramenta
+Tipo
+Chamadas
+Falhas
+Taxa de erro
+Buscar
+Ler
+Editar
+Executar
+Outros
+Geral
+Confiabilidade
+Eficiência
+Processo
+Autonomia
+Juiz
+Penaliza chamadas com falha, erros de API, cadeias de novas tentativas e chamadas idênticas repetidas.
+Recompensa acertos de cache; penaliza loops, muitas alterações, cadeias de ferramentas muito longas e compactações.
+Recompensa ler antes de editar, verificar com testes ou builds após a última edição e manter um plano.
+Penaliza correções, interrupções e permissões negadas: quanta orientação foi necessária.
+leitura de cache
+escrita de cache
+sem cache
+saída
+## evals
+LLM como juiz
+Dá notas de 1 a 5 para 7 critérios, emite um veredito e identifica modos de falha. As justificativas citam ids de eventos que você pode clicar para ver as evidências.
+Avaliar com meu agente
+Avaliar com chave de API
+Adicione uma chave de API no laboratório de agentes
+Ainda não avaliada
+Rode o juiz com sua chave de API ou envie para seu agente local pelo laboratório de agentes.
+Conecte seu agente de programação local no laboratório de agentes (sem chave de API) ou adicione uma chave lá.
+Abrir laboratório de agentes
+Modos de falha
+Sugestões
+Veredito do juiz: {{verdict}} ({{score}}/100)
+A avaliação falhou
+sucesso
+parcial
+fracasso
+desconhecido
+Conclusão da tarefa
+Correção
+Eficiência
+Seguimento de instruções
+Uso de ferramentas
+Segurança
+Comunicação
+baixa
+média
+alta
+## insights
+Insights de IA
+Resumos e dicas de otimização: prompts, regras de CLAUDE.md/AGENTS.md, ferramentas e skills a criar.
+Pelo meu agente
+Resumir
+Sugerir otimizações
+Ainda não há insights
+Gere um resumo ou relatório de otimização com uma chave de API, ou rode com seu agente local pelo laboratório de agentes.
+A solicitação falhou
+Resumo
+Otimização
+## export
+Exportar e compartilhar
+Tudo é gerado no seu navegador. Escolha um formato ou compartilhe um resumo rápido por QR code.
+Recomendado
+Relatório HTML
+Um arquivo offline com a conversa completa, chamadas de ferramentas, diffs, métricas e avaliações. Pode ser importado de volta.
+Relatório PDF
+Relatório para impressão com resumo, notas, veredito do juiz e transcrição. Saídas longas são cortadas.
+Os rótulos do PDF ficam em inglês para escritas que as fontes PDF embutidas não conseguem exibir.
+JSON (.asa.json)
+Sessão normalizada sem perdas, para arquivamento ou outras ferramentas.
+OpenTelemetry (OTLP)
+Spans nas convenções semânticas GenAI para Arize Phoenix, MLflow, Langfuse ou qualquer coletor.
+Ocultar antes de exportar
+Chaves de API, tokens e senhas
+Endereços de e-mail
+Nomes de usuário em caminhos pessoais
+Raciocínio do modelo
+Saídas de ferramentas
+Resumo (editável)
+Resumo copiado
+Compartilhamento rápido por QR
+Somente resumo
+Ao escanear, abre-se um rascunho de e-mail com este resumo. Um QR code não comporta a sessão inteira; para isso, baixe o HTML ou o PDF.
+QR code que abre um rascunho de e-mail com o resumo da sessão
+Clique para compartilhar o relatório HTML completo
+Escaneie com o celular para enviar o resumo por e-mail. Clique aqui para compartilhar o HTML completo como anexo.
+Compartilhar HTML completo…
+E-mail
+QR em PNG
+{{n}} / 1800 bytes codificados
+Gerando…
+{{fmt}} exportado
+A exportação falhou
+HTML baixado. Anexe-o ao rascunho de e-mail que vai abrir em seguida.
+## compare
+Comparar sessões
+Compare de 2 a 4 sessões lado a lado: qualidade, custo, eficiência, uso de ferramentas e notas do juiz.
+A primeira coluna é a referência; as setas mostram se é melhor ou pior.
+Escolha pelo menos duas sessões
+Selecione sessões acima ou marque-as na lista de sessões — por exemplo, a mesma tarefa feita por dois agentes ou modelos.
+Ir para sessões
+Adicionar uma sessão para comparar…
+{{n}}/4 selecionadas
+Métrica
+Perfil de notas
+Subnotas heurísticas (0–100) mais a nota do juiz, quando houver
+Sequências de chamadas de ferramentas
+Cada quadrado é uma chamada de ferramenta, em ordem, colorida pelo tipo. Contorno vermelho = falha; sequências longas da mesma cor costumam indicar loops.
+{{count}} chamadas
+Nota de qualidade
+Nota do juiz
+Resultado mais recente do juiz LLM
+Duração
+Tempo ativo
+Prompts do usuário
+Menos prompts para a mesma tarefa significa menos orientação
+Chamadas ao modelo
+Chamadas de ferramentas
+Taxa de erro das ferramentas
+Total de tokens
+Taxa de acertos de cache
+Custo
+Arquivos editados
+Ler antes de editar
+Execuções de testes
+Loops
+Correções
+Interrupções
+Compactações
+## dashboard
+Painel
+Padrões em {{sessions}} sessões de {{agents}} agentes.
+Recomendar skills
+Ainda não há nada para analisar
+Carregue sessões para ver as tendências de todos os seus agentes.
+Qualidade média
+heurística, 0–100
+Tempo ativo
+{{count}} prompts
+Tokens
+Custo
+informado + estimado
+Chamadas de ferramentas
+Atividade ao longo do tempo
+Totais diários
+Sessões
+Tokens
+Custo
+Nota
+Chamadas de ferramentas por tipo
+Por agente
+Projetos com maior custo
+{{count}} sess.
+Ferramentas propensas a erro
+Mais falhas em todas as sessões
+Nenhuma falha de ferramenta.
+Precisam de atenção
+Sessões com as menores notas
+Fluxos de trabalho repetidos
+Comandos, prompts e sequências de ferramentas vistos em várias sessões — matéria-prima para skills.
+Padrões aparecem quando o mesmo comando ou pedido se repete em duas ou mais sessões.
+{{count}} sessões · {{times}}×
+Candidatas a skill
+Sugestões heurísticas. Transforme-as em rascunhos completos de SKILL.md com seu agente.
+Refinar com o agente
+Ainda não há repetição suficiente. Carregue mais sessões ou pergunte ao seu agente no laboratório.
+## lab
+Laboratório de agentes
+Deixe seu próprio agente de programação analisar sessões com skills instaladas, ou use uma chave de API. Nenhum servidor nosso participa.
+Conecte um analista
+Escolha como as análises rodam. Você só precisa de uma opção.
+Escolha uma análise
+Selecione as sessões
+Revise a privacidade e execute
+Ponte de arquivos
+Sem instalação · qualquer agente CLI
+Escolha uma pasta de trabalho. O app instala skills de análise e grava tarefas em .asa/jobs/. Rode um comando; o resultado é coletado automaticamente.
+Escolher pasta de trabalho
+Alterar
+Reinstalar skills
+Skills reinstaladas
+Requer um navegador baseado em Chromium
+Pasta de trabalho "{{name}}" conectada
+{{count}} skills instaladas em .claude/skills e .agents/skills
+É preciso permissão de escrita para instalar skills e gravar tarefas.
+Ponte local (ACP)
+Auxiliar opcional · em tempo real
+Rode npx agent-session-bridge. Ela conversa com os agentes pelo Agent Client Protocol em 127.0.0.1 e mostra um token de pareamento.
+token de pareamento
+Conectar
+Desconectar
+Ponte local conectada
+não instalado
+Chave de API
+Direto do navegador
+Provedor
+Modelo
+Chave de API
+Mostrar chave
+Ocultar chave
+Lembrar a chave neste navegador
+A chave é enviada apenas ao provedor. Use uma chave com limite de gastos.
+Avaliar (juiz LLM)
+Dá notas para correção, eficiência, uso de ferramentas e segurança; identifica modos de falha.
+Recomendar skills
+Busca fluxos repetidos em muitas sessões e escreve rascunhos de SKILL.md.
+Otimizar
+Encontra desperdícios; sugere melhorias de prompts, CLAUDE.md/AGENTS.md e configuração.
+Resumir
+Resumo curto de objetivo / etapas / resultado / arquivos.
+{{count}} selecionadas
+Análise entre sessões — mais sessões geram padrões melhores (até 40, resumidas).
+Cada sessão selecionada recebe o próprio resultado.
+Nenhuma sessão carregada
+Conecte uma fonte primeiro.
+avaliada
+Ocultar antes de enviar
+Segredos e tokens
+Endereços de e-mail
+Nomes de usuário em caminhos pessoais
+Raciocínio do modelo
+Saídas de ferramentas
+Criar tarefa para meu agente
+Executar com {{agent}}
+Executar com {{model}}
+Conecte primeiro o analista escolhido na etapa 1.
+Selecione pelo menos uma sessão
+Escolha primeiro uma pasta de trabalho
+Permissão de escrita negada
+Tarefa gravada — rode o comando no seu terminal.
+Análise concluída
+A análise falhou
+Seu agente concluiu a tarefa
+A tarefa falhou
+aguardando seu agente
+em execução
+concluída
+erro
+Tarefa gravada
+Agente trabalhando
+Resultados importados
+Abra um terminal em {{folder}} e rode:
+sua pasta de trabalho
+A skill lê job.json e grava output/result.json. Esta página verifica a cada 2 segundos.
+Colar um resultado manualmente
+Colar a saída do agente
+Cole o JSON (ou Markdown) que seu agente gerou para esta tarefa.
+Resultado importado
+Os resultados foram adicionados à aba Avaliações ou Insights de cada sessão.
+Histórico de tarefas
+Guardado neste navegador
+Ainda não há tarefas.
+Progresso
+Ver SKILL.md
+Instalar na pasta de trabalho
+{{name}} instalada
+Escolha primeiro uma pasta de trabalho (ponte de arquivos)
+Revise a skill antes de instalar
+Skills de análise incluídas
+Instaladas em .claude/skills/ (Claude Code, OpenCode) e .agents/skills/ (Codex, Pi, Copilot e outros).
+## import
+Importar e compartilhar
+Abra sessões que alguém compartilhou com você ou veja como o compartilhamento funciona. As importações são processadas localmente.
+Compartilhar uma sessão
+Abra qualquer sessão e escolha Exportar e compartilhar: HTML, PDF, JSON ou OpenTelemetry, com ocultação opcional de segredos, e-mails e caminhos.
+Escolher uma sessão
+Compartilhamento rápido por QR
+Escaneie com o celular para abrir um rascunho de e-mail com o resumo: objetivo, resultado, custo, notas e veredito do juiz.
+Clique nele neste dispositivo para compartilhar o relatório HTML completo como anexo (ou baixá-lo e abrir um rascunho de e-mail).
+Um QR code comporta cerca de 2 KB, então leva um resumo e não a sessão inteira.
+Abrir um relatório compartilhado
+Um relatório .html recebido abre offline em qualquer navegador. Solte-o acima para ver o trace interativo, a linha do tempo, as métricas e as comparações.
+Também funciona com anexos de e-mail: salve o arquivo e solte-o aqui.
+Também aceita .asa.json e OTLP JSON.
+## methodology
+Metodologia
+Como as sessões são normalizadas, medidas e avaliadas, e a pesquisa por trás disso.
+Fluxo
+Ler
+Os arquivos são lidos das pastas autorizadas; o SQLite + WAL do OpenCode é mesclado no navegador.
+Normalizar
+Adaptadores por agente convertem cada formato em um único modelo de eventos (vocabulário ACP, árvore de spans GenAI do OpenTelemetry).
+Medir
+Métricas determinísticas e quatro subnotas heurísticas são calculadas localmente — sem IA.
+Avaliar (opcional)
+Seu agente local ou uma chave de API aplica a rubrica abaixo, citando ids de eventos como evidência.
+Métricas determinísticas
+Nota de qualidade (0–100)
+Média ponderada de quatro subnotas; os pesos podem ser ajustados nas Configurações.
+Essas heurísticas sinalizam sessões que merecem uma olhada mais atenta; não são verdade absoluta. O juiz e sua própria revisão decidem se a tarefa deu certo.
+Rubrica do juiz LLM
+Usada pela skill asa-session-judge, pela ponte local e pelas execuções com chave de API
+Taxonomia de modos de falha
+O juiz deve citar ids de eventos em cada justificativa e modo de falha, e responder "unknown" quando não for possível determinar o resultado.
+Pesquisa
+Padrões e trabalhos anteriores
+Os mapeamentos de formato se baseiam em parsers de código aberto como agentparse, atrace e agent-session-otel. Os formatos dos fornecedores não são documentados e mudam entre versões, então os adaptadores toleram variações.
+## settings
+Configurações
+Guardadas somente neste navegador.
+Pesos da nota de qualidade
+Pesos relativos, normalizados automaticamente.
+Preços (USD por 1 mi de tokens)
+Usados quando um agente não informa o custo. Os padrões são expressões regulares comparadas com o id do modelo; vale a primeira correspondência.
+Padrões
+Preços salvos
+Padrão de modelo
+Entrada
+Saída
+Leitura de cache
+Escrita de cache
+Adicionar linha
+Remover linha
+Compartilhamento e conexões
+URL do app incluída nos resumos compartilhados
+URL WebSocket da ponte local
+Ocultar contexto injetado (lembretes do sistema, blocos de ambiente) nas conversas
+Ocultação padrão para exportações e análises
+## exportHtml
+Nota de qualidade
+composto heurístico
+Duração
+ativo
+Tokens
+acertos de cache
+Custo
+Chamadas de ferramentas
+com falha
+negadas
+Prompts
+correções
+Arquivos editados
+execuções de testes
+Detalhamento da qualidade
+Confiabilidade
+Eficiência
+Processo
+Autonomia
+Mix de ferramentas
+loop(s) de chamadas repetidas
+LLM como juiz
+Critério
+Nota
+Justificativa
+Modos de falha
+Sugestões
+Conversa e chamadas de ferramentas
+Expandir tudo
+Recolher tudo
+Imprimir / PDF
+sessão
+Exportado pelo AI Agent Session Analyzer
+importe este arquivo em
+para o trace interativo

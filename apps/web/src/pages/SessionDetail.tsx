@@ -81,7 +81,7 @@ export default function SessionDetailPage() {
         <div className="flex flex-wrap items-start gap-3">
           <AgentIcon agent={session.agent} size="lg" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-semibold leading-tight tracking-tight" title={session.title}>
+            <h1 className="auto-dir truncate text-lg font-semibold leading-tight tracking-tight" title={session.title}>
               {session.title}
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">

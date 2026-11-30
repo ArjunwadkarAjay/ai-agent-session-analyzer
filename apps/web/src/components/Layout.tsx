@@ -201,7 +201,7 @@ function CommandPalette({ open, setOpen, onHelp }: { open: boolean; setOpen: (v:
               {sessions.slice(0, 200).map((s) => (
                 <Command.Item key={s.id} value={`${s.title} ${s.meta.project ?? ''} ${s.id}`} onSelect={() => go(`/sessions/${encodeURIComponent(s.id)}`)} className={itemCls}>
                   <AgentIcon agent={s.agent} size="sm" dot={false} />
-                  <span className="min-w-0 flex-1 truncate">{s.title}</span>
+                  <span className="auto-dir min-w-0 flex-1 truncate">{s.title}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">{f.relative(s.meta.startedAt)}</span>
                 </Command.Item>
               ))}
@@ -264,7 +264,7 @@ function Breadcrumbs() {
               {c.label}
             </Link>
           ) : (
-            <span className="truncate font-medium" aria-current="page">
+            <span className="auto-dir truncate font-medium" aria-current="page">
               {c.label}
             </span>
           )}

@@ -177,7 +177,7 @@ export default function DashboardPage() {
                 <li key={s.id}>
                   <Link to={`/sessions/${encodeURIComponent(s.id)}`} className="flex items-center gap-2 rounded-ui-sm px-1.5 py-1 text-xs transition-colors hover:bg-muted">
                     <AgentIcon agent={s.agent} size="sm" dot={false} />
-                    <span className="min-w-0 flex-1 truncate">{s.title}</span>
+                    <span className="auto-dir min-w-0 flex-1 truncate">{s.title}</span>
                     <ScorePill value={m.scores.overall} />
                   </Link>
                 </li>

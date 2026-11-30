@@ -2,6 +2,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { DirectionProvider } from '@radix-ui/react-direction';
+import { useTranslation } from 'react-i18next';
 import './index.css';
 import { Layout } from './components/Layout';
 import { TooltipProvider } from './components/ui/overlay';
@@ -22,6 +24,13 @@ const SettingsPage = React.lazy(() => import('./pages/Settings'));
 function Home() {
   const has = useStore((s) => Object.keys(s.sessions).length > 0);
   return has ? <Navigate to="/sessions" replace /> : <GetStartedPage />;
+}
+
+/** Radix primitives default to dir="ltr"; follow the UI language instead. */
+function Direction({ children }: { children: React.ReactNode }) {
+  const { i18n } = useTranslation();
+  const dir = i18n.dir(i18n.language) === 'rtl' ? 'rtl' : 'ltr';
+  return <DirectionProvider dir={dir}>{children}</DirectionProvider>;
 }
 
 function ThemedToaster() {
@@ -59,10 +68,12 @@ function App() {
 void initI18n().then(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-      <TooltipProvider>
-        <App />
-        <ThemedToaster />
-      </TooltipProvider>
+      <Direction>
+        <TooltipProvider>
+          <App />
+          <ThemedToaster />
+        </TooltipProvider>
+      </Direction>
     </React.StrictMode>,
   );
 });

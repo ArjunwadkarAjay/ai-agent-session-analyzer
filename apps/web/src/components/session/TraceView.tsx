@@ -215,7 +215,7 @@ export function TraceView({ session, root, selectedId, onSelect }: { session: Se
                   ) : (
                     <span className={cn('flex size-5 shrink-0 items-center justify-center rounded-[5px] border border-border bg-card', s.kind === 'subagent' ? 'text-[var(--k-other)]' : 'text-foreground/70')}>{Icon && <Icon className="size-3" />}</span>
                   )}
-                  <span className={cn('min-w-0 flex-1 truncate', s.kind === 'turn' && 'font-medium', s.kind === 'tool' && 'ltr text-start font-mono text-[12px]')}>{s.kind === 'llm' ? s.model ?? t('trace.modelCall') : s.name}</span>
+                  <span className={cn('auto-dir min-w-0 flex-1 truncate', s.kind === 'turn' && 'font-medium', s.kind === 'tool' && 'ltr text-start font-mono text-[12px]')}>{s.kind === 'llm' ? s.model ?? t('trace.modelCall') : s.name}</span>
                   {(s.status === 'error' || s.status === 'denied') && <StatusIcon status={s.status} />}
                   {s.kind === 'llm' && (s.usage?.output ?? 0) > 0 && <span className="hidden w-11 shrink-0 text-end text-[11px] tabular-nums text-muted-foreground sm:block">{f.tokens(s.usage?.output)}</span>}
                   <div className="ltr relative hidden h-2 w-20 shrink-0 rounded-full bg-muted sm:block" aria-hidden>

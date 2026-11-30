@@ -1,0 +1,680 @@
+## app
+Session-Analyzer
+für KI-Coding-Agenten
+Wird geladen…
+Nur lokal
+Deine Daten bleiben auf diesem Gerät
+Sitzungsdateien werden in deinem Browser gelesen und in IndexedDB gespeichert. Es gibt keinen Server: Nichts wird hochgeladen, außer du nutzt einen API-Schlüssel oder teilst einen Export.
+## nav
+Erkunden
+Analysieren
+Daten
+Erste Schritte
+Sitzungen
+Dashboard
+Vergleichen
+Agent-Labor
+Methodik
+Datenquellen
+Import & Teilen
+Einstellungen
+Seitenleiste einklappen
+Seitenleiste ausklappen
+Menü öffnen
+Sitzungen suchen…
+Tastenkürzel
+## palette
+Sitzungen, Seiten und Aktionen suchen…
+Keine Ergebnisse.
+Seiten
+Aktionen
+Sitzungen
+Design: {{mode}}
+Akzent: {{accent}}
+Sprache: {{name}}
+## shortcuts
+Tastenkürzel
+Befehlspalette öffnen
+Zu Sitzungen
+Zum Dashboard
+Zum Vergleich
+Zum Agent-Labor
+Zu Datenquellen
+Diese Hilfe anzeigen
+Zwischen Spans wechseln
+Span ein-/ausklappen
+dann
+## appearance
+Darstellung & Sprache
+Modus
+Hell
+Dunkel
+System
+Akzentfarbe
+Ecken
+Eckig
+Standard
+Rund
+Sprache
+Vorschau
+Graphit
+Petrol
+Blau
+Bernstein
+Rosé
+Violett
+## common
+Abbrechen
+Schließen
+Speichern
+Zurücksetzen
+Kopieren
+Kopiert
+Herunterladen
+Öffnen
+Entfernen
+Leeren
+Alle
+Keine
+Hinzufügen
+Suchen
+Filtern…
+Weitere Aktionen
+Zurück
+Vorherige
+Nächste
+Importieren
+Ansehen
+Installieren
+Erneut versuchen
+Bereit
+Nicht eingerichtet
+{{count}} Sitzung
+{{count}} Sitzungen
+{{count}} Datei
+{{count}} Dateien
+{{count}} fehlgeschlagen
+{{count}} abgelehnt
+geschätzt
+gemeldet
+unbekannt
+–
+## start
+Verstehe, wie deine Coding-Agenten wirklich arbeiten
+Verbinde die Sitzungsprotokolle von Claude Code, Codex, OpenCode, Pi oder Copilot, untersuche jeden Modell- und Tool-Aufruf, miss die Qualität und lass deinen eigenen Agenten Verbesserungen vorschlagen.
+Agenten verbinden
+Gewähre Lesezugriff auf den Sitzungsordner jedes Agenten oder ziehe exportierte Dateien hinein.
+Eine Sitzung erkunden
+Trace, Zeitleiste, Unterhaltung, Dateien und Metriken für jeden Lauf.
+Mit deinem Agenten analysieren
+Qualität bewerten, Optimierungstipps und empfohlene Skills erhalten.
+Agenten verbinden
+Mit Beispielsitzungen ausprobieren
+Geteilten Bericht importieren
+Alles läuft in deinem Browser. Kein Konto, kein Server.
+## sources
+Datenquellen
+Wähle die Agenten, die du nutzt, und gewähre Zugriff auf ihre Sitzungsordner. Sitzungen werden lokal in ein einheitliches Trace-Format umgewandelt.
+Zu verfolgende Agenten
+Wähle einen oder mehrere Agenten. Pfade werden für dein Betriebssystem angezeigt.
+Pfade für
+Dieser Browser kann den Ordnerzugriff nicht behalten
+Chrome, Edge, Arc und Brave ermöglichen erneutes Scannen per Klick. Hier kannst du trotzdem einen Ordner wählen oder Dateien bzw. ein .zip hineinziehen; alles bleibt lokal.
+Sitzungsordner
+Außerdem
+Ordnerzugriff gewähren
+Ordner hochladen
+Ordner wählen
+Über Bridge laden
+Pfad kopieren
+Befehl kopieren
+Eigener Speicherort? Prüfe ${{env}}.
+Nicht verbunden
+{{count}} Sitzungen · gescannt {{when}}
+Berechtigung erforderlich
+Verbundene Quellen
+Noch keine Quellen. Gewähre oben einen Ordner, ziehe Dateien hinein oder lade die Beispiele.
+Ordner neu scannen
+Erlauben
+Zugriff erneut gewähren und scannen
+Quelle und ihre Sitzungen entfernen
+{{count}} Warnung(en)
+{{agent}}: {{count}} Sitzungen geladen
+In diesem Ordner wurden keine Sitzungsdateien gefunden
+Ordner konnte nicht geöffnet werden
+Beispielsitzungen laden
+{{count}} Beispielsitzungen geladen
+{{count}} Sitzungen ansehen
+Ordner
+Dateien
+Beispiele
+Import
+Bridge
+## drop
+Sitzungsdateien, Ordner, ein .zip oder einen exportierten Bericht hier ablegen
+Erkennt automatisch Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, VS-Code-Chat und ACP-Aufzeichnungen sowie .html-/.asa.json-/OTLP-Exporte dieser App.
+Dateien wählen
+Lokale Bridge nutzen
+{{count}} Sitzung importiert
+{{count}} Sitzungen importiert
+{{count}} Datei(en) übersprungen
+Nichts importiert
+## sessions
+Sitzungen
+{{shown}} von {{total}} Sitzungen aus {{agents}} Agenten
+Titel, Projekt, Modell suchen…
+Alle Projekte
+Jede Bewertung
+Bewertung ≥ {{n}}
+Filter zurücksetzen
+Keine Sitzung passt zu diesen Filtern
+Entferne einen Filter oder suche nach etwas anderem.
+Noch keine Sitzungen
+Verbinde den Sitzungsordner eines Agenten, ziehe Dateien hinein oder lade die mitgelieferten Beispiele, um den Viewer auszuprobieren.
+Sitzung
+Start
+Dauer
+Tools
+Tokens
+Kosten
+Bewertung
+Schleife
+Zum Vergleich auswählen
+{{count}} ausgewählt
+{{count}} ausgewählt
+Vergleichen
+Alle lokalen Daten löschen
+Alle Sitzungen aus diesem Browser entfernen? Dateien auf der Festplatte bleiben unverändert.
+Geschätzt aus Token-Anzahl × Listenpreisen (Einstellungen → Preise)
+Vom Agenten gemeldet
+2–4 Sitzungen zum Vergleichen auswählen
+## detail
+Sitzung nicht gefunden
+Sie wurde möglicherweise entfernt, oder ihre Quelle wurde in diesem Browser nicht geladen.
+Zurück zu den Sitzungen
+Exportieren & teilen
+Zum Vergleich hinzufügen
+Aus dem Vergleich entfernen
+Mit meinem Agenten analysieren
+JSON herunterladen
+Aus diesem Browser entfernen
+Dauer
+Tokens
+Kosten
+Tools
+Qualitätswert (heuristisch)
+LLM-Gutachter: {{verdict}}
+Trace
+Zeitleiste
+Unterhaltung
+Dateien
+Metriken
+Bewertungen
+Erkenntnisse
+## trace
+Spans filtern…
+Alle
+Fehler
+Alle ausklappen
+Runden einklappen
+{{count}} Spans · ↑↓ bewegen · ←→ einklappen
+Sitzung
+Runde
+Modellaufruf
+Tool
+Sub-Agent
+Komprimierung
+System
+Plan
+Modellaufruf
+Unterelemente
+Benutzer-Prompt
+Agent
+Arbeitsverzeichnis
+Git-Branch
+Modelle
+Agent-Version
+Quelldatei
+Zweige
+Eingabe
+ungecacht
+Cache-Lesen
+Schreiben
+Ausgabe
+Reasoning
+Denken
+Antwort
+Keine Textausgabe. Dieser Aufruf hat nur Tools angefordert ({{count}}).
+Angeforderte Tool-Aufrufe
+Ausgabe (Fehler)
+Exit {{code}}
+Sub-Agent mit {{count}} Ereignissen. Klappe ihn im Baum auf, um seine eigenen Aufrufe zu sehen.
+Der Agent hat hier seinen Kontext komprimiert. Frühere Details können verloren sein.
+Übernommene Zusammenfassung
+Eingefügter Kontext
+Bereiche anpassen
+Vorheriger Span
+Nächster Span
+## timeline
+Leerlauf über {{s}} s verkürzen
+Span
+{{count}} Spans · Gesamtzeit {{time}}
+Diese Sitzung hat keine Zeitstempel, daher gibt es keine Zeitleiste.
+sofort
+## conversation
+Benutzer
+Agent
+Aufgabe vom übergeordneten Agenten
+Eingefügter Kontext
+{{count}} eingefügte Kontextnachricht(en) anzeigen
+Eingefügten Kontext ausblenden
+Sub-Agent: {{title}}
+{{count}} Ereignisse
+Kontext komprimiert
+Plan
+Im Trace öffnen
+Tool-Aufrufe ausklappen
+Tool-Aufrufe einklappen
+## files
+Keine Dateien berührt
+Der Agent hat in dieser Sitzung keine Dateipfade gemeldet.
+{{count}} Dateien filtern…
+{{reads}} Lese-/Suchvorgänge · {{edits}} Änderungen
+Häufig geändert: viele Bearbeitungen
+## metrics
+Dauer
+aktiv {{time}}
+Die aktive Zeit schließt Leerlauf über 5 Minuten aus.
+Tokens
+{{pct}} Cache-Treffer
+Kosten
+Geschätzte Kosten basieren auf der bearbeitbaren Preistabelle in den Einstellungen.
+Tool-Aufrufe
+Bearbeitete Dateien
+{{count}} gelesen
+Tests / Builds
+nach der letzten Änderung geprüft
+nach der letzten Änderung nicht geprüft
+Qualitätswert · {{score}}/100
+Deterministische Heuristiken. Gewichte sind in den Einstellungen anpassbar.
+Tokens pro Modellaufruf
+Eingabeseite: ungecacht, Cache-Lesen und Cache-Schreiben
+Ausgabe-Tokens pro Aufruf
+Eingabe
+Ausgabe
+Keine Token-Nutzung erfasst.
+Aufruf Nr. {{n}}
+Phasenmix
+Anteil der Tool-Aufrufe je Phase (Suchen → Lesen → Bearbeiten → Ausführen)
+Lesen vor Bearbeiten
+erste Änderung nach {{time}}
+Reibung & Risiken
+Schleifen wiederholter Aufrufe
+Wiederholungsketten nach Fehlern
+Korrekturen durch Benutzer
+Unterbrechungen
+Kontextkomprimierungen
+API-/Systemfehler
+Änderungshäufigkeit
+Am häufigsten bearbeitete Dateien
+Keine Änderungen.
+Tools
+Aufrufe und Fehler je Tool
+Tool
+Art
+Aufrufe
+Fehlgeschlagen
+Fehlerquote
+Suchen
+Lesen
+Bearbeiten
+Ausführen
+Sonstiges
+Gesamt
+Zuverlässigkeit
+Effizienz
+Vorgehen
+Autonomie
+Gutachter
+Zieht Punkte ab für fehlgeschlagene Tool-Aufrufe, API-Fehler, Wiederholungsketten und identische wiederholte Aufrufe.
+Belohnt Cache-Treffer; zieht ab für Schleifen, häufige Änderungen, sehr lange Tool-Ketten und Komprimierungen.
+Belohnt Lesen vor Bearbeiten, Prüfung per Test oder Build nach der letzten Änderung und einen Plan.
+Zieht ab für Korrekturen, Unterbrechungen und abgelehnte Berechtigungen: wie viel Steuerung nötig war.
+Cache-Lesen
+Cache-Schreiben
+ungecacht
+Ausgabe
+## evals
+LLM als Gutachter
+Bewertet 7 Kriterien von 1 bis 5, fällt ein Urteil und benennt Fehlermuster. Begründungen verweisen auf Ereignis-IDs, die du für den Beleg anklicken kannst.
+Mit meinem Agenten bewerten
+Mit API-Schlüssel bewerten
+API-Schlüssel im Agent-Labor hinzufügen
+Noch nicht bewertet
+Starte den Gutachter mit deinem API-Schlüssel oder sende ihn über das Agent-Labor an deinen lokalen Agenten.
+Verbinde deinen lokalen Coding-Agenten im Agent-Labor (kein API-Schlüssel nötig) oder füge dort einen Schlüssel hinzu.
+Agent-Labor öffnen
+Fehlermuster
+Vorschläge
+Urteil: {{verdict}} ({{score}}/100)
+Bewertung fehlgeschlagen
+Erfolg
+teilweise
+Misserfolg
+unbekannt
+Aufgabe erledigt
+Korrektheit
+Effizienz
+Befolgung von Anweisungen
+Tool-Nutzung
+Sicherheit
+Kommunikation
+niedrig
+mittel
+hoch
+## insights
+KI-Erkenntnisse
+Zusammenfassungen und Optimierungstipps: Prompting, CLAUDE.md/AGENTS.md-Regeln, Tools und zu erstellende Skills.
+Über meinen Agenten
+Zusammenfassen
+Optimierungen vorschlagen
+Noch keine Erkenntnisse
+Erstelle mit einem API-Schlüssel eine Zusammenfassung oder einen Optimierungsbericht, oder führe ihn im Agent-Labor mit deinem lokalen Agenten aus.
+Anfrage fehlgeschlagen
+Zusammenfassung
+Optimierung
+## export
+Exportieren & teilen
+Alles wird in deinem Browser erzeugt. Wähle ein Format oder teile eine Kurzfassung per QR-Code.
+Empfohlen
+HTML-Bericht
+Eine Offline-Datei mit der gesamten Unterhaltung, Tool-Aufrufen, Diffs, Metriken und Bewertungen. Kann wieder importiert werden.
+PDF-Bericht
+Druckbarer Bericht mit Zusammenfassung, Bewertungen, Urteil und Verlauf. Lange Ausgaben werden gekürzt.
+PDF-Beschriftungen sind englisch für Schriften, die die eingebauten PDF-Fonts nicht darstellen können.
+JSON (.asa.json)
+Verlustfrei normalisierte Sitzung zum Archivieren oder für andere Tools.
+OpenTelemetry (OTLP)
+Spans nach GenAI-Semantikkonventionen für Arize Phoenix, MLflow, Langfuse oder jeden Collector.
+Vor dem Export schwärzen
+API-Schlüssel, Tokens & Passwörter
+E-Mail-Adressen
+Benutzernamen in Home-Pfaden
+Denken des Modells
+Tool-Ausgaben
+Zusammenfassung (bearbeitbar)
+Zusammenfassung kopiert
+Schnell teilen per QR
+Nur Zusammenfassung
+Beim Scannen öffnet sich ein E-Mail-Entwurf mit dieser Zusammenfassung. Ein QR-Code fasst nicht die ganze Sitzung; lade dafür HTML oder PDF herunter.
+QR-Code, der einen E-Mail-Entwurf mit der Sitzungszusammenfassung öffnet
+Klicken, um den vollständigen HTML-Bericht zu teilen
+Mit dem Handy scannen, um die Zusammenfassung zu mailen. Hier klicken, um das vollständige HTML als Anhang zu teilen.
+Vollständiges HTML teilen…
+E-Mail
+QR als PNG
+{{n}} / 1800 Bytes kodiert
+Wird erstellt…
+{{fmt}} exportiert
+Export fehlgeschlagen
+HTML heruntergeladen. Hänge es an den E-Mail-Entwurf an, der sich gleich öffnet.
+## compare
+Sitzungen vergleichen
+Vergleiche 2–4 Sitzungen nebeneinander: Qualität, Kosten, Effizienz, Tool-Nutzung und Gutachter-Bewertungen.
+Die erste Spalte ist die Basis; Pfeile zeigen besser oder schlechter.
+Wähle mindestens zwei Sitzungen
+Wähle oben Sitzungen oder hake sie in der Sitzungsliste an — etwa dieselbe Aufgabe von zwei Agenten oder Modellen.
+Zu den Sitzungen
+Sitzung zum Vergleich hinzufügen…
+{{n}}/4 ausgewählt
+Metrik
+Bewertungsprofil
+Heuristische Teilwerte (0–100) plus Gutachter-Wert, falls vorhanden
+Tool-Aufrufsequenzen
+Jedes Quadrat ist ein Tool-Aufruf, in Reihenfolge und nach Tool-Art eingefärbt. Roter Rand = Fehler; lange gleichfarbige Folgen deuten meist auf Schleifen hin.
+{{count}} Aufrufe
+Qualitätswert
+Gutachter-Wert
+Letztes Ergebnis des LLM-Gutachters
+Dauer
+Aktive Zeit
+Benutzer-Prompts
+Weniger Prompts für dieselbe Aufgabe bedeuten weniger Steuerung
+Modellaufrufe
+Tool-Aufrufe
+Tool-Fehlerquote
+Tokens gesamt
+Cache-Trefferquote
+Kosten
+Bearbeitete Dateien
+Lesen vor Bearbeiten
+Testläufe
+Schleifen
+Korrekturen
+Unterbrechungen
+Komprimierungen
+## dashboard
+Dashboard
+Muster aus {{sessions}} Sitzungen von {{agents}} Agenten.
+Skills empfehlen
+Noch nichts zu analysieren
+Lade Sitzungen, um Trends über alle Agenten zu sehen.
+Ø Qualität
+heuristisch, 0–100
+Aktive Zeit
+{{count}} Prompts
+Tokens
+Kosten
+gemeldet + geschätzt
+Tool-Aufrufe
+Aktivität im Zeitverlauf
+Tagessummen
+Sitzungen
+Tokens
+Kosten
+Bewertung
+Tool-Aufrufe nach Art
+Nach Agent
+Teuerste Projekte
+{{count}} Sitz.
+Fehleranfällige Tools
+Meiste Fehler über alle Sitzungen
+Keine Tool-Fehler.
+Braucht Aufmerksamkeit
+Sitzungen mit den niedrigsten Werten
+Wiederkehrende Abläufe
+Befehle, Prompts und Tool-Folgen aus mehreren Sitzungen — Rohmaterial für Skills.
+Muster erscheinen, sobald derselbe Befehl oder dieselbe Anfrage in zwei oder mehr Sitzungen vorkommt.
+{{count}} Sitzungen · {{times}}×
+Skill-Kandidaten
+Heuristische Vorschläge. Verfeinere sie mit deinem Agenten zu vollständigen SKILL.md-Entwürfen.
+Mit Agent verfeinern
+Noch nicht genug Wiederholungen. Lade mehr Sitzungen oder frag deinen Agenten im Agent-Labor.
+## lab
+Agent-Labor
+Lass deinen eigenen Coding-Agenten Sitzungen über installierte Skills analysieren, oder nutze einen API-Schlüssel. Kein Server von uns ist beteiligt.
+Analyst verbinden
+Wähle, wie Analysen laufen. Eine Option reicht.
+Analyse wählen
+Sitzungen auswählen
+Datenschutz prüfen und starten
+Datei-Bridge
+Ohne Installation · jeder CLI-Agent
+Wähle einen Arbeitsordner. Die App installiert Analyse-Skills und schreibt Aufträge nach .asa/jobs/. Führe einen Befehl aus; das Ergebnis wird automatisch übernommen.
+Arbeitsordner wählen
+Ändern
+Skills neu installieren
+Skills neu installiert
+Benötigt einen Chromium-basierten Browser
+Arbeitsordner „{{name}}“ verbunden
+{{count}} Skills in .claude/skills und .agents/skills installiert
+Schreibrechte sind nötig, um Skills zu installieren und Aufträge zu schreiben.
+Lokale Bridge (ACP)
+Optionaler Helfer · Live-Streaming
+Starte npx agent-session-bridge. Sie spricht über das Agent Client Protocol auf 127.0.0.1 mit Agenten und zeigt ein Kopplungs-Token an.
+Kopplungs-Token
+Verbinden
+Trennen
+Lokale Bridge verbunden
+nicht installiert
+API-Schlüssel
+Direkt aus dem Browser
+Anbieter
+Modell
+API-Schlüssel
+Schlüssel anzeigen
+Schlüssel ausblenden
+Schlüssel in diesem Browser merken
+Der Schlüssel wird nur an den Anbieter gesendet. Nutze einen Schlüssel mit Ausgabenlimit.
+Bewerten (LLM-Gutachter)
+Bewertet Korrektheit, Effizienz, Tool-Nutzung und Sicherheit; benennt Fehlermuster.
+Skills empfehlen
+Findet wiederkehrende Abläufe in vielen Sitzungen und entwirft SKILL.md-Dateien.
+Optimieren
+Findet Verschwendung; schlägt Verbesserungen für Prompts, CLAUDE.md/AGENTS.md und Konfiguration vor.
+Zusammenfassen
+Knappe Zusammenfassung von Ziel / Schritten / Ergebnis / Dateien.
+{{count}} ausgewählt
+Sitzungsübergreifende Analyse — mehr Sitzungen ergeben bessere Muster (bis zu 40, gekürzt).
+Jede ausgewählte Sitzung erhält ein eigenes Ergebnis.
+Keine Sitzungen geladen
+Verbinde zuerst eine Quelle.
+bewertet
+Vor dem Senden schwärzen
+Geheimnisse & Tokens
+E-Mail-Adressen
+Benutzernamen in Home-Pfaden
+Denken des Modells
+Tool-Ausgaben
+Auftrag für meinen Agenten erstellen
+Mit {{agent}} starten
+Mit {{model}} starten
+Verbinde zuerst den gewählten Analysten in Schritt 1.
+Wähle mindestens eine Sitzung
+Wähle zuerst einen Arbeitsordner
+Schreibrecht verweigert
+Auftrag geschrieben — führe den Befehl im Terminal aus.
+Analyse abgeschlossen
+Analyse fehlgeschlagen
+Dein Agent hat den Auftrag erledigt
+Auftrag fehlgeschlagen
+wartet auf deinen Agenten
+läuft
+fertig
+Fehler
+Auftrag geschrieben
+Agent arbeitet
+Ergebnisse importiert
+Öffne ein Terminal in {{folder}} und führe aus:
+deinem Arbeitsordner
+Der Skill liest job.json und schreibt output/result.json. Diese Seite prüft alle 2 Sekunden.
+Ergebnis manuell einfügen
+Agent-Ausgabe einfügen
+Füge das JSON (oder Markdown) ein, das dein Agent für diesen Auftrag erzeugt hat.
+Ergebnis importiert
+Die Ergebnisse wurden dem Tab Bewertungen bzw. Erkenntnisse jeder Sitzung hinzugefügt.
+Auftragsverlauf
+In diesem Browser gespeichert
+Noch keine Aufträge.
+Fortschritt
+SKILL.md ansehen
+Im Arbeitsordner installieren
+{{name}} installiert
+Wähle zuerst einen Arbeitsordner (Datei-Bridge)
+Prüfe den Skill vor der Installation
+Mitgelieferte Analyse-Skills
+Installiert in .claude/skills/ (Claude Code, OpenCode) und .agents/skills/ (Codex, Pi, Copilot und weitere).
+## import
+Import & Teilen
+Öffne Sitzungen, die jemand mit dir geteilt hat, oder erfahre, wie Teilen funktioniert. Importe werden lokal verarbeitet.
+Eine Sitzung teilen
+Öffne eine Sitzung und wähle Exportieren & teilen: HTML, PDF, JSON oder OpenTelemetry, optional mit geschwärzten Geheimnissen, E-Mails und Pfaden.
+Sitzung wählen
+Schnell teilen per QR
+Mit dem Handy scannen, um einen E-Mail-Entwurf mit der Zusammenfassung zu öffnen: Ziel, Ergebnis, Kosten, Bewertungen und Urteil.
+Auf diesem Gerät anklicken, um den vollständigen HTML-Bericht als Anhang zu teilen (oder herunterzuladen und einen E-Mail-Entwurf zu öffnen).
+Ein QR-Code fasst etwa 2 KB, daher enthält er eine Zusammenfassung, nicht die ganze Sitzung.
+Geteilten Bericht öffnen
+Ein erhaltener .html-Bericht öffnet sich offline in jedem Browser. Lege ihn oben ab für den interaktiven Trace, die Zeitleiste, Metriken und Vergleiche.
+Funktioniert auch mit E-Mail-Anhängen: Datei speichern und hier ablegen.
+Akzeptiert auch .asa.json und OTLP-JSON.
+## methodology
+Methodik
+Wie Sitzungen normalisiert, gemessen und bewertet werden, und die Forschung dahinter.
+Ablauf
+Lesen
+Dateien werden aus freigegebenen Ordnern gelesen; OpenCodes SQLite + WAL wird im Browser zusammengeführt.
+Normalisieren
+Agenten-Adapter bilden jedes Format auf ein Ereignismodell ab (ACP-Vokabular, OpenTelemetry-GenAI-Span-Baum).
+Messen
+Deterministische Metriken und vier heuristische Teilwerte werden lokal berechnet — ohne KI.
+Bewerten (optional)
+Dein lokaler Agent oder ein API-Schlüssel wendet das Bewertungsschema unten an und belegt es mit Ereignis-IDs.
+Deterministische Metriken
+Qualitätswert (0–100)
+Gewichteter Mittelwert von vier Teilwerten; Gewichte sind in den Einstellungen einstellbar.
+Diese Heuristiken markieren Sitzungen, die einen genaueren Blick lohnen; sie sind keine absolute Wahrheit. Ob die Aufgabe gelungen ist, entscheiden der Gutachter und deine eigene Prüfung.
+Bewertungsschema des LLM-Gutachters
+Genutzt vom Skill asa-session-judge, der lokalen Bridge und API-Schlüssel-Läufen
+Taxonomie der Fehlermuster
+Der Gutachter muss für jede Begründung und jedes Fehlermuster Ereignis-IDs nennen und „unknown“ antworten, wenn sich das Ergebnis nicht bestimmen lässt.
+Forschung
+Standards & Vorarbeiten
+Die Formatzuordnungen stützen sich auf Open-Source-Parser wie agentparse, atrace und agent-session-otel. Herstellerformate sind undokumentiert und ändern sich zwischen Versionen, daher sind die Adapter versionstolerant.
+## settings
+Einstellungen
+Nur in diesem Browser gespeichert.
+Gewichte des Qualitätswerts
+Relative Gewichte, automatisch normalisiert.
+Preise (USD pro 1 Mio. Tokens)
+Wird genutzt, wenn ein Agent keine Kosten meldet. Muster sind reguläre Ausdrücke, die mit der Modell-ID abgeglichen werden; der erste Treffer gilt.
+Standardwerte
+Preise gespeichert
+Modellmuster
+Eingabe
+Ausgabe
+Cache-Lesen
+Cache-Schreiben
+Zeile hinzufügen
+Zeile entfernen
+Teilen & Verbindungen
+App-URL in geteilten Zusammenfassungen
+WebSocket-URL der lokalen Bridge
+Eingefügten Kontext (System-Hinweise, Umgebungsblöcke) in Unterhaltungen ausblenden
+Standard-Schwärzung für Exporte und Analysen
+## exportHtml
+Qualitätswert
+heuristischer Gesamtwert
+Dauer
+aktiv
+Tokens
+Cache-Treffer
+Kosten
+Tool-Aufrufe
+fehlgeschlagen
+abgelehnt
+Prompts
+Korrekturen
+Bearbeitete Dateien
+Testläufe
+Qualität im Detail
+Zuverlässigkeit
+Effizienz
+Vorgehen
+Autonomie
+Tool-Mix
+Schleife(n) wiederholter Aufrufe
+LLM als Gutachter
+Kriterium
+Wert
+Begründung
+Fehlermuster
+Vorschläge
+Unterhaltung & Tool-Aufrufe
+Alle ausklappen
+Alle einklappen
+Drucken / PDF
+Sitzung
+Exportiert mit AI Agent Session Analyzer
+importiere diese Datei unter
+für die interaktive Trace-Ansicht

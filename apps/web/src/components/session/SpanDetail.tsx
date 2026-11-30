@@ -60,7 +60,7 @@ export function SpanDetail({ span, session }: { span: Span; session: Session }) 
           </span>
         ) : null}
       </div>
-      <h2 className={cn('mt-2 text-base font-semibold leading-snug tracking-tight break-words', span.kind === 'tool' && 'ltr text-start font-mono text-[14px]')}>{span.kind === 'llm' ? span.model ?? t('trace.modelCall') : span.name}</h2>
+      <h2 className={cn('auto-dir mt-2 text-base font-semibold leading-snug tracking-tight break-words', span.kind === 'tool' && 'ltr text-start font-mono text-[14px]')}>{span.kind === 'llm' ? span.model ?? t('trace.modelCall') : span.name}</h2>
     </div>
   );
 

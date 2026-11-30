@@ -170,7 +170,7 @@ export default function SessionsPage() {
                     <Link to={href} className="flex min-w-0 items-center gap-3 outline-none">
                       <AgentIcon agent={s.agent} />
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-medium group-hover:underline group-hover:decoration-border-strong group-hover:underline-offset-4">{s.title}</div>
+                        <div className="auto-dir truncate text-sm font-medium group-hover:underline group-hover:decoration-border-strong group-hover:underline-offset-4">{s.title}</div>
                         <div className="flex items-center gap-2 truncate text-xs text-muted-foreground">
                           {s.meta.project && <span className="truncate">{s.meta.project}</span>}
                           {s.meta.gitBranch && (

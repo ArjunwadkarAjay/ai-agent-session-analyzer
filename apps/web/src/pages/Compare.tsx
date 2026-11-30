@@ -89,7 +89,7 @@ export default function ComparePage() {
                         <span className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ background: SERIES[i] }} />
                         <AgentIcon agent={s.agent} size="sm" dot={false} />
                         <div className="min-w-0">
-                          <Link to={`/sessions/${encodeURIComponent(s.id)}`} className="line-clamp-2 text-xs font-semibold hover:underline">
+                          <Link to={`/sessions/${encodeURIComponent(s.id)}`} className="auto-dir line-clamp-2 text-xs font-semibold hover:underline">
                             {s.title}
                           </Link>
                           <div className="truncate text-[11px] font-normal text-muted-foreground">{metrics[i].models[0] ?? ''}</div>
@@ -171,7 +171,7 @@ export default function ComparePage() {
               <div key={s.id}>
                 <div className="mb-2 flex items-center gap-2 text-xs">
                   <span className="size-2.5 rounded-full" style={{ background: SERIES[i] }} />
-                  <span className="truncate font-medium">{s.title}</span>
+                  <span className="auto-dir truncate font-medium">{s.title}</span>
                   <span className="text-muted-foreground">{t('compare.calls', { count: tools.length })}</span>
                 </div>
                 <div className="ltr flex flex-wrap gap-[3px]">
