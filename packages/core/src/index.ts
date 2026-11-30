@@ -13,7 +13,7 @@ export * from './sqlite-wal';
 export * from './import';
 export { ADAPTERS, parseAgentFiles, sniffAgent } from './adapters';
 export type { Adapter, ParseContext, ParseResult } from './adapters';
-export { sessionToHtml, miniMarkdown } from './export/html';
+export { sessionToHtml, miniMarkdown, HTML_LABELS, type HtmlLabels } from './export/html';
 export { toOtlp, fromOtlp } from './export/otlp';
 export { sessionSummary, summaryMailto } from './export/summary';
 export { redactSession, redactText, type RedactOptions } from './export/redact';

@@ -1,4 +1,6 @@
 import * as React from 'react';
+import { useTranslation } from 'react-i18next';
+import { useFormat } from '@/i18n';
 import { FileText, FilePen, Search } from 'lucide-react';
 import { walkEvents, type Session, type ToolEvent } from '@asa/core';
 import { Badge, EmptyState, Input } from '@/components/ui/primitives';
@@ -14,6 +16,8 @@ interface FileInfo {
 }
 
 export function FilesView({ session, onOpen }: { session: Session; onOpen: (id: string) => void }) {
+  const { t } = useTranslation();
+  const fmt = useFormat();
   const files = React.useMemo(() => {
     const m = new Map<string, FileInfo>();
     for (const { ev } of walkEvents(session.events)) {
@@ -45,24 +49,21 @@ export function FilesView({ session, onOpen }: { session: Session; onOpen: (id: 
     return pre.includes('/') ? pre : '';
   }, [files]);
 
-  if (!files.length) return <EmptyState className="m-6" icon={<FileText />} title="No files touched" description="This session did not read or edit any files that the agent reported paths for." />;
+  if (!files.length) return <EmptyState className="m-6" icon={<FileText />} title={t('files.none')} description={t('files.noneBody')} />;
 
   return (
     <div className="grid h-full min-h-0 grid-cols-1 md:grid-cols-[320px_1fr]">
-      <div className="flex min-h-0 flex-col border-b border-border md:border-r md:border-b-0">
+      <div className="flex min-h-0 flex-col border-b border-border md:border-e md:border-b-0">
         <div className="border-b border-border p-2.5">
-          <div className="relative">
-            <Search className="absolute left-2.5 top-2 size-3.5 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Filter ${files.length} files…`} className="h-8 pl-8 text-xs" />
-          </div>
+          <Input icon={<Search />} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('files.filter', { count: files.length })} className="h-8 text-xs" />
           {common && <div className="mt-1.5 truncate font-mono text-[10px] text-muted-foreground" title={common}>{common}</div>}
         </div>
         <ul className="scroll-thin min-h-0 flex-1 overflow-y-auto p-1.5">
           {shown.map((f) => (
             <li key={f.path}>
-              <button onClick={() => setSel(f.path)} className={cn('flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-muted', cur?.path === f.path && 'bg-accent')}>
+              <button onClick={() => setSel(f.path)} className={cn('flex w-full cursor-pointer items-center gap-2 rounded-ui-sm px-2 py-1.5 text-start transition-colors hover:bg-muted', cur?.path === f.path && 'bg-muted font-medium')}>
                 {f.edits ? <FilePen className="size-3.5 shrink-0 text-[var(--k-edit)]" /> : <FileText className="size-3.5 shrink-0 text-muted-foreground" />}
-                <span className="min-w-0 flex-1 truncate font-mono text-xs" title={f.path}>
+                <span className="ltr min-w-0 flex-1 truncate text-start font-mono text-xs" title={f.path}>
                   {common ? f.path.slice(common.length) : f.path}
                 </span>
                 {f.edits > 0 && <Badge variant={f.edits > 4 ? 'warning' : 'default'}>{f.edits}✎</Badge>}
@@ -75,21 +76,21 @@ export function FilesView({ session, onOpen }: { session: Session; onOpen: (id: 
       <div className="scroll-thin min-h-0 overflow-y-auto p-4">
         {cur && (
           <>
-            <h3 className="mb-1 break-all font-mono text-sm font-semibold">{cur.path}</h3>
+            <h3 className="ltr mb-1 break-all text-start font-mono text-sm font-semibold">{cur.path}</h3>
             <p className="mb-4 text-xs text-muted-foreground">
-              {cur.reads} read/search · {cur.edits} edit{cur.edits === 1 ? '' : 's'}
-              {cur.edits > 4 && ' · high churn: the agent edited this file many times'}
+              {t('files.stats', { reads: cur.reads, edits: cur.edits })}
+              {cur.edits > 4 && ` · ${t('files.churn')}`}
             </p>
             <ol className="space-y-3">
-              {cur.events.map((t, i) => (
-                <li key={t.id + i} className="space-y-2">
-                  <button onClick={() => onOpen(t.id)} className="flex cursor-pointer items-center gap-2 text-xs hover:underline">
+              {cur.events.map((tl, i) => (
+                <li key={tl.id + i} className="space-y-2">
+                  <button onClick={() => onOpen(tl.id)} className="flex cursor-pointer items-center gap-2 text-xs hover:underline">
                     <span className="tabular-nums text-muted-foreground">#{i + 1}</span>
-                    <KindIcon kind={t.kind} />
-                    <span className="font-mono">{t.title ?? t.name}</span>
-                    {t.ts && <span className="text-muted-foreground">{new Date(t.ts).toLocaleTimeString()}</span>}
+                    <KindIcon kind={tl.kind} />
+                    <span className="font-mono">{tl.title ?? tl.name}</span>
+                    {tl.ts && <span className="text-muted-foreground">{fmt.time(tl.ts)}</span>}
                   </button>
-                  {t.diffs?.filter((d) => d.path === cur.path || t.diffs!.length === 1).map((d, j) => <DiffView key={j} diff={d} />)}
+                  {tl.diffs?.filter((d) => d.path === cur.path || tl.diffs!.length === 1).map((d, j) => <DiffView key={j} diff={d} />)}
                 </li>
               ))}
             </ol>

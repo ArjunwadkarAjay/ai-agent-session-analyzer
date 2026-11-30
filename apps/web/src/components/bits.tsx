@@ -1,60 +1,69 @@
 import * as React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Bot, BookOpen, FilePen, Terminal, Search, Globe, Brain, Wrench, Trash2, MoveRight, ToggleLeft, CircleCheck, CircleAlert, CircleX, Ban, Loader, Sparkles, Code2, GitPullRequest, Boxes, Radio, MessageSquare } from 'lucide-react';
 import type { AgentId, ToolKind, ToolStatus } from '@asa/core';
 import { cn } from '@/lib/utils';
 import { Tip } from './ui/overlay';
 
-export const AGENT_META: Record<AgentId, { name: string; short: string; icon: React.ComponentType<{ className?: string }>; tint: string }> = {
-  'claude-code': { name: 'Claude Code', short: 'Claude', icon: Sparkles, tint: 'text-[#c96442] bg-[#c96442]/10' },
-  codex: { name: 'Codex CLI', short: 'Codex', icon: Code2, tint: 'text-foreground bg-muted' },
-  opencode: { name: 'OpenCode', short: 'OpenCode', icon: Boxes, tint: 'text-[#0d9488] bg-[#0d9488]/10' },
-  pi: { name: 'Pi', short: 'Pi', icon: Bot, tint: 'text-[#7c3aed] bg-[#7c3aed]/10' },
-  'copilot-cli': { name: 'Copilot CLI', short: 'Copilot', icon: GitPullRequest, tint: 'text-[#2563eb] bg-[#2563eb]/10' },
-  'vscode-copilot': { name: 'VS Code Copilot Chat', short: 'VS Code', icon: MessageSquare, tint: 'text-[#0078d4] bg-[#0078d4]/10' },
-  acp: { name: 'ACP recording', short: 'ACP', icon: Radio, tint: 'text-[#db2777] bg-[#db2777]/10' },
-  unknown: { name: 'Imported trace', short: 'Trace', icon: Bot, tint: 'text-muted-foreground bg-muted' },
+export const AGENT_META: Record<AgentId, { name: string; short: string; icon: React.ComponentType<{ className?: string }>; dot: string }> = {
+  'claude-code': { name: 'Claude Code', short: 'Claude', icon: Sparkles, dot: '#d97757' },
+  codex: { name: 'Codex CLI', short: 'Codex', icon: Code2, dot: '#71717a' },
+  opencode: { name: 'OpenCode', short: 'OpenCode', icon: Boxes, dot: '#14b8a6' },
+  pi: { name: 'Pi', short: 'Pi', icon: Bot, dot: '#8b5cf6' },
+  'copilot-cli': { name: 'Copilot CLI', short: 'Copilot', icon: GitPullRequest, dot: '#3b82f6' },
+  'vscode-copilot': { name: 'VS Code Copilot Chat', short: 'VS Code', icon: MessageSquare, dot: '#0ea5e9' },
+  acp: { name: 'ACP recording', short: 'ACP', icon: Radio, dot: '#ec4899' },
+  unknown: { name: 'Imported trace', short: 'Trace', icon: Bot, dot: '#a1a1aa' },
 };
 
-export function AgentIcon({ agent, className, size = 'md' }: { agent: AgentId; className?: string; size?: 'sm' | 'md' | 'lg' }) {
+/** Monochrome agent tile; a small colored dot keeps agents distinguishable without competing tints. */
+export function AgentIcon({ agent, className, size = 'md', dot = true }: { agent: AgentId; className?: string; size?: 'sm' | 'md' | 'lg'; dot?: boolean }) {
   const m = AGENT_META[agent] ?? AGENT_META.unknown;
   const I = m.icon;
-  const s = { sm: 'size-6 [&_svg]:size-3.5 rounded-md', md: 'size-8 [&_svg]:size-4 rounded-lg', lg: 'size-10 [&_svg]:size-5 rounded-xl' }[size];
+  const s = { sm: 'size-6 [&_svg]:size-3.5 rounded-[calc(var(--radius)-4px)]', md: 'size-8 [&_svg]:size-4 rounded-ui-sm', lg: 'size-10 [&_svg]:size-5 rounded-ui' }[size];
   return (
-    <span className={cn('inline-flex shrink-0 items-center justify-center', s, m.tint, className)} aria-label={m.name}>
+    <span className={cn('relative inline-flex shrink-0 items-center justify-center border border-border bg-card text-foreground/80 shadow-ui-sm', s, className)} role="img" aria-label={m.name}>
       <I />
+      {dot && <span className="absolute -end-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-card" style={{ background: m.dot }} aria-hidden />}
     </span>
   );
 }
 
-export const KIND_META: Record<ToolKind, { label: string; icon: React.ComponentType<{ className?: string }>; color: string }> = {
-  read: { label: 'read', icon: BookOpen, color: 'var(--k-read)' },
-  edit: { label: 'edit', icon: FilePen, color: 'var(--k-edit)' },
-  execute: { label: 'execute', icon: Terminal, color: 'var(--k-execute)' },
-  search: { label: 'search', icon: Search, color: 'var(--k-search)' },
-  think: { label: 'think', icon: Brain, color: 'var(--k-think)' },
-  fetch: { label: 'fetch', icon: Globe, color: 'var(--k-fetch)' },
-  other: { label: 'other', icon: Wrench, color: 'var(--k-other)' },
-  delete: { label: 'delete', icon: Trash2, color: 'var(--k-delete)' },
-  move: { label: 'move', icon: MoveRight, color: 'var(--k-other)' },
-  switch_mode: { label: 'mode', icon: ToggleLeft, color: 'var(--k-other)' },
+export const KIND_META: Record<ToolKind, { icon: React.ComponentType<{ className?: string }>; color: string }> = {
+  read: { icon: BookOpen, color: 'var(--k-read)' },
+  edit: { icon: FilePen, color: 'var(--k-edit)' },
+  execute: { icon: Terminal, color: 'var(--k-execute)' },
+  search: { icon: Search, color: 'var(--k-search)' },
+  think: { icon: Brain, color: 'var(--k-think)' },
+  fetch: { icon: Globe, color: 'var(--k-fetch)' },
+  other: { icon: Wrench, color: 'var(--k-other)' },
+  delete: { icon: Trash2, color: 'var(--k-delete)' },
+  move: { icon: MoveRight, color: 'var(--k-other)' },
+  switch_mode: { icon: ToggleLeft, color: 'var(--k-other)' },
 };
+
+/** Tool kinds are protocol identifiers (ACP ToolKind); shown as-is in monospace-free labels. */
+export const kindLabel = (k: ToolKind) => (k === 'switch_mode' ? 'mode' : k);
 
 export function KindIcon({ kind, className }: { kind: ToolKind; className?: string }) {
   const m = KIND_META[kind] ?? KIND_META.other;
   const I = m.icon;
   return (
-    <span className={cn('inline-flex size-5 shrink-0 items-center justify-center rounded-md text-white [&_svg]:size-3', className)} style={{ background: m.color }} aria-label={m.label}>
+    <span className={cn('inline-flex size-5 shrink-0 items-center justify-center rounded-[5px] text-white [&_svg]:size-3', className)} style={{ background: m.color }} role="img" aria-label={kindLabel(kind)}>
       <I />
     </span>
   );
 }
 
+export function KindDot({ kind, className }: { kind: ToolKind; className?: string }) {
+  return <span className={cn('inline-block size-2 shrink-0 rounded-[3px]', className)} style={{ background: (KIND_META[kind] ?? KIND_META.other).color }} aria-hidden />;
+}
+
 export function KindBadge({ kind, count }: { kind: ToolKind; count?: number }) {
-  const m = KIND_META[kind] ?? KIND_META.other;
   return (
-    <span className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-      <span className="size-2 rounded-[3px]" style={{ background: m.color }} />
-      {m.label}
+    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+      <KindDot kind={kind} />
+      {kindLabel(kind)}
       {count != null && <span className="text-foreground">{count}</span>}
     </span>
   );
@@ -72,7 +81,7 @@ export function StatusIcon({ status, className }: { status: ToolStatus | 'ok' | 
     case 'denied':
       return <Ban className={cn(c, 'text-warning')} aria-label="denied" />;
     case 'in_progress':
-      return <Loader className={cn(c, 'text-muted-foreground')} aria-label="in progress" />;
+      return <Loader className={cn(c, 'animate-spin text-muted-foreground')} aria-label="in progress" />;
     default:
       return <CircleAlert className={cn(c, 'text-muted-foreground')} aria-label="pending" />;
   }
@@ -83,17 +92,21 @@ export function scoreTone(v: number): 'good' | 'warning' | 'critical' {
 }
 
 export function ScoreRing({ value, size = 44, label, className }: { value: number; size?: number; label?: string; className?: string }) {
-  const r = size / 2 - 4;
+  const [shown, setShown] = React.useState(0);
+  React.useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(value));
+    return () => cancelAnimationFrame(id);
+  }, [value]);
+  const r = size / 2 - 3;
   const c = 2 * Math.PI * r;
   const tone = scoreTone(value);
-  const color = `var(--${tone === 'good' ? 'good' : tone === 'warning' ? 'warning' : 'critical'})`;
   return (
-    <div className={cn('relative inline-flex shrink-0 items-center justify-center', className)} style={{ width: size, height: size }} role="img" aria-label={`${label ?? 'score'} ${value} of 100`}>
+    <div className={cn('relative inline-flex shrink-0 items-center justify-center', className)} style={{ width: size, height: size }} role="img" aria-label={`${label ?? 'score'} ${value} / 100`}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--muted)" strokeWidth={4} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={4} strokeLinecap="round" strokeDasharray={`${(value / 100) * c} ${c}`} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--muted)" strokeWidth={3} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`var(--${tone})`} strokeWidth={3} strokeLinecap="round" strokeDasharray={`${(shown / 100) * c} ${c}`} style={{ transition: 'stroke-dasharray 700ms cubic-bezier(.16,1,.3,1)' }} />
       </svg>
-      <span className="absolute text-[11px] font-semibold tabular-nums" style={{ fontSize: size < 40 ? 10 : 12 }}>
+      <span className="absolute font-semibold tabular-nums" style={{ fontSize: size < 40 ? 10 : 12 }}>
         {value}
       </span>
     </div>
@@ -102,11 +115,11 @@ export function ScoreRing({ value, size = 44, label, className }: { value: numbe
 
 export function ScorePill({ value, className }: { value: number; className?: string }) {
   const tone = scoreTone(value);
-  const cls = { good: 'bg-good-bg text-good', warning: 'bg-warning-bg text-warning', critical: 'bg-critical-bg text-critical' }[tone];
+  const cls = { good: 'text-good', warning: 'text-warning', critical: 'text-critical' }[tone];
   const I = tone === 'good' ? CircleCheck : tone === 'warning' ? CircleAlert : CircleX;
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums', cls, className)}>
-      <I className="size-3" />
+    <span className={cn('inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-xs font-semibold tabular-nums', className)}>
+      <I className={cn('size-3', cls)} />
       {value}
     </span>
   );
@@ -114,19 +127,19 @@ export function ScorePill({ value, className }: { value: number; className?: str
 
 export function StatTile({ label, value, sub, icon, hint, className }: { label: string; value: React.ReactNode; sub?: React.ReactNode; icon?: React.ReactNode; hint?: React.ReactNode; className?: string }) {
   const body = (
-    <div className={cn('rounded-xl border border-border bg-card p-3.5', className)}>
-      <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground [&_svg]:size-3.5">
+    <div className={cn('rounded-ui-lg border border-border bg-card p-4 shadow-ui-sm', className)}>
+      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground [&_svg]:size-3.5">
         {icon}
         {label}
       </div>
-      <div className="mt-1 text-xl font-semibold tabular-nums tracking-tight">{value}</div>
+      <div className="mt-2 text-2xl font-semibold tabular-nums tracking-tight">{value}</div>
       {sub && <div className="mt-0.5 truncate text-xs text-muted-foreground">{sub}</div>}
     </div>
   );
   return hint ? <Tip content={hint}>{body}</Tip> : body;
 }
 
-/** Tiny horizontal stacked bar of tool kinds (with 2px surface gaps). */
+/** Horizontal stacked bar of tool kinds (2px surface gaps). */
 export function KindBar({ counts, className, height = 6 }: { counts: Partial<Record<ToolKind, number>>; className?: string; height?: number }) {
   const entries = (Object.entries(counts) as [ToolKind, number][]).filter(([, v]) => v > 0);
   const total = entries.reduce((s, [, v]) => s + v, 0);
@@ -142,9 +155,20 @@ export function KindBar({ counts, className, height = 6 }: { counts: Partial<Rec
 
 export function KeyValue({ k, v, mono }: { k: React.ReactNode; v: React.ReactNode; mono?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1 text-[13px]">
+    <div className="flex items-baseline justify-between gap-3 py-1.5 text-[13px]">
       <span className="shrink-0 text-muted-foreground">{k}</span>
-      <span className={cn('min-w-0 truncate text-right', mono && 'font-mono text-xs')}>{v}</span>
+      <span className={cn('min-w-0 truncate text-end', mono && 'ltr font-mono text-xs')}>{v}</span>
     </div>
   );
+}
+
+/** Translate a verdict / severity / criterion id with graceful fallback. */
+export function useLabels() {
+  const { t } = useTranslation();
+  return {
+    verdict: (v: string) => t(`evals.verdicts.${v}`, { defaultValue: v }),
+    criterion: (id: string) => t(`evals.criteria.${id}`, { defaultValue: id }),
+    severity: (s: string) => t(`evals.severity.${s}`, { defaultValue: s }),
+    score: (k: string) => t(`metrics.scores.${k}`, { defaultValue: k }),
+  };
 }

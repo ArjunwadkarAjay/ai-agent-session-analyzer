@@ -30,7 +30,7 @@ export function CopyButton({ text, className, label = 'Copy' }: { text: string; 
             setTimeout(() => setDone(false), 1200);
           }
         }}
-        className={cn('inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground', className)}
+        className={cn('inline-flex size-6 cursor-pointer items-center justify-center rounded-[5px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground', className)}
         aria-label={label}
       >
         {done ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
@@ -69,7 +69,7 @@ export function CodeBlock({ value, language, className, maxHeight = 420, title, 
   const LIMIT = 60_000;
   const shown = full ? text : text.slice(0, LIMIT);
   return (
-    <div className={cn('group relative overflow-hidden rounded-lg border border-border bg-code', className)}>
+    <div className={cn('group relative overflow-hidden rounded-ui border border-border bg-code', className)} dir="ltr">
       <div className="flex items-center justify-between gap-2 border-b border-border/70 px-2.5 py-1">
         <span className="truncate text-[11px] font-medium text-muted-foreground">{title ?? (isJson ? 'JSON' : 'text')}</span>
         <div className="flex items-center gap-0.5">
@@ -125,7 +125,7 @@ export function DiffView({ diff }: { diff: FileDiff }) {
   const adds = lines.filter((l) => l.t === 'add').length;
   const dels = lines.filter((l) => l.t === 'del').length;
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-code">
+    <div className="overflow-hidden rounded-ui border border-border bg-code" dir="ltr">
       <div className="flex items-center justify-between gap-2 border-b border-border/70 px-2.5 py-1 text-[11px]">
         <span className="truncate font-mono font-medium">{diff.path}</span>
         <span className="shrink-0 font-mono">

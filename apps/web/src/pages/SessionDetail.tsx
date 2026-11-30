@@ -1,11 +1,12 @@
 import * as React from 'react';
-import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Share2, GitCompare, GitBranch, FolderGit2, Trash2, ListTree, GanttChart, MessagesSquare, FileStack, BarChart3, Gavel, Sparkles, Clock, Hash, Coins, Wrench, MoreHorizontal, Terminal, FileJson } from 'lucide-react';
-import { buildSpanTree, fmtCost, fmtDuration, fmtTokens, fmtDate, type Span } from '@asa/core';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Share2, GitCompare, GitBranch, FolderGit2, Trash2, ListTree, GanttChart, MessagesSquare, FileStack, BarChart3, Gavel, Sparkles, MoreHorizontal, Terminal, FileJson, Calendar } from 'lucide-react';
+import { buildSpanTree, SESSION_SCHEMA, type Span } from '@asa/core';
 import { useStore, useMetrics } from '@/lib/store';
 import { Button, Badge, EmptyState } from '@/components/ui/primitives';
-import { Tabs, TabsList, TabsTrigger, TabsContent, Tip, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/overlay';
-import { AgentIcon, AGENT_META, ScoreRing } from '@/components/bits';
+import { Tabs, TabsList, TabsTrigger, TabsContent, Tip, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, CountPill } from '@/components/ui/overlay';
+import { AgentIcon, AGENT_META, ScoreRing, useLabels } from '@/components/bits';
 import { TraceView } from '@/components/session/TraceView';
 import { Timeline } from '@/components/session/Timeline';
 import { Conversation } from '@/components/session/Conversation';
@@ -14,7 +15,7 @@ import { MetricsView } from '@/components/session/MetricsView';
 import { EvalsView, InsightsView } from '@/components/session/EvalsView';
 import { ExportDialog } from '@/components/ExportDialog';
 import { download, fileSafe } from '@/lib/utils';
-import { SESSION_SCHEMA } from '@asa/core';
+import { useFormat } from '@/i18n';
 
 function findSpan(root: Span, id: string): Span | null {
   if (root.id === id || (root.event && root.event.id === id)) return root;
@@ -26,6 +27,9 @@ function findSpan(root: Span, id: string): Span | null {
 }
 
 export default function SessionDetailPage() {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const L = useLabels();
   const { id = '' } = useParams();
   const sid = decodeURIComponent(id);
   const nav = useNavigate();
@@ -37,14 +41,21 @@ export default function SessionDetailPage() {
   const [selected, setSelected] = React.useState('root');
   const [exportOpen, setExportOpen] = React.useState(false);
   const tab = params.get('tab') ?? 'trace';
-  const setTab = (t: string) => setParams((p) => { p.set('tab', t); return p; }, { replace: true });
+  const setTab = (v: string) =>
+    setParams(
+      (p) => {
+        p.set('tab', v);
+        return p;
+      },
+      { replace: true },
+    );
 
   React.useEffect(() => setSelected('root'), [sid]);
 
   if (!session || !root || !m)
     return (
       <div className="p-8">
-        <EmptyState title="Session not found" description="It may have been removed, or its source has not been loaded in this browser yet." action={<Button onClick={() => nav('/sessions')}>Back to sessions</Button>} />
+        <EmptyState title={t('detail.notFound')} description={t('detail.notFoundBody')} action={<Button onClick={() => nav('/sessions')}>{t('detail.back')}</Button>} />
       </div>
     );
 
@@ -56,22 +67,24 @@ export default function SessionDetailPage() {
 
   const lastEval = session.evals?.[session.evals.length - 1];
   const inCompare = compare.includes(session.id);
+  const fileCount = new Set([...m.filesRead, ...m.filesEdited]).size;
+  const stats: [string, string][] = [
+    [t('detail.duration'), f.duration(m.durationMs)],
+    [t('detail.tokens'), f.tokens(m.totalTokens)],
+    [t('detail.cost'), f.cost(m.cost)],
+    [t('detail.tools'), `${m.toolCalls}${m.toolErrors ? ` · ${t('common.failedCount', { count: m.toolErrors })}` : ''}`],
+  ];
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-border bg-card/60 px-4 pt-3 sm:px-6">
+      <div className="border-b border-border px-4 pt-4 sm:px-6">
         <div className="flex flex-wrap items-start gap-3">
-          <Tip content="Back to sessions">
-            <Button variant="ghost" size="icon-sm" onClick={() => nav('/sessions')} aria-label="Back">
-              <ArrowLeft />
-            </Button>
-          </Tip>
           <AgentIcon agent={session.agent} size="lg" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-semibold leading-tight" title={session.title}>
+            <h1 className="truncate text-lg font-semibold leading-tight tracking-tight" title={session.title}>
               {session.title}
             </h1>
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
               <span>{AGENT_META[session.agent].name}</span>
               {session.meta.project && (
                 <span className="inline-flex items-center gap-1">
@@ -85,88 +98,94 @@ export default function SessionDetailPage() {
                   {session.meta.gitBranch}
                 </span>
               )}
-              <span>{fmtDate(session.meta.startedAt)}</span>
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="size-3" />
+                {f.date(session.meta.startedAt)}
+              </span>
               {m.models.slice(0, 2).map((x) => (
-                <Badge key={x} variant="outline">
+                <Badge key={x} variant="outline" className="ltr">
                   {x}
                 </Badge>
               ))}
             </div>
           </div>
-          <div className="hidden items-center gap-4 rounded-xl border border-border bg-card px-3 py-1.5 text-xs xl:flex">
-            <Stat icon={<Clock />} v={fmtDuration(m.durationMs)} l="duration" />
-            <Stat icon={<Hash />} v={fmtTokens(m.totalTokens)} l="tokens" />
-            <Stat icon={<Coins />} v={fmtCost(m.cost)} l={m.costSource === 'estimated' ? 'est. cost' : 'cost'} />
-            <Stat icon={<Wrench />} v={`${m.toolCalls}`} l={`tools · ${m.toolErrors} failed`} />
-          </div>
-          <Tip content="Heuristic quality score (see Metrics tab)">
-            <div className="flex items-center gap-2">
-              <ScoreRing value={m.scores.overall} size={42} label="quality score" />
-              {lastEval && (
-                <Tip content={`LLM judge: ${lastEval.verdict}`}>
-                  <span>
-                    <ScoreRing value={lastEval.overall} size={42} label="judge score" />
-                  </span>
-                </Tip>
-              )}
-            </div>
-          </Tip>
           <div className="flex items-center gap-2">
+            <Tip content={t('detail.qualityScore')}>
+              <span>
+                <ScoreRing value={m.scores.overall} size={40} label={t('detail.qualityScore')} />
+              </span>
+            </Tip>
+            {lastEval && (
+              <Tip content={t('detail.judgeScore', { verdict: L.verdict(lastEval.verdict) })}>
+                <span>
+                  <ScoreRing value={lastEval.overall} size={40} label="judge" />
+                </span>
+              </Tip>
+            )}
             <Button size="sm" onClick={() => setExportOpen(true)}>
-              <Share2 /> Export / Share
+              <Share2 /> <span className="hidden sm:inline">{t('detail.export')}</span>
             </Button>
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon-sm" aria-label="More actions">
-                  <MoreHorizontal />
-                </Button>
-              </DropdownMenuTrigger>
+              <Tip content={t('common.more')}>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon-sm" aria-label={t('common.more')}>
+                    <MoreHorizontal />
+                  </Button>
+                </DropdownMenuTrigger>
+              </Tip>
               <DropdownMenuContent>
                 <DropdownMenuItem onSelect={() => useStore.getState().toggleCompare(session.id)}>
-                  <GitCompare /> {inCompare ? 'Remove from comparison' : 'Add to comparison'}
+                  <GitCompare /> {inCompare ? t('detail.removeCompare') : t('detail.addCompare')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => nav(`/lab?job=judge&ids=${encodeURIComponent(session.id)}`)}>
-                  <Terminal /> Analyze with local agent
+                  <Terminal /> {t('detail.analyze')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => download(`${fileSafe(session.title)}.asa.json`, JSON.stringify({ schema: SESSION_SCHEMA, sessions: [session] }, null, 1), 'application/json')}>
-                  <FileJson /> Download JSON
+                  <FileJson /> {t('detail.downloadJson')}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  className="text-critical"
+                  className="text-critical [&_svg]:text-critical"
                   onSelect={async () => {
                     await useStore.getState().removeSession(session.id);
                     nav('/sessions');
                   }}
                 >
-                  <Trash2 /> Remove from this browser
+                  <Trash2 /> {t('detail.delete')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </div>
-        <Tabs value={tab} onValueChange={setTab} className="mt-3">
-          <TabsList className="border-0">
+        <div className="mt-3 inline-flex flex-wrap divide-x divide-border rounded-ui-sm border border-border bg-card text-xs shadow-ui-sm rtl:divide-x-reverse">
+          {stats.map(([l, v]) => (
+            <div key={l} className="px-3 py-1.5">
+              <span className="text-muted-foreground">{l}</span> <span className="ms-1 font-semibold tabular-nums">{v}</span>
+            </div>
+          ))}
+        </div>
+        <Tabs value={tab} onValueChange={setTab} className="mt-2">
+          <TabsList value={tab}>
             <TabsTrigger value="trace">
-              <ListTree /> Trace
+              <ListTree /> {t('detail.tabs.trace')}
             </TabsTrigger>
             <TabsTrigger value="timeline">
-              <GanttChart /> Timeline
+              <GanttChart /> {t('detail.tabs.timeline')}
             </TabsTrigger>
             <TabsTrigger value="conversation">
-              <MessagesSquare /> Conversation
+              <MessagesSquare /> {t('detail.tabs.conversation')}
             </TabsTrigger>
             <TabsTrigger value="files">
-              <FileStack /> Files <span className="text-xs text-muted-foreground">{new Set([...m.filesRead, ...m.filesEdited]).size || ''}</span>
+              <FileStack /> {t('detail.tabs.files')} <CountPill>{fileCount}</CountPill>
             </TabsTrigger>
             <TabsTrigger value="metrics">
-              <BarChart3 /> Metrics
+              <BarChart3 /> {t('detail.tabs.metrics')}
             </TabsTrigger>
             <TabsTrigger value="evals">
-              <Gavel /> Evals {session.evals?.length ? <span className="text-xs text-muted-foreground">{session.evals.length}</span> : null}
+              <Gavel /> {t('detail.tabs.evals')} <CountPill>{session.evals?.length}</CountPill>
             </TabsTrigger>
             <TabsTrigger value="insights">
-              <Sparkles /> Insights
+              <Sparkles /> {t('detail.tabs.insights')} <CountPill>{session.insights?.length}</CountPill>
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -176,7 +195,14 @@ export default function SessionDetailPage() {
           <TraceView session={session} root={root} selectedId={selected} onSelect={setSelected} />
         </TabsContent>
         <TabsContent value="timeline" className="h-full">
-          <Timeline root={root} selectedId={selected} onSelect={(i) => { setSelected(i); setTab('trace'); }} />
+          <Timeline
+            root={root}
+            selectedId={selected}
+            onSelect={(i) => {
+              setSelected(i);
+              setTab('trace');
+            }}
+          />
         </TabsContent>
         <TabsContent value="conversation" className="h-full">
           <Conversation events={session.events} onOpen={openEvent} />
@@ -195,21 +221,6 @@ export default function SessionDetailPage() {
         </TabsContent>
       </Tabs>
       <ExportDialog session={session} open={exportOpen} onOpenChange={setExportOpen} />
-      <span className="sr-only">
-        <Link to="/sessions">sessions</Link>
-      </span>
-    </div>
-  );
-}
-
-function Stat({ icon, v, l }: { icon: React.ReactNode; v: string; l: string }) {
-  return (
-    <div className="flex items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:text-muted-foreground">
-      {icon}
-      <div className="leading-tight">
-        <div className="font-semibold tabular-nums">{v}</div>
-        <div className="text-[10px] text-muted-foreground">{l}</div>
-      </div>
     </div>
   );
 }

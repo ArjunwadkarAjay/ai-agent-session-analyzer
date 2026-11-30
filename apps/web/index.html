@@ -7,7 +7,13 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Agent Session Analyzer</title>
     <script>
-      try { const t = localStorage.getItem('asa-theme'); if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch {}
+      try {
+        var d = document.documentElement, t = localStorage.getItem('asa-theme') || 'system', a = localStorage.getItem('asa-accent'), r = localStorage.getItem('asa-density'), l = localStorage.getItem('asa-lang');
+        if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) d.classList.add('dark');
+        if (a && a !== 'graphite') d.setAttribute('data-accent', a);
+        if (r) d.style.setProperty('--radius', { compact: '6px', round: '14px' }[r] || '10px');
+        if (l) { d.lang = l; if (l === 'ar') d.dir = 'rtl'; }
+      } catch (e) {}
     </script>
   </head>
   <body>

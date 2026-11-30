@@ -1,45 +1,66 @@
 import * as React from 'react';
-import { Brain, ChevronDown, ChevronRight, Clock, Coins, Hash, User, Bot, Layers, ListChecks, Info } from 'lucide-react';
-import { fmtDuration, fmtTokens, fmtCost, costOf, agentName, type Span, type Session, type LlmEvent, type ToolEvent } from '@asa/core';
-import { Badge, SectionTitle } from '@/components/ui/primitives';
-import { KindIcon, KeyValue, StatusIcon, KIND_META } from '@/components/bits';
+import { useTranslation } from 'react-i18next';
+import { Brain, ChevronDown, Clock, Coins, Hash, User, Bot, Layers, ListChecks, Info } from 'lucide-react';
+import { costOf, agentName, type Span, type Session, type LlmEvent, type ToolEvent } from '@asa/core';
+import { Badge, SectionTitle, Callout } from '@/components/ui/primitives';
+import { KindIcon, KeyValue, StatusIcon, kindLabel } from '@/components/bits';
 import { CodeBlock, DiffView, Markdown, CopyButton } from '@/components/content';
 import { useStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
+import { useFormat } from '@/i18n';
 
 export function Collapsible({ title, children, defaultOpen = true, icon, right }: { title: React.ReactNode; children: React.ReactNode; defaultOpen?: boolean; icon?: React.ReactNode; right?: React.ReactNode }) {
   const [open, setOpen] = React.useState(defaultOpen);
   return (
-    <div className="rounded-lg border border-border">
-      <button type="button" onClick={() => setOpen(!open)} className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-xs font-medium text-muted-foreground hover:text-foreground [&_svg]:size-3.5" aria-expanded={open}>
-        {open ? <ChevronDown /> : <ChevronRight />}
+    <div className="overflow-hidden rounded-ui border border-border">
+      <button type="button" onClick={() => setOpen(!open)} className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-start text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground [&_svg]:size-3.5" aria-expanded={open}>
+        <ChevronDown className={cn('transition-transform', !open && '-rotate-90 rtl:rotate-90')} />
         {icon}
         <span className="flex-1">{title}</span>
         {right}
       </button>
-      {open && <div className="border-t border-border p-3">{children}</div>}
+      <div className={cn('grid transition-[grid-template-rows] duration-200', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+        <div className="overflow-hidden">
+          <div className="border-t border-border p-3">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Mini({ label, value, sub, icon }: { label: string; value: string; sub?: string; icon?: React.ReactNode }) {
+  return (
+    <div className="rounded-ui border border-border bg-card px-3 py-2.5">
+      <div className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground [&_svg]:size-3">
+        {icon}
+        {label}
+      </div>
+      <div className="mt-0.5 text-base font-semibold tabular-nums">{value}</div>
+      {sub && <div className="text-[11px] text-muted-foreground">{sub}</div>}
     </div>
   );
 }
 
 export function SpanDetail({ span, session }: { span: Span; session: Session }) {
+  const { t } = useTranslation();
+  const f = useFormat();
   const prices = useStore((s) => s.settings.prices);
   const ev = span.event;
   const dur = span.end && span.start ? span.end - span.start : undefined;
 
   const header = (
-    <div className="mb-4">
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Badge variant="outline">{span.kind}</Badge>
-        {span.start && <span>{new Date(span.start).toLocaleString()}</span>}
+    <div className="mb-5">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <Badge variant="outline">{t(`trace.kinds.${span.kind}`)}</Badge>
+        {span.start && <span>{f.date(span.start)}</span>}
         {dur ? (
           <span className="inline-flex items-center gap-1">
             <Clock className="size-3" />
-            {fmtDuration(dur)}
+            {f.duration(dur)}
           </span>
         ) : null}
       </div>
-      <h2 className="mt-1.5 text-base font-semibold leading-snug break-words">{span.name}</h2>
+      <h2 className={cn('mt-2 text-base font-semibold leading-snug tracking-tight break-words', span.kind === 'tool' && 'ltr text-start font-mono text-[14px]')}>{span.kind === 'llm' ? span.model ?? t('trace.modelCall') : span.name}</h2>
     </div>
   );
 
@@ -48,31 +69,31 @@ export function SpanDetail({ span, session }: { span: Span; session: Session }) 
       <div>
         {header}
         {span.kind === 'turn' && ev?.type === 'user' && (
-          <div className="mb-4">
+          <div className="mb-5">
             <SectionTitle>
-              <span className="inline-flex items-center gap-1">
-                <User className="size-3" /> User prompt
+              <span className="inline-flex items-center gap-1.5">
+                <User className="size-3.5" /> {t('trace.userPrompt')}
               </span>
             </SectionTitle>
-            <div className="rounded-lg border border-border bg-accent/40 p-3">
+            <div className="rounded-ui border border-border bg-muted/50 p-3.5">
               <Markdown>{ev.text}</Markdown>
             </div>
           </div>
         )}
         <div className="grid gap-2 sm:grid-cols-3">
-          <Mini label="Children" value={String(span.children.length)} icon={<Layers />} />
-          <Mini label="Tokens" value={fmtTokens((span.usage?.input ?? 0) + (span.usage?.output ?? 0) + (span.usage?.cacheRead ?? 0) + (span.usage?.cacheWrite ?? 0))} icon={<Hash />} />
-          <Mini label="Duration" value={fmtDuration(dur)} icon={<Clock />} />
+          <Mini label={t('trace.children')} value={String(span.children.length)} icon={<Layers />} />
+          <Mini label={t('metrics.tokens')} value={f.tokens((span.usage?.input ?? 0) + (span.usage?.output ?? 0) + (span.usage?.cacheRead ?? 0) + (span.usage?.cacheWrite ?? 0))} icon={<Hash />} />
+          <Mini label={t('metrics.duration')} value={f.duration(dur)} icon={<Clock />} />
         </div>
         {span.kind === 'session' && (
-          <div className="mt-4 rounded-lg border border-border p-3">
-            <KeyValue k="Agent" v={agentName(session.agent)} />
-            <KeyValue k="Working dir" v={session.meta.cwd ?? '–'} mono />
-            <KeyValue k="Git branch" v={session.meta.gitBranch ?? '–'} />
-            <KeyValue k="Models" v={session.meta.models.join(', ') || '–'} />
-            <KeyValue k="Agent version" v={session.meta.agentVersion ?? '–'} />
-            <KeyValue k="Source file" v={session.meta.sourcePath ?? '–'} mono />
-            {session.meta.branches ? <KeyValue k="Branches" v={session.meta.branches} /> : null}
+          <div className="mt-5 rounded-ui border border-border px-3.5 py-1.5">
+            <KeyValue k={t('trace.agent')} v={agentName(session.agent)} />
+            <KeyValue k={t('trace.workingDir')} v={session.meta.cwd ?? '–'} mono />
+            <KeyValue k={t('trace.branch')} v={session.meta.gitBranch ?? '–'} />
+            <KeyValue k={t('trace.models')} v={session.meta.models.join(', ') || '–'} />
+            <KeyValue k={t('trace.agentVersion')} v={session.meta.agentVersion ?? '–'} />
+            <KeyValue k={t('trace.sourceFile')} v={session.meta.sourcePath ?? '–'} mono />
+            {session.meta.branches ? <KeyValue k={t('trace.branches')} v={session.meta.branches} /> : null}
           </div>
         )}
       </div>
@@ -83,20 +104,23 @@ export function SpanDetail({ span, session }: { span: Span; session: Session }) 
     const l = ev as LlmEvent;
     const cost = l.reportedCost ?? costOf(l.usage, l.model ?? session.meta.models[0], prices);
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         {header}
         <div className="grid gap-2 sm:grid-cols-4">
-          <Mini label="Input" value={fmtTokens(l.usage?.input)} sub="uncached" />
-          <Mini label="Cache read" value={fmtTokens(l.usage?.cacheRead)} sub={`write ${fmtTokens(l.usage?.cacheWrite)}`} />
-          <Mini label="Output" value={fmtTokens(l.usage?.output)} sub={l.usage?.reasoning ? `${fmtTokens(l.usage.reasoning)} reasoning` : undefined} />
-          <Mini label="Cost" value={fmtCost(cost)} sub={l.reportedCost != null ? 'reported' : 'estimated'} icon={<Coins />} />
+          <Mini label={t('trace.input')} value={f.tokens(l.usage?.input)} sub={t('trace.uncached')} />
+          <Mini label={t('trace.cacheRead')} value={f.tokens(l.usage?.cacheRead)} sub={`${t('trace.write')} ${f.tokens(l.usage?.cacheWrite)}`} />
+          <Mini label={t('trace.output')} value={f.tokens(l.usage?.output)} sub={l.usage?.reasoning ? `${f.tokens(l.usage.reasoning)} ${t('trace.reasoning')}` : undefined} />
+          <Mini label={t('metrics.cost')} value={f.cost(cost)} sub={l.reportedCost != null ? t('common.reported') : t('common.estimated')} icon={<Coins />} />
         </div>
-        <div className="flex flex-wrap gap-1.5 text-xs">
-          {l.model && <Badge variant="primary">{l.model}</Badge>}
-          {l.stopReason && <Badge variant="outline">stop: {l.stopReason}</Badge>}
-        </div>
+        {l.stopReason && (
+          <div className="flex flex-wrap gap-1.5 text-xs">
+            <Badge variant="outline" className="ltr">
+              stop: {l.stopReason}
+            </Badge>
+          </div>
+        )}
         {l.thinking && (
-          <Collapsible title="Thinking" icon={<Brain />} defaultOpen={false}>
+          <Collapsible title={t('trace.thinking')} icon={<Brain />} defaultOpen={false}>
             <div className="text-muted-foreground">
               <Markdown>{l.thinking}</Markdown>
             </div>
@@ -105,25 +129,25 @@ export function SpanDetail({ span, session }: { span: Span; session: Session }) 
         {l.text ? (
           <div>
             <SectionTitle action={<CopyButton text={l.text} />}>
-              <span className="inline-flex items-center gap-1">
-                <Bot className="size-3" /> Response
+              <span className="inline-flex items-center gap-1.5">
+                <Bot className="size-3.5" /> {t('trace.response')}
               </span>
             </SectionTitle>
-            <div className="rounded-lg border border-border p-3">
+            <div className="rounded-ui border border-border p-3.5">
               <Markdown>{l.text}</Markdown>
             </div>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">No text output. This call only requested tools ({span.children.length}).</p>
+          <p className="text-sm text-muted-foreground">{t('trace.noText', { count: span.children.length })}</p>
         )}
         {span.children.length > 0 && (
           <div>
-            <SectionTitle>Tool calls requested</SectionTitle>
-            <ul className="space-y-1">
+            <SectionTitle>{t('trace.toolCalls')}</SectionTitle>
+            <ul className="space-y-1.5">
               {span.children.map((c) => (
                 <li key={c.id} className="flex items-center gap-2 text-sm">
                   {c.toolKind && <KindIcon kind={c.toolKind} />}
-                  <span className="truncate font-mono text-xs">{c.name}</span>
+                  <span className="ltr truncate font-mono text-xs">{c.name}</span>
                   <StatusIcon status={c.status} />
                 </li>
               ))}
@@ -135,35 +159,35 @@ export function SpanDetail({ span, session }: { span: Span; session: Session }) 
   }
 
   if (ev.type === 'tool') {
-    const t = ev as ToolEvent;
+    const tl = ev as ToolEvent;
     return (
       <div className="space-y-4">
         {header}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs">
-            <KindIcon kind={t.kind} /> {KIND_META[t.kind]?.label ?? t.kind}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs">
+            <KindIcon kind={tl.kind} className="size-4 [&_svg]:size-2.5" /> {kindLabel(tl.kind)}
           </span>
-          <Badge variant="outline" className="font-mono">
-            {t.name}
+          <Badge variant="outline" className="ltr font-mono">
+            {tl.name}
           </Badge>
-          <Badge variant={t.status === 'completed' ? 'good' : t.status === 'failed' ? 'critical' : t.status === 'denied' ? 'warning' : 'default'}>
-            <StatusIcon status={t.status} className="size-3" /> {t.status}
+          <Badge variant={tl.status === 'completed' ? 'good' : tl.status === 'failed' ? 'critical' : tl.status === 'denied' ? 'warning' : 'default'}>
+            <StatusIcon status={tl.status} className="size-3" /> {tl.status}
           </Badge>
-          {t.exitCode != null && <Badge variant={t.exitCode === 0 ? 'outline' : 'critical'}>exit {t.exitCode}</Badge>}
-          <span className="font-mono text-[11px] text-muted-foreground">{t.callId}</span>
+          {tl.exitCode != null && <Badge variant={tl.exitCode === 0 ? 'outline' : 'critical'}>{t('trace.exit', { code: tl.exitCode })}</Badge>}
+          <span className="ltr font-mono text-[11px] text-muted-foreground">{tl.callId}</span>
         </div>
-        {t.files?.length ? (
+        {tl.files?.length ? (
           <div className="flex flex-wrap gap-1">
-            {t.files.map((f) => (
-              <code key={f} className="rounded bg-code px-1.5 py-0.5 font-mono text-[11px]">
-                {f}
+            {tl.files.map((x) => (
+              <code key={x} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]">
+                {x}
               </code>
             ))}
           </div>
         ) : null}
-        <CodeBlock value={t.input ?? {}} title="Input" language={typeof t.input === 'string' ? 'text' : 'json'} maxHeight={300} />
-        {t.diffs?.map((d, i) => <DiffView key={i} diff={d} />)}
-        {t.output != null && t.output !== '' && <CodeBlock value={t.output} title={t.status === 'failed' ? 'Output (error)' : 'Output'} language="text" className={cn(t.status === 'failed' && 'border-critical/50')} />}
+        <CodeBlock value={tl.input ?? {}} title={t('trace.input')} language={typeof tl.input === 'string' ? 'text' : 'json'} maxHeight={300} />
+        {tl.diffs?.map((d, i) => <DiffView key={i} diff={d} />)}
+        {tl.output != null && tl.output !== '' && <CodeBlock value={tl.output} title={tl.status === 'failed' ? t('trace.outputError') : t('trace.output')} language="text" className={cn(tl.status === 'failed' && 'border-critical/50')} />}
       </div>
     );
   }
@@ -173,7 +197,8 @@ export function SpanDetail({ span, session }: { span: Span; session: Session }) 
       <div className="space-y-3">
         {header}
         <p className="text-sm text-muted-foreground">
-          Sub-agent{ev.agentType ? ` of type ${ev.agentType}` : ''} with {ev.events.length} events. Expand it in the tree to inspect its own model calls and tools.
+          {ev.agentType && <Badge variant="outline" className="me-2">{ev.agentType}</Badge>}
+          {t('trace.subagentInfo', { count: ev.events.length })}
         </p>
       </div>
     );
@@ -183,12 +208,12 @@ export function SpanDetail({ span, session }: { span: Span; session: Session }) 
     return (
       <div>
         {header}
-        <ul className="space-y-1.5">
+        <ul className="space-y-2">
           {ev.entries.map((e, i) => (
             <li key={i} className="flex items-start gap-2 text-sm">
               <ListChecks className={cn('mt-0.5 size-4 shrink-0', e.status === 'completed' ? 'text-good' : e.status === 'in_progress' ? 'text-warning' : 'text-muted-foreground')} />
               <span className={cn(e.status === 'completed' && 'text-muted-foreground line-through')}>{e.content}</span>
-              <Badge variant="outline" className="ml-auto">
+              <Badge variant="outline" className="ms-auto">
                 {e.status}
               </Badge>
             </li>
@@ -203,27 +228,15 @@ export function SpanDetail({ span, session }: { span: Span; session: Session }) 
       {header}
       {ev.type === 'compaction' && (
         <>
-          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Info className="size-4" /> The agent compacted its context here{ev.tokensBefore ? ` (${fmtTokens(ev.tokensBefore)} tokens before)` : ''}. Details from before this point may have been lost.
-          </p>
-          {ev.summary && <CodeBlock value={ev.summary} title="Summary carried forward" language="text" />}
+          <Callout tone="neutral" icon={<Info />}>
+            {t('trace.compacted')}
+            {ev.tokensBefore ? ` (${f.tokens(ev.tokensBefore)})` : ''}
+          </Callout>
+          {ev.summary && <CodeBlock value={ev.summary} title={t('trace.carried')} language="text" />}
         </>
       )}
-      {ev.type === 'system' && <CodeBlock value={ev.text} title={`System · ${ev.level}${ev.subtype ? ` · ${ev.subtype}` : ''}`} language="text" />}
-      {ev.type === 'user' && <CodeBlock value={ev.text} title="Injected context" language="text" />}
-    </div>
-  );
-}
-
-function Mini({ label, value, sub, icon }: { label: string; value: string; sub?: string; icon?: React.ReactNode }) {
-  return (
-    <div className="rounded-lg border border-border px-3 py-2">
-      <div className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground [&_svg]:size-3">
-        {icon}
-        {label}
-      </div>
-      <div className="text-sm font-semibold tabular-nums">{value}</div>
-      {sub && <div className="text-[11px] text-muted-foreground">{sub}</div>}
+      {ev.type === 'system' && <CodeBlock value={ev.text} title={`${ev.level}${ev.subtype ? ` · ${ev.subtype}` : ''}`} language="text" />}
+      {ev.type === 'user' && <CodeBlock value={ev.text} title={t('trace.injected')} language="text" />}
     </div>
   );
 }

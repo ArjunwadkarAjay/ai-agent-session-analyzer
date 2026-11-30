@@ -113,8 +113,50 @@ function card(label: string, value: string, sub = '') {
   return `<div class="card"><div class="cl">${esc(label)}</div><div class="cv">${esc(value)}</div>${sub ? `<div class="cs">${esc(sub)}</div>` : ''}</div>`;
 }
 
+export const HTML_LABELS = {
+  quality: 'Quality score',
+  heuristic: 'heuristic composite',
+  duration: 'Duration',
+  active: 'active',
+  tokens: 'Tokens',
+  cacheHit: 'cache hit',
+  cost: 'Cost',
+  toolCalls: 'Tool calls',
+  failed: 'failed',
+  denied: 'denied',
+  prompts: 'Prompts',
+  corrections: 'corrections',
+  filesEdited: 'Files edited',
+  testRuns: 'test runs',
+  breakdown: 'Quality breakdown',
+  reliability: 'Reliability',
+  efficiency: 'Efficiency',
+  process: 'Process',
+  autonomy: 'Autonomy',
+  toolMix: 'Tool mix',
+  loops: 'repeated-call loop(s)',
+  judge: 'LLM-as-judge',
+  criterion: 'Criterion',
+  score: 'Score',
+  rationale: 'Rationale',
+  failureModes: 'Failure modes',
+  suggestions: 'Suggestions',
+  conversation: 'Conversation & tool calls',
+  expandAll: 'Expand all',
+  collapseAll: 'Collapse all',
+  print: 'Print / PDF',
+  session: 'session',
+  exportedBy: 'Exported by AI Agent Session Analyzer',
+  importHint: 'import this file at',
+  forTrace: 'for the interactive trace view',
+};
+export type HtmlLabels = typeof HTML_LABELS;
+
 export interface HtmlExportOptions {
   maxOutputChars?: number;
+  /** BCP-47 language of the labels (sets <html lang/dir>) */
+  lang?: string;
+  labels?: Partial<HtmlLabels>;
   appUrl?: string;
   metrics?: SessionMetrics;
 }
@@ -122,18 +164,21 @@ export interface HtmlExportOptions {
 /** Self-contained, offline HTML report. Embeds the full normalized session for re-import. */
 export function sessionToHtml(s: Session, o: HtmlExportOptions = {}): string {
   const m = o.metrics ?? computeMetrics(s);
+  const T: HtmlLabels = { ...HTML_LABELS, ...(o.labels ?? {}) };
+  const lang = o.lang ?? 'en';
+  const dir = /^(ar|he|fa|ur)\b/.test(lang) ? 'rtl' : 'ltr';
   const maxOut = o.maxOutputChars ?? 12000;
   const ev = s.evals?.[s.evals.length - 1];
   const scoreBar = (label: string, v: number) => `<div class="sb"><span>${label}</span><div class="bar"><i style="width:${v}%"></i></div><b>${v}</b></div>`;
   const kinds = Object.entries(m.toolsByKind).filter(([, v]) => v > 0);
   const data = JSON.stringify({ exportedAt: Date.now(), sessions: [s] }).replace(/</g, '\\u003c');
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<html lang="${esc(lang)}" dir="${dir}"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>${esc(s.title)} – Agent session</title>
 <meta name="generator" content="AI Agent Session Analyzer"/>
 <style>
-:root{--bg:#f8fafc;--fg:#0f172a;--muted:#64748b;--card:#fff;--border:#e2e8f0;--accent:#6366f1;--user:#eef2ff;--agent:#fff;--code:#f1f5f9;--add:#dcfce7;--del:#fee2e2}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--fg:#e2e8f0;--muted:#94a3b8;--card:#121a2f;--border:#243049;--user:#1e2550;--agent:#121a2f;--code:#0e1528;--add:#0f3a24;--del:#46171a}}
+:root{--bg:#fafafa;--fg:#09090b;--muted:#71717a;--card:#fff;--border:#e4e4e7;--accent:#18181b;--user:#f4f4f5;--agent:#fff;--code:#f1f5f9;--add:#dcfce7;--del:#fee2e2}
+@media (prefers-color-scheme:dark){:root{--bg:#09090b;--fg:#fafafa;--muted:#a1a1aa;--card:#111113;--border:#27272a;--accent:#e4e4e7;--user:#18181b;--agent:#111113;--code:#141416;--add:#0f3a24;--del:#46171a}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
 header h1{font-size:22px;margin:0 0 4px}.muted{color:var(--muted);font-size:12px}
@@ -144,49 +189,49 @@ section{background:var(--card);border:1px solid var(--border);border-radius:14px
 .sb{display:grid;grid-template-columns:110px 1fr 36px;gap:8px;align-items:center;margin:4px 0;font-size:13px}.bar{height:8px;background:var(--code);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
 .msg{margin:14px 0}.who{font-size:12px;color:var(--muted);margin-bottom:4px}.bubble{border:1px solid var(--border);border-radius:12px;padding:10px 14px;background:var(--agent);overflow-wrap:anywhere}.user .bubble{background:var(--user)}
 details{border:1px solid var(--border);border-radius:10px;margin:8px 0;background:var(--card)}details>summary{cursor:pointer;padding:8px 12px;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}details>summary::-webkit-details-marker{display:none}
-.tbody,.subbody{padding:0 12px 12px}.subbody{border-left:3px solid var(--accent);margin-left:8px}
+.tbody,.subbody{padding:0 12px 12px}.subbody{border-inline-start:3px solid var(--accent);margin-inline-start:8px}
 .kind{font-size:11px;font-weight:600;color:#fff;background:var(--c);border-radius:6px;padding:1px 7px}.tname{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;overflow-wrap:anywhere}
 .badge{font-size:11px;border-radius:6px;padding:1px 6px}.badge.err{background:#dc2626;color:#fff}.badge.warn{background:#d97706;color:#fff}
 pre.code{background:var(--code);border-radius:8px;padding:10px;overflow:auto;max-height:480px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;margin:4px 0}
-pre.errout{border-left:3px solid #dc2626}.add{background:var(--add);display:block}.del{background:var(--del);display:block}.hunk{color:var(--accent)}
+pre.errout{border-inline-start:3px solid #dc2626}.add{background:var(--add);display:block}.del{background:var(--del);display:block}.hunk{color:var(--accent)}
 .label{font-size:11px;text-transform:uppercase;color:var(--muted);margin-top:8px}.file{font:12px ui-monospace,monospace;margin-top:6px}
 .thinking,.meta{opacity:.85;font-size:13px}.thinking>div{padding:0 12px 10px;color:var(--muted)}
-.sys{font-size:12px;color:var(--muted);border-left:3px solid var(--border);padding:4px 10px;margin:10px 0}.sys.error{border-color:#dc2626;color:#dc2626}.sys.warn{border-color:#d97706}
-.plan ul{margin:4px 0;padding-left:18px}.plan li.completed{color:var(--muted);text-decoration:line-through}
+.sys{font-size:12px;color:var(--muted);border-inline-start:3px solid var(--border);padding:4px 10px;margin:10px 0}.sys.error{border-color:#dc2626;color:#dc2626}.sys.warn{border-color:#d97706}
+.plan ul{margin:4px 0;padding-inline-start:18px}.plan li.completed{color:var(--muted);text-decoration:line-through}
 code{background:var(--code);padding:1px 5px;border-radius:5px;font-size:12.5px}
 .toolbar{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;display:flex;gap:8px}.toolbar button{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:8px;padding:5px 10px;cursor:pointer}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--border);padding:6px;text-align:left}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--border);padding:6px;text-align:start}
 footer{margin-top:32px;font-size:12px;color:var(--muted);text-align:center}
 @media print{.toolbar{display:none}details{break-inside:avoid}pre.code{max-height:none}body{background:#fff}}
 </style></head><body><div class="wrap">
 <header>
-<div class="muted">${esc(agentName(s.agent))} session${s.meta.startedAt ? ' · ' + esc(new Date(s.meta.startedAt).toLocaleString()) : ''}</div>
+<div class="muted">${esc(agentName(s.agent))} ${esc(T.session)}${s.meta.startedAt ? ' · ' + esc(new Date(s.meta.startedAt).toLocaleString()) : ''}</div>
 <h1>${esc(s.title)}</h1>
 <div class="chips">${[s.meta.project && `📁 ${s.meta.project}`, s.meta.gitBranch && `⎇ ${s.meta.gitBranch}`, ...m.models.slice(0, 3).map((x) => `🤖 ${x}`), s.meta.agentVersion && `v${s.meta.agentVersion}`].filter(Boolean).map((c) => `<span>${esc(c)}</span>`).join('')}</div>
 </header>
 <div class="cards">
-${card('Quality score', `${m.scores.overall}/100`, 'heuristic composite')}
-${card('Duration', fmtDuration(m.durationMs), `active ${fmtDuration(m.activeMs)}`)}
-${card('Tokens', fmtTokens(m.totalTokens), `cache hit ${fmtPct(m.cacheHitRatio)}`)}
-${card('Cost', fmtCost(m.cost), m.costSource)}
-${card('Tool calls', String(m.toolCalls), `${m.toolErrors} failed · ${m.toolDenied} denied`)}
-${card('Prompts', String(m.userPrompts), `${m.corrections} corrections`)}
-${card('Files edited', String(m.filesEdited.length), `${m.testRuns} test runs`)}
+${card(T.quality, `${m.scores.overall}/100`, T.heuristic)}
+${card(T.duration, fmtDuration(m.durationMs, lang), `${T.active} ${fmtDuration(m.activeMs, lang)}`)}
+${card(T.tokens, fmtTokens(m.totalTokens, lang), `${T.cacheHit} ${fmtPct(m.cacheHitRatio, lang)}`)}
+${card(T.cost, fmtCost(m.cost, lang), m.costSource)}
+${card(T.toolCalls, String(m.toolCalls), `${m.toolErrors} ${T.failed} · ${m.toolDenied} ${T.denied}`)}
+${card(T.prompts, String(m.userPrompts), `${m.corrections} ${T.corrections}`)}
+${card(T.filesEdited, String(m.filesEdited.length), `${m.testRuns} ${T.testRuns}`)}
 </div>
-<section><h2>Quality breakdown</h2>
-${scoreBar('Reliability', m.scores.reliability)}${scoreBar('Efficiency', m.scores.efficiency)}${scoreBar('Process', m.scores.process)}${scoreBar('Autonomy', m.scores.autonomy)}
-<p class="muted">Tool mix: ${kinds.map(([k, v]) => `${esc(k)} ${v}`).join(' · ') || '–'}${m.loops.length ? ` · ⚠ ${m.loops.length} repeated-call loop(s)` : ''}</p>
+<section><h2>${esc(T.breakdown)}</h2>
+${scoreBar(esc(T.reliability), m.scores.reliability)}${scoreBar(esc(T.efficiency), m.scores.efficiency)}${scoreBar(esc(T.process), m.scores.process)}${scoreBar(esc(T.autonomy), m.scores.autonomy)}
+<p class="muted">${esc(T.toolMix)}: ${kinds.map(([k, v]) => `${esc(k)} ${v}`).join(' · ') || '–'}${m.loops.length ? ` · ⚠ ${m.loops.length} ${esc(T.loops)}` : ''}</p>
 </section>
-${ev ? `<section><h2>LLM-as-judge · ${esc(ev.judge)} · ${esc(ev.verdict)} ${ev.overall}/100</h2><p>${miniMarkdown(ev.summary)}</p>
-<table><tr><th>Criterion</th><th>Score</th><th>Rationale</th></tr>${ev.criteria.map((c) => `<tr><td>${esc(c.id)}</td><td>${c.score}/5</td><td>${esc(c.rationale)}</td></tr>`).join('')}</table>
-${ev.failureModes.length ? `<p><b>Failure modes:</b> ${ev.failureModes.map((f) => `${esc(f.label)} (${f.severity})`).join(', ')}</p>` : ''}
-${ev.suggestions?.length ? `<p><b>Suggestions</b></p><ul>${ev.suggestions.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>` : ''}
+${ev ? `<section><h2>${esc(T.judge)} · ${esc(ev.judge)} · ${esc(ev.verdict)} ${ev.overall}/100</h2><p>${miniMarkdown(ev.summary)}</p>
+<table><tr><th>${esc(T.criterion)}</th><th>${esc(T.score)}</th><th>${esc(T.rationale)}</th></tr>${ev.criteria.map((c) => `<tr><td>${esc(c.id)}</td><td>${c.score}/5</td><td>${esc(c.rationale)}</td></tr>`).join('')}</table>
+${ev.failureModes.length ? `<p><b>${esc(T.failureModes)}:</b> ${ev.failureModes.map((f) => `${esc(f.label)} (${f.severity})`).join(', ')}</p>` : ''}
+${ev.suggestions?.length ? `<p><b>${esc(T.suggestions)}</b></p><ul>${ev.suggestions.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</section>` : ''}
 ${(s.insights ?? []).map((i) => `<section><h2>${esc(i.kind)} · ${esc(i.source)}</h2>${miniMarkdown(i.markdown)}</section>`).join('')}
-<div class="toolbar"><button onclick="document.querySelectorAll('details').forEach(d=>d.open=true)">Expand all</button><button onclick="document.querySelectorAll('details').forEach(d=>d.open=false)">Collapse all</button><button onclick="window.print()">Print / PDF</button></div>
-<section><h2>Conversation &amp; tool calls</h2>
+<div class="toolbar"><button onclick="document.querySelectorAll('details').forEach(d=>d.open=true)">${esc(T.expandAll)}</button><button onclick="document.querySelectorAll('details').forEach(d=>d.open=false)">${esc(T.collapseAll)}</button><button onclick="window.print()">${esc(T.print)}</button></div>
+<section><h2>${esc(T.conversation)}</h2>
 ${eventsHtml(s.events, maxOut)}
 </section>
-<footer>Exported by AI Agent Session Analyzer${o.appUrl ? ` · import this file at <a href="${esc(o.appUrl)}">${esc(o.appUrl)}</a> for the interactive trace view` : ''}</footer>
+<footer>${esc(T.exportedBy)}${o.appUrl ? ` · ${esc(T.importHint)} <a href="${esc(o.appUrl)}">${esc(o.appUrl)}</a> ${esc(T.forTrace)}` : ''}</footer>
 </div>
 <script type="application/json" id="${EMBED_ID}">${data}</script>
 </body></html>`;
