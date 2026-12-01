@@ -8,7 +8,8 @@
     "preview": "pnpm --filter web preview",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
-    "bridge": "node packages/bridge/bin/bridge.mjs"
+    "bridge": "node packages/bridge/bin/bridge.mjs",
+    "e2e": "pnpm --filter web e2e"
   },
   "packageManager": "pnpm@10.28.0"
 }

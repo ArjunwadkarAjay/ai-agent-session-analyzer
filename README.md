@@ -1,5 +1,7 @@
 # AI Agent Session Analyzer
 
+[![CI](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml) [![Deploy to GitHub Pages](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml)
+
 Inspect AI coding-agent session traces in a web UI. You can also let your own local coding agent analyse those traces with built-in Skills, which recommend new skills and optimisations.
 
 **Static web app, no backend.** Session files are read in your browser through the File System Access API, normalised locally, and stored in IndexedDB. Nothing is uploaded.
@@ -113,6 +115,40 @@ pnpm --filter web e2e
 ```
 
 Runs the Playwright end-to-end tests.
+
+## CI/CD
+
+GitHub Actions runs two workflows.
+
+**`ci.yml`** runs on every push to `main` and `dev`, and on every pull request. It has three jobs:
+
+| Job | What it runs |
+|---|---|
+| Unit & locale tests | Core Vitest suite (adapters, metrics, exports), bridge tests against a stub ACP agent, and the locale consistency check |
+| Typecheck | `tsc` for `packages/core` and `apps/web` |
+| End-to-end | Builds the site and runs the Playwright suite in Chromium. If a test fails, the report and traces are uploaded as an artifact |
+
+**`pages.yml`** deploys to GitHub Pages. It runs after CI succeeds on a push to `main`; you can also start it by hand. It builds the static site, adds `404.html` and `.nojekyll`, and publishes with the official Pages actions. Deployments are never cancelled midway.
+
+One-time setup: in **Settings → Pages**, set **Source** to **GitHub Actions**. The site is then served at `https://<owner>.github.io/<repo>/`. Assets use relative paths and routing uses hashes, so no base-path configuration is needed.
+
+To run the same checks locally:
+
+```bash
+pnpm test
+```
+
+```bash
+pnpm typecheck
+```
+
+```bash
+pnpm build
+```
+
+```bash
+pnpm e2e
+```
 
 ## Research
 
