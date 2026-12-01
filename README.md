@@ -1,6 +1,8 @@
 # AI Agent Session Analyzer
 
-[![CI](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml) [![Deploy to GitHub Pages](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml)
+[![CI](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml) [![Deploy to GitHub Pages](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml) [![Live site](https://img.shields.io/badge/live-github.io-18181b?logo=github)](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/)
+
+**🔗 Live app: [arjunwadkarajay.github.io/ai-agent-session-analyzer](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/)** — runs entirely in your browser. Click *Try with sample sessions* to explore it.
 
 Inspect AI coding-agent session traces in a web UI. You can also let your own local coding agent analyse those traces with built-in Skills, which recommend new skills and optimisations.
 
@@ -130,7 +132,7 @@ GitHub Actions runs two workflows.
 
 **`pages.yml`** deploys to GitHub Pages. It runs after CI succeeds on a push to `main`; you can also start it by hand. It builds the static site, adds `404.html` and `.nojekyll`, and publishes with the official Pages actions. Deployments are never cancelled midway.
 
-One-time setup: in **Settings → Pages**, set **Source** to **GitHub Actions**. The site is then served at `https://<owner>.github.io/<repo>/`. Assets use relative paths and routing uses hashes, so no base-path configuration is needed.
+One-time setup: in **Settings → Pages**, set **Source** to **GitHub Actions**. The site is then served at [https://arjunwadkarajay.github.io/ai-agent-session-analyzer/](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/). Assets use relative paths and routing uses hashes, so no base-path configuration is needed.
 
 To run the same checks locally:
 
