@@ -1,0 +1,79 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from 'sonner';
+import { DirectionProvider } from '@radix-ui/react-direction';
+import { useTranslation } from 'react-i18next';
+import './index.css';
+import { Layout } from './components/Layout';
+import { TooltipProvider } from './components/ui/overlay';
+import { useStore } from './lib/store';
+import { useAppearance } from './lib/theme';
+import { initI18n } from './i18n';
+const GetStartedPage = React.lazy(() => import('./pages/GetStarted'));
+const SourcesPage = React.lazy(() => import('./pages/Sources'));
+const SessionsPage = React.lazy(() => import('./pages/Sessions'));
+const SessionDetailPage = React.lazy(() => import('./pages/SessionDetail'));
+const ComparePage = React.lazy(() => import('./pages/Compare'));
+const DashboardPage = React.lazy(() => import('./pages/Dashboard'));
+const LabPage = React.lazy(() => import('./pages/Lab'));
+const ImportPage = React.lazy(() => import('./pages/Import'));
+const MethodologyPage = React.lazy(() => import('./pages/Methodology'));
+const SettingsPage = React.lazy(() => import('./pages/Settings'));
+
+function Home() {
+  const has = useStore((s) => Object.keys(s.sessions).length > 0);
+  return has ? <Navigate to="/sessions" replace /> : <GetStartedPage />;
+}
+
+/** Radix primitives default to dir="ltr"; follow the UI language instead. */
+function Direction({ children }: { children: React.ReactNode }) {
+  const { i18n } = useTranslation();
+  const dir = i18n.dir(i18n.language) === 'rtl' ? 'rtl' : 'ltr';
+  return <DirectionProvider dir={dir}>{children}</DirectionProvider>;
+}
+
+function ThemedToaster() {
+  const dark = useAppearance((s) => s.dark);
+  return <Toaster theme={dark ? 'dark' : 'light'} position="bottom-right" closeButton toastOptions={{ className: 'rounded-ui! border-border! shadow-ui-lg!' }} />;
+}
+
+function App() {
+  const ready = useStore((s) => s.ready);
+  React.useEffect(() => {
+    void useStore.getState().init();
+  }, []);
+  if (!ready) return <div className="flex h-full items-center justify-center text-sm text-muted-foreground">…</div>;
+  return (
+    <HashRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="sources" element={<SourcesPage />} />
+          <Route path="sessions" element={<SessionsPage />} />
+          <Route path="sessions/:id" element={<SessionDetailPage />} />
+          <Route path="compare" element={<ComparePage />} />
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="lab" element={<LabPage />} />
+          <Route path="import" element={<ImportPage />} />
+          <Route path="methodology" element={<MethodologyPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}
+
+void initI18n().then(() => {
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <Direction>
+        <TooltipProvider>
+          <App />
+          <ThemedToaster />
+        </TooltipProvider>
+      </Direction>
+    </React.StrictMode>,
+  );
+});

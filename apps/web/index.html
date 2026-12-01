@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Inspect AI coding-agent session traces locally and let your own coding agent analyse them." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Agent Session Analyzer</title>
+    <script>
+      try {
+        var d = document.documentElement, t = localStorage.getItem('asa-theme') || 'system', a = localStorage.getItem('asa-accent'), r = localStorage.getItem('asa-density'), l = localStorage.getItem('asa-lang');
+        if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) d.classList.add('dark');
+        if (a && a !== 'graphite') d.setAttribute('data-accent', a);
+        if (r) d.style.setProperty('--radius', { compact: '6px', round: '14px' }[r] || '10px');
+        if (l) { d.lang = l; if (l === 'ar') d.dir = 'rtl'; }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
