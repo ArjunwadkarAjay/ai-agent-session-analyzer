@@ -1,13 +1,65 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
-import { runPrompt } from '../lib/acp.mjs';
+import { runPrompt, AcpChat } from '../lib/acp.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const stub = ['node', path.join(here, 'stub-agent.mjs')];
+const BIN = path.join(here, '../bin/bridge.mjs');
+
+/** Start the bridge in `cwd` with a fake HOME; resolves once it is listening. */
+async function startBridge({ cwd, home, extra = [] }) {
+  const port = 47000 + Math.floor(Math.random() * 900);
+  const proc = spawn('node', [BIN, '--port', String(port), '--token', 'secret', '--no-record', '--no-open', ...extra], {
+    cwd,
+    env: { ...process.env, ASA_HOME: home, ASA_ACP_CLAUDE_CODE: stub.join(' ') },
+  });
+  let out = '';
+  await new Promise((res, rej) => {
+    proc.stdout.on('data', (d) => {
+      out += d.toString();
+      if (out.includes('listening')) setTimeout(res, 50);
+    });
+    proc.on('exit', () => rej(new Error('bridge exited: ' + out)));
+  });
+  return { port, proc, output: () => out };
+}
+
+function client(port, origin) {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}`, origin ? { origin } : undefined);
+  const inbox = [];
+  const waiters = [];
+  ws.on('message', (raw) => {
+    const m = JSON.parse(raw);
+    inbox.push(m);
+    for (const w of [...waiters]) if (w.pred(m)) {
+      waiters.splice(waiters.indexOf(w), 1);
+      w.res(m);
+    }
+  });
+  const wait = (pred) => new Promise((res) => {
+    const hit = inbox.find(pred);
+    if (hit) res(hit);
+    else waiters.push({ pred, res });
+  });
+  const open = new Promise((res, rej) => {
+    ws.on('open', res);
+    ws.on('error', rej);
+  });
+  const closed = new Promise((res) => ws.on('close', (code) => res(code)));
+  return { ws, inbox, wait, open, closed, send: (m) => ws.send(JSON.stringify(m)) };
+}
+
+const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
+const addSkill = (base, rel) => {
+  fs.mkdirSync(path.join(base, rel, 'asa-run-job'), { recursive: true });
+  fs.writeFileSync(path.join(base, rel, 'asa-run-job', 'SKILL.md'), '---\nname: asa-run-job\n---\n');
+};
 
 test('runPrompt collects agent message chunks over ACP', async () => {
   const updates = [];
@@ -17,35 +69,115 @@ test('runPrompt collects agent message chunks over ACP', async () => {
   assert.deepEqual(updates, ['agent_thought_chunk', 'tool_call', 'agent_message_chunk', 'agent_message_chunk']);
 });
 
-test('bridge authenticates, lists agents and runs a job end-to-end', async () => {
-  const port = 47000 + Math.floor(Math.random() * 900);
-  const proc = spawn('node', [path.join(here, '../bin/bridge.mjs'), '--port', String(port), '--token', 'secret', '--no-record'], {
-    env: { ...process.env, ASA_ACP_CLAUDE_CODE: stub.join(' ') },
-  });
+test('AcpChat keeps one agent session across turns', async () => {
+  const chat = new AcpChat(stub, { cwd: here });
+  await chat.open();
   try {
-    await new Promise((res) => proc.stdout.on('data', (d) => d.toString().includes('listening') && res()));
-    const ws = new WebSocket(`ws://127.0.0.1:${port}`);
-    const msgs = [];
-    const next = (pred) => new Promise((res) => { const h = (raw) => { const m = JSON.parse(raw); msgs.push(m); if (pred(m)) { ws.off('message', h); res(m); } }; ws.on('message', h); });
-    await new Promise((res) => ws.on('open', res));
-    ws.send(JSON.stringify({ type: 'hello', token: 'wrong' }));
-    assert.equal((await next(() => true)).type, 'unauthorized');
-    const ws2 = new WebSocket(`ws://127.0.0.1:${port}`);
-    await new Promise((res) => ws2.on('open', res));
-    const got = [];
-    const wait = (pred) => new Promise((res) => ws2.on('message', (raw) => { const m = JSON.parse(raw); got.push(m); if (pred(m)) res(m); }));
-    const ready = wait((m) => m.type === 'ready');
-    ws2.send(JSON.stringify({ type: 'hello', token: 'secret' }));
-    const r = await ready;
-    assert.ok(r.agents.some((a) => a.id === 'claude-code'));
-    const done = wait((m) => m.type === 'done');
-    ws2.send(JSON.stringify({ type: 'run', id: 'j1', agent: 'claude-code', prompt: 'hi' }));
-    const d = await done;
-    assert.match(d.text, /verdict/);
-    assert.ok(got.some((m) => m.type === 'update' && m.update.sessionUpdate === 'tool_call'));
-    ws.close();
-    ws2.close();
+    assert.equal((await chat.send('chat: hello')).text, `turn 1 in ${here}: hello`);
+    assert.equal((await chat.send('chat: again')).text, `turn 2 in ${here}: again`);
   } finally {
-    proc.kill();
+    chat.close();
   }
+});
+
+test('bridge authenticates, reports its folder and runs jobs and chats there', async () => {
+  const project = tmp('asa-proj-');
+  const home = tmp('asa-home-');
+  const b = await startBridge({ cwd: project, home });
+  try {
+    assert.match(b.output(), /No analysis skills are visible/);
+    const bad = client(b.port);
+    await bad.open;
+    bad.send({ type: 'hello', token: 'wrong' });
+    assert.equal((await bad.wait(() => true)).type, 'unauthorized');
+
+    const c = client(b.port, 'http://localhost:5173');
+    await c.open;
+    c.send({ type: 'hello', token: 'secret' });
+    const ready = await c.wait((m) => m.type === 'ready');
+    assert.equal(ready.protocol, 2);
+    assert.equal(fs.realpathSync(ready.cwd), fs.realpathSync(project));
+    assert.ok(ready.agents.some((a) => a.id === 'claude-code' && a.available));
+    assert.equal(ready.skills['claude-code'].visible, false);
+
+    c.send({ type: 'run', id: 'j1', agent: 'claude-code', prompt: 'hi' });
+    const done = await c.wait((m) => m.type === 'done' && m.id === 'j1');
+    assert.match(done.text, /verdict/);
+    assert.ok(c.inbox.some((m) => m.type === 'update' && m.id === 'j1' && m.update.sessionUpdate === 'tool_call'));
+
+    c.send({ type: 'chat-open', id: 'o1', agent: 'claude-code' });
+    const opened = await c.wait((m) => m.id === 'o1');
+    assert.equal(opened.type, 'done');
+    c.send({ type: 'chat-send', id: 's1', chatId: opened.chatId, text: 'chat: first' });
+    const r1 = await c.wait((m) => m.id === 's1' && m.type === 'done');
+    c.send({ type: 'chat-send', id: 's2', chatId: opened.chatId, text: 'chat: second' });
+    const r2 = await c.wait((m) => m.id === 's2' && m.type === 'done');
+    assert.match(r1.text, /^turn 1 in .*: first$/);
+    assert.match(r2.text, /^turn 2 in .*: second$/);
+    assert.equal(fs.realpathSync(r2.text.match(/in (.*):/)[1]), fs.realpathSync(project), 'agent runs in the bridge folder');
+    c.send({ type: 'chat-close', id: 'c1', chatId: opened.chatId });
+    await c.wait((m) => m.id === 'c1');
+    bad.ws.close();
+    c.ws.close();
+  } finally {
+    b.proc.kill();
+  }
+});
+
+test('bridge refuses unknown browser origins unless allowed', async () => {
+  const home = tmp('asa-home-');
+  const b = await startBridge({ cwd: here, home, extra: ['--origin', 'https://example.org'] });
+  try {
+    const evil = client(b.port, 'https://evil.example');
+    const code = await Promise.race([evil.closed, evil.open.then(() => evil.closed)]).catch(() => 'rejected');
+    assert.ok(code === 1008 || code === 'rejected', `expected refusal, got ${code}`);
+    for (const origin of ['https://example.org', 'https://arjunwadkarajay.github.io', 'http://127.0.0.1:4173']) {
+      const ok = client(b.port, origin);
+      await ok.open;
+      ok.send({ type: 'hello', token: 'secret' });
+      assert.equal((await ok.wait(() => true)).type, 'ready', origin);
+      ok.ws.close();
+    }
+  } finally {
+    b.proc.kill();
+  }
+});
+
+test('skills visibility: project skills only from that folder, global skills from anywhere', async () => {
+  const project = tmp('asa-proj-');
+  fs.mkdirSync(path.join(project, '.git'));
+  addSkill(project, '.claude/skills');
+  const sub = path.join(project, 'src');
+  fs.mkdirSync(sub);
+  const elsewhere = tmp('asa-other-');
+  const home = tmp('asa-home-');
+
+  const hello = async (cwd, h) => {
+    const b = await startBridge({ cwd, home: h });
+    try {
+      const c = client(b.port);
+      await c.open;
+      c.send({ type: 'hello', token: 'secret' });
+      const r = await c.wait((m) => m.type === 'ready');
+      c.ws.close();
+      return r.skills;
+    } finally {
+      b.proc.kill();
+    }
+  };
+
+  let s = await hello(project, home);
+  assert.ok(s['claude-code'].project?.endsWith(path.join('.claude', 'skills')));
+  assert.equal(s.codex.visible, false, 'codex reads .agents/skills, not .claude/skills');
+  s = await hello(sub, home);
+  assert.equal(s['claude-code'].visible, true, 'subfolders of the project still see project skills');
+  s = await hello(elsewhere, home);
+  assert.equal(s['claude-code'].visible, false, 'another folder does not see project skills');
+
+  addSkill(home, '.claude/skills');
+  addSkill(home, '.agents/skills');
+  s = await hello(elsewhere, home);
+  assert.equal(s['claude-code'].project, null);
+  assert.ok(s['claude-code'].global);
+  assert.ok(s.codex.global);
 });

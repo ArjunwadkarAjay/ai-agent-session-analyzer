@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml) [![Deploy to GitHub Pages](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml) [![Live site](https://img.shields.io/badge/live-github.io-18181b?logo=github)](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/)
 
-**🔗 Live app: [arjunwadkarajay.github.io/ai-agent-session-analyzer](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/)** — runs entirely in your browser. Click *Try with sample sessions* to explore it.
+**🔗 Live app: [arjunwadkarajay.github.io/ai-agent-session-analyzer](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/)** — runs entirely in your browser. Point it at your agents' session folders, or drop exported session files, to explore them.
 
-Inspect AI coding-agent session traces in a web UI. You can also let your own local coding agent analyse those traces with built-in Skills, which recommend new skills and optimisations.
+Inspect AI coding-agent session traces in a web UI, ask an in-app AI assistant about them, and let your own local coding agent analyse them with installable Skills that recommend new skills and optimisations.
 
 **Static web app, no backend.** Session files are read in your browser through the File System Access API, normalised locally, and stored in IndexedDB. Nothing is uploaded.
 
@@ -14,11 +14,12 @@ Inspect AI coding-agent session traces in a web UI. You can also let your own lo
 |---|---|
 | **Multi-agent sources** | Claude Code · Codex CLI · OpenCode (SQLite + WAL) · Pi · GitHub Copilot CLI · VS Code Copilot Chat · ACP recordings. The app shows the default session folder for your OS and requests folder access with one click. Firefox and Safari get upload, drag-and-drop and `.zip` fallbacks. |
 | **Trace viewer** | Phoenix/MLflow-style span tree (session → turn → model call → tool call / sub-agent), with a span detail pane, a Gantt timeline that compresses idle gaps, a chat-style conversation view, a per-file diff view, keyboard navigation and a ⌘K command palette. |
-| **Metrics** | Tokens, cache-hit ratio, cost (reported or estimated), tool error and denial rates, loop and retry detection, read-before-edit, edit churn, verification after the last edit, corrections, interruptions and compactions. These feed a composite **quality score** with adjustable weights. |
+| **Metrics** | Tokens, cache-hit ratio, cost (reported by the agent, or estimated from [LiteLLM's price list](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json), fetched on every load), tool error and denial rates, loop and retry detection, read-before-edit, edit churn, verification after the last edit, corrections, interruptions and compactions. These feed a composite **quality score** with adjustable weights. |
 | **Compare** | Put 2–4 sessions side by side: a delta table, a radar chart of the score profile, and aligned tool-call sequences. |
 | **Dashboard** | Cross-session trends, tool-kind mix, error-prone tools, repeated workflows and heuristic skill candidates. |
 | **LLM-as-a-judge** | A 7-criterion rubric plus a failure-mode taxonomy based on TRAIL, SWE-Compass and SWE-EVO. Every rationale cites event ids, and you can click them to jump to the evidence. |
-| **Agent Lab** | Lets your own agent do the analysis. Three runners: **file bridge** (no install), **local ACP bridge** (live streaming), or **API key** (Anthropic, OpenAI or OpenRouter directly from the browser). It ships 5 Skills and lets you install recommended skills into your workspace with one click. |
+| **AI assistant** | An MLflow-style chat panel on the right (⌘J). It sees the session, selection or dashboard on screen, streams answers, and cites events; click a citation to jump to that span. It answers with your API key (Anthropic, OpenAI, OpenRouter) or with your own coding agent through the local bridge. |
+| **Agent Lab** | Batch analyses in three steps: install the analysis skills with `npx skills`, connect an analyst (local agent or API key), then run judge, summarize, optimize or recommend-skills over many sessions. A file hand-off mode is available for setups without the bridge. |
 | **Export & share** | Self-contained **HTML** report (re-importable), **PDF**, lossless **JSON**, and **OTLP** (GenAI semantic conventions, for Phoenix, MLflow or Langfuse), with optional redaction. A **QR code** carries a quick *summary* by e-mail. Clicking it shares the full HTML file through the OS share sheet. |
 | **Import** | Drop exported `.html`, `.asa.json` or OTLP files, or raw agent logs, to view them. |
 | **Appearance** | A neutral **Graphite** theme by default. You can switch the accent color (graphite, teal, blue, amber, rose, violet), the mode (light, dark, system) and the corner style from the palette button in the header or in Settings. |
@@ -34,7 +35,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5173 and click **Try with sample sessions**. Sample sessions for every supported agent are generated by `packages/core/scripts/make-fixtures.mjs`.
+Open http://localhost:5173 and connect your agents' session folders, or drop session files on the Import page. Test fixtures for every supported agent are generated by `packages/core/scripts/make-fixtures.mjs`.
 
 Use a Chromium-based browser (Chrome, Edge, Arc, Brave) for persistent folder access and the file bridge.
 
@@ -51,21 +52,47 @@ Use a Chromium-based browser (Chrome, Edge, Arc, Brave) for persistent folder ac
 
 Chrome's folder picker blocks `~/Library` and `%APPDATA%`. For VS Code on macOS or Windows, either copy the folder elsewhere (the app shows the command) or use the local bridge.
 
-## Connecting your coding agent (Agent Lab)
+## Connecting your coding agent
 
-1. **File bridge** (pure static). Choose a workspace folder. The app writes the bundled Skills to `.claude/skills/` and `.agents/skills/`, and writes jobs to `.asa/jobs/<id>/`. Run the one-liner it shows, for example:
-   ```bash
-   claude -p "/asa-run-job <id>" --allowedTools "Read,Write,Glob,Grep"
-   ```
-   The agent writes `output/result.json`, and the app polls the folder and imports the result.
-2. **Local bridge** (optional):
-   ```bash
-   npx agent-session-bridge
-   ```
-   This starts a localhost-only WebSocket server with a pairing token. It runs agents over the [Agent Client Protocol](https://agentclientprotocol.com) (Claude Code, Codex, OpenCode, Gemini and others) and streams progress live. It also serves session folders the browser cannot pick, and records ACP transcripts to `~/.asa/acp-recordings/`. ACP adapter commands can be overridden with `ASA_ACP_<AGENT>` environment variables.
-3. **API key**. Paste an Anthropic, OpenAI or OpenRouter key. The key is sent only to that provider. It is kept in memory, or in IndexedDB if you opt in.
+### 1. Install the analysis skills
 
-Bundled skills: `asa-run-job`, `asa-session-judge`, `asa-session-summarizer`, `asa-session-optimizer`, `asa-skill-recommender` (in `packages/skills/skills/`).
+The five analysis skills live in [`skills/`](skills) and install with the standard [`skills`](https://github.com/vercel-labs/skills) CLI. Global installation is recommended:
+
+```bash
+npx skills add ArjunwadkarAjay/ai-agent-session-analyzer -a claude-code -g -y
+```
+
+Swap or repeat `-a` for other agents (`codex`, `opencode`, `pi`, `github-copilot`, `gemini-cli`). Agent Lab builds the command for you.
+
+| Scope | Where it installs (Claude Code) | Seen by the agent when… |
+|---|---|---|
+| Global (`-g`) | `~/.claude/skills/` (Codex and Pi: `~/.agents/skills/`) | started from any folder |
+| Project (no `-g`) | `<project>/.claude/skills/` (others: `<project>/.agents/skills/`) | started from that project folder or a subfolder |
+
+With a project install, run the command inside your project, and start both your agent **and the bridge** from that same folder. The bridge runs your agent in the folder it was started from, and it reports in the app whether the skills are visible from there.
+
+### 2. Start the local bridge (optional)
+
+```bash
+npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer
+```
+
+It runs straight from this repository; nothing is published to npm. (`npx agent-session-bridge` is a different, unrelated package.)
+
+The bridge:
+- starts a WebSocket server on `127.0.0.1:47321`, protected by a pairing token;
+- prints a pairing link and opens it in your browser, which connects the app automatically;
+- runs your agent over the [Agent Client Protocol](https://agentclientprotocol.com) (Claude Code, Codex, OpenCode, Gemini, Copilot or Pi) in the folder you started it from, for the assistant chat and for batch jobs;
+- serves session folders the browser cannot pick;
+- records ACP transcripts to `~/.asa/acp-recordings/`.
+
+Options: `--cwd <dir>`, `--port <n>`, `--app <url>` (when you host the app elsewhere, or run it locally), `--origin <url>`, `--no-open` and `--no-record`. ACP adapter commands can be overridden with `ASA_ACP_<AGENT>` environment variables.
+
+### 3. Or use an API key
+
+Paste an Anthropic, OpenAI or OpenRouter key in the assistant panel or in Agent Lab. The key is sent only to that provider. It is kept in memory, or in IndexedDB if you opt in.
+
+**No bridge?** Agent Lab's *Advanced* section writes jobs to `.asa/jobs/<id>/` in a folder you pick, and shows a command to run your agent there (for example `claude -p "/asa-run-job <id>"`). The app picks up `output/result.json` automatically.
 
 ## Architecture
 
@@ -73,8 +100,9 @@ Bundled skills: `asa-run-job`, `asa-session-judge`, `asa-session-summarizer`, `a
 apps/web          Vite + React 19 + Tailwind v4 + Radix UI (static, HashRouter)
 packages/core     Normalised model, per-agent adapters, SQLite-WAL merge, span tree,
                   metrics, aggregation, judge prompts, HTML/OTLP/summary export
-packages/skills   SKILL.md files shipped to the user's workspace
-packages/bridge   Optional `agent-session-bridge` (Node, ws, ACP over stdio)
+skills/           SKILL.md files, installable with `npx skills add`
+packages/skills   Bundles skills/ into the web app
+packages/bridge   Optional local bridge (Node, ws, ACP over stdio); run with npx from GitHub
 ```
 
 The normalised model uses **ACP** vocabulary (user / agent message, thought, `tool_call` with ACP `ToolKind`, plan). The derived span tree follows the **OpenTelemetry GenAI semantic conventions** (`invoke_agent` → `chat` → `execute_tool`).

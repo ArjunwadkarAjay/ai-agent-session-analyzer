@@ -4,10 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "samples": "node ../../packages/core/scripts/make-fixtures.mjs public/samples",
-    "predev": "pnpm run samples",
     "dev": "vite",
-    "build": "pnpm run samples && tsc --noEmit -p . && vite build",
+    "build": "tsc --noEmit -p . && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p .",
     "e2e": "playwright test",

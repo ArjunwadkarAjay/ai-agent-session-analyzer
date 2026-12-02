@@ -71,3 +71,35 @@ describe('aggregate & evals', () => {
     expect(out[18]).toBe(1);
   });
 });
+
+describe('LiteLLM pricing catalog', async () => {
+  const { parseLiteLLMPrices, catalogFrom, resolvePrice, costOf } = await import('../src/pricing');
+  const raw = {
+    sample_spec: { input_cost_per_token: 0, output_cost_per_token: 0 },
+    'claude-sonnet-4-5-20250929': { input_cost_per_token: 3e-6, output_cost_per_token: 1.5e-5, cache_read_input_token_cost: 3e-7, cache_creation_input_token_cost: 3.75e-6, mode: 'chat' },
+    'claude-sonnet-4-5': { input_cost_per_token: 3e-6, output_cost_per_token: 1.5e-5, mode: 'chat' },
+    'us.anthropic.claude-opus-5-5': { input_cost_per_token: 5.5e-6, output_cost_per_token: 2.75e-5, mode: 'chat' },
+    'anthropic.claude-opus-5-5': { input_cost_per_token: 5e-6, output_cost_per_token: 2.5e-5, mode: 'chat' },
+    'openrouter/openai/gpt-5': { input_cost_per_token: 9e-6, output_cost_per_token: 9e-5, mode: 'chat' },
+    'gpt-5': { input_cost_per_token: 1.25e-6, output_cost_per_token: 1e-5, cache_read_input_token_cost: 1.25e-7, mode: 'chat' },
+    'gpt-4.1': { input_cost_per_token: 2e-6, output_cost_per_token: 8e-6, mode: 'chat' },
+    'text-embedding-3-small': { input_cost_per_token: 2e-8, output_cost_per_token: 0, mode: 'embedding' },
+  };
+  const catalog = catalogFrom(parseLiteLLMPrices(raw));
+  it('uses the provider’s own id over routed ids and converts to USD per 1M', () => {
+    expect(resolvePrice('gpt-5', [], catalog)).toEqual({ price: { match: 'gpt-5', input: 1.25, output: 10, cacheRead: 0.125 }, source: 'litellm' });
+    expect(catalog.has('sample_spec')).toBe(false);
+    expect(catalog.has('text-embedding-3-small')).toBe(false);
+  });
+  it('matches dated, prefixed and dotted variants', () => {
+    expect(resolvePrice('claude-sonnet-4-5-20250929', [], catalog)?.price.cacheWrite).toBe(3.75);
+    expect(resolvePrice('anthropic/claude-sonnet-4.5', [], catalog)?.price.input).toBe(3);
+    expect(resolvePrice('claude-opus-5-5[1m]', [], catalog)?.price.input).toBe(5);
+    expect(resolvePrice('gpt-4.1-2025-04-14', [], catalog)?.price.input).toBe(2);
+  });
+  it('overrides win, built-in table is the last resort', () => {
+    expect(resolvePrice('gpt-5', [{ match: 'gpt-5', input: 1, output: 1 }], catalog)?.source).toBe('override');
+    expect(resolvePrice('grok-4', [], catalog)?.source).toBe('builtin');
+    expect(costOf({ input: 1e6, output: 1e6, cacheRead: 0, cacheWrite: 0 } as any, 'gpt-5', [], catalog)).toBeCloseTo(11.25);
+  });
+});

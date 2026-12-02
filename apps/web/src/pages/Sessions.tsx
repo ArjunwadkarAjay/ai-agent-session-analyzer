@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Search, GitCompare, ArrowUp, ArrowDown, FolderOpen, Sparkles, GitBranch, AlertTriangle, Trash2, X, Gavel, SearchX, ArrowUpRight, Plus, Minus } from 'lucide-react';
+import { Search, GitCompare, ArrowUp, ArrowDown, FolderOpen, Upload, GitBranch, AlertTriangle, Trash2, X, Gavel, SearchX, ArrowUpRight, Plus, Minus } from 'lucide-react';
 import type { AgentId } from '@asa/core';
 import { useStore, useSessionList, getMetrics, type ParsableAgent } from '@/lib/store';
 import { Button, Input, PageHeader, EmptyState, Badge, Toolbar } from '@/components/ui/primitives';
@@ -10,6 +10,7 @@ import { Checkbox, NativeSelect, Tip, FilterChip } from '@/components/ui/overlay
 import { AgentIcon, AGENT_META, KindBar, ScorePill, useLabels } from '@/components/bits';
 import { cn } from '@/lib/utils';
 import { useFormat } from '@/i18n';
+import { useAssistantContext } from '@/lib/assistant';
 
 type SortKey = 'date' | 'duration' | 'tokens' | 'cost' | 'score' | 'tools';
 
@@ -20,6 +21,7 @@ export default function SessionsPage() {
   const nav = useNavigate();
   const all = useSessionList();
   const compare = useStore((s) => s.compare);
+  useAssistantContext(compare.length ? { kind: 'sessions', ids: compare, label: 'selection' } : all.length ? { kind: 'dashboard' } : null);
   const version = useStore((s) => s.metricsVersion);
   const agentFilter = useStore((s) => s.agentFilter);
   const busy = useStore((s) => s.busy);
@@ -67,8 +69,8 @@ export default function SessionsPage() {
             <Button onClick={() => nav('/sources')}>
               <FolderOpen /> {t('start.connect')}
             </Button>
-            <Button variant="outline" loading={!!busy} onClick={() => useStore.getState().loadSamples()}>
-              {!busy && <Sparkles />} {t('sources.samples')}
+            <Button variant="outline" onClick={() => nav('/import')}>
+              <Upload /> {t('start.import')}
             </Button>
           </>
         }

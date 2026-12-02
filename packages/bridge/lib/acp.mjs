@@ -95,7 +95,7 @@ export class AcpConnection {
         reply(opt ? { outcome: { outcome: 'selected', optionId: opt.optionId } } : { outcome: { outcome: 'cancelled' } });
         return;
       }
-      fail(`Method not supported by agent-session-bridge: ${msg.method}`);
+      fail(`Method not supported by agent-session-analyzer-bridge: ${msg.method}`);
     }
   }
 
@@ -103,7 +103,7 @@ export class AcpConnection {
     return this.request('initialize', {
       protocolVersion: 1,
       clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-      clientInfo: { name: 'agent-session-bridge', version: '0.1.0' },
+      clientInfo: { name: 'agent-session-analyzer-bridge', version: '0.2.0' },
     });
   }
 
@@ -150,5 +150,52 @@ export async function runPrompt(command, prompt, { cwd, onUpdate, onMessage, sig
     return { text, stopReason: r?.stopReason };
   } finally {
     conn.stop();
+  }
+}
+
+/**
+ * A long-lived, multi-turn ACP conversation: the agent process and its session stay
+ * alive between prompts, so follow-up questions keep their context.
+ */
+export class AcpChat {
+  constructor(command, { cwd, onMessage } = {}) {
+    this.cwd = cwd;
+    this.conn = new AcpConnection(command, { cwd, onMessage });
+    this.sessionId = null;
+    this.busy = false;
+  }
+
+  async open() {
+    this.conn.start();
+    await this.conn.initialize();
+    this.sessionId = await this.conn.newSession(this.cwd);
+    return this.sessionId;
+  }
+
+  /** Send one user turn; resolves with the agent's reply text once the turn ends. */
+  async send(text, { onUpdate, signal } = {}) {
+    if (!this.sessionId) throw new Error('Chat is not open');
+    if (this.busy) throw new Error('The agent is still answering the previous message');
+    this.busy = true;
+    let reply = '';
+    const off = this.conn.onUpdate((p) => {
+      const u = p?.update;
+      if (u?.sessionUpdate === 'agent_message_chunk' && u.content?.type === 'text') reply += u.content.text;
+      onUpdate?.(u);
+    });
+    const abort = () => this.conn.cancel(this.sessionId);
+    signal?.addEventListener('abort', abort);
+    try {
+      const r = await this.conn.prompt(this.sessionId, text);
+      return { text: reply, stopReason: r?.stopReason };
+    } finally {
+      off();
+      signal?.removeEventListener('abort', abort);
+      this.busy = false;
+    }
+  }
+
+  close() {
+    this.conn.stop();
   }
 }

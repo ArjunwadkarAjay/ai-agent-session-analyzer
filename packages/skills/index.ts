@@ -1,10 +1,10 @@
 // Bundled Skill files (Vite ?raw imports). Installed by the web app into
-// <workspace>/.claude/skills/<name>/SKILL.md and <workspace>/.agents/skills/<name>/SKILL.md
-import runJob from './skills/asa-run-job/SKILL.md?raw';
-import judge from './skills/asa-session-judge/SKILL.md?raw';
-import summarizer from './skills/asa-session-summarizer/SKILL.md?raw';
-import optimizer from './skills/asa-session-optimizer/SKILL.md?raw';
-import recommender from './skills/asa-skill-recommender/SKILL.md?raw';
+// <workspace>/.claude/skills. They live at the repo root (skills/<name>/SKILL.md) so `npx skills add` finds them.
+import runJob from '../../skills/asa-run-job/SKILL.md?raw';
+import judge from '../../skills/asa-session-judge/SKILL.md?raw';
+import summarizer from '../../skills/asa-session-summarizer/SKILL.md?raw';
+import optimizer from '../../skills/asa-session-optimizer/SKILL.md?raw';
+import recommender from '../../skills/asa-skill-recommender/SKILL.md?raw';
 
 export interface BundledSkill {
   name: string;

@@ -10,12 +10,14 @@ import { Segmented } from '@/components/ui/overlay';
 import { StatTile, AGENT_META, AgentIcon, KIND_META, ScorePill, kindLabel } from '@/components/bits';
 import { tooltipStyle, axisTick } from '@/components/session/MetricsView';
 import { useFormat } from '@/i18n';
+import { useAssistantContext } from '@/lib/assistant';
 
 export default function DashboardPage() {
   const { t } = useTranslation();
   const f = useFormat();
   const nav = useNavigate();
   const sessions = useSessionList();
+  useAssistantContext(sessions.length ? { kind: 'dashboard' } : null);
   const version = useStore((s) => s.metricsVersion);
   const [metric, setMetric] = React.useState<'sessions' | 'tokens' | 'cost' | 'score'>('sessions');
   const agg = React.useMemo(() => aggregate(sessions, new Map(sessions.map((s) => [s.id, getMetrics(s)]))), [sessions, version]);

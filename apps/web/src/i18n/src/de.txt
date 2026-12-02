@@ -44,6 +44,7 @@ Diese Hilfe anzeigen
 Zwischen Spans wechseln
 Span ein-/ausklappen
 dann
+KI-Assistent ein-/ausblenden
 ## appearance
 Darstellung & Sprache
 Modus
@@ -109,7 +110,6 @@ Trace, Zeitleiste, Unterhaltung, Dateien und Metriken für jeden Lauf.
 Mit deinem Agenten analysieren
 Qualität bewerten, Optimierungstipps und empfohlene Skills erhalten.
 Agenten verbinden
-Mit Beispielsitzungen ausprobieren
 Geteilten Bericht importieren
 Alles läuft in deinem Browser. Kein Konto, kein Server.
 ## sources
@@ -142,12 +142,9 @@ Quelle und ihre Sitzungen entfernen
 {{agent}}: {{count}} Sitzungen geladen
 In diesem Ordner wurden keine Sitzungsdateien gefunden
 Ordner konnte nicht geöffnet werden
-Beispielsitzungen laden
-{{count}} Beispielsitzungen geladen
 {{count}} Sitzungen ansehen
 Ordner
 Dateien
-Beispiele
 Import
 Bridge
 ## drop
@@ -185,9 +182,9 @@ Zum Vergleich auswählen
 Vergleichen
 Alle lokalen Daten löschen
 Alle Sitzungen aus diesem Browser entfernen? Dateien auf der Festplatte bleiben unverändert.
-Geschätzt aus Token-Anzahl × Listenpreisen (Einstellungen → Preise)
 Vom Agenten gemeldet
 2–4 Sitzungen zum Vergleichen auswählen
+Geschätzt aus Tokenzahlen × LiteLLM-Listenpreisen (Einstellungen → Preise)
 ## detail
 Sitzung nicht gefunden
 Sie wurde möglicherweise entfernt, oder ihre Quelle wurde in diesem Browser nicht geladen.
@@ -288,7 +285,6 @@ Die aktive Zeit schließt Leerlauf über 5 Minuten aus.
 Tokens
 {{pct}} Cache-Treffer
 Kosten
-Geschätzte Kosten basieren auf der bearbeitbaren Preistabelle in den Einstellungen.
 Tool-Aufrufe
 Bearbeitete Dateien
 {{count}} gelesen
@@ -344,6 +340,7 @@ Cache-Lesen
 Cache-Schreiben
 ungecacht
 Ausgabe
+Geschätzte Kosten verwenden LiteLLM-Listenpreise (Einstellungen → Preise).
 ## evals
 LLM als Gutachter
 Bewertet 7 Kriterien von 1 bis 5, fällt ein Urteil und benennt Fehlermuster. Begründungen verweisen auf Ereignis-IDs, die du für den Beleg anklicken kannst.
@@ -492,33 +489,15 @@ Mit Agent verfeinern
 Noch nicht genug Wiederholungen. Lade mehr Sitzungen oder frag deinen Agenten im Agent-Labor.
 ## lab
 Agent-Labor
-Lass deinen eigenen Coding-Agenten Sitzungen über installierte Skills analysieren, oder nutze einen API-Schlüssel. Kein Server von uns ist beteiligt.
-Analyst verbinden
-Wähle, wie Analysen laufen. Eine Option reicht.
-Analyse wählen
-Sitzungen auswählen
-Datenschutz prüfen und starten
-Datei-Bridge
-Ohne Installation · jeder CLI-Agent
-Wähle einen Arbeitsordner. Die App installiert Analyse-Skills und schreibt Aufträge nach .asa/jobs/. Führe einen Befehl aus; das Ergebnis wird automatisch übernommen.
 Arbeitsordner wählen
 Ändern
-Skills neu installieren
-Skills neu installiert
 Benötigt einen Chromium-basierten Browser
 Arbeitsordner „{{name}}“ verbunden
-{{count}} Skills in .claude/skills und .agents/skills installiert
 Schreibrechte sind nötig, um Skills zu installieren und Aufträge zu schreiben.
-Lokale Bridge (ACP)
-Optionaler Helfer · Live-Streaming
-Starte npx agent-session-bridge. Sie spricht über das Agent Client Protocol auf 127.0.0.1 mit Agenten und zeigt ein Kopplungs-Token an.
 Kopplungs-Token
 Verbinden
 Trennen
-Lokale Bridge verbunden
 nicht installiert
-API-Schlüssel
-Direkt aus dem Browser
 Anbieter
 Modell
 API-Schlüssel
@@ -549,7 +528,6 @@ Tool-Ausgaben
 Auftrag für meinen Agenten erstellen
 Mit {{agent}} starten
 Mit {{model}} starten
-Verbinde zuerst den gewählten Analysten in Schritt 1.
 Wähle mindestens eine Sitzung
 Wähle zuerst einen Arbeitsordner
 Schreibrecht verweigert
@@ -582,8 +560,19 @@ Im Arbeitsordner installieren
 {{name}} installiert
 Wähle zuerst einen Arbeitsordner (Datei-Bridge)
 Prüfe den Skill vor der Installation
-Mitgelieferte Analyse-Skills
-Installiert in .claude/skills/ (Claude Code, OpenCode) und .agents/skills/ (Codex, Pi, Copilot und weitere).
+Führe Stapelanalysen mit deinem eigenen Coding-Agenten oder einem API-Schlüssel aus. Für schnelle Fragen nutze den Assistenten (⌘J).
+Analyse-Skills installieren
+Einmal pro Rechner (oder pro Projekt). Dein Agent nutzt diese Skills, um Sitzungen zu bewerten, zusammenzufassen und zu optimieren.
+Analysten verbinden
+Dein lokaler Agent über die Bridge oder ein API-Schlüssel. Eines davon genügt.
+Analyse ausführen
+Wähle, was passieren soll und welche Sitzungen einbezogen werden.
+Enthalten ({{count}} Skills)
+{{count}} aktiv
+Erweitert: ohne Bridge (Übergabe per Datei)
+Schreibe einen Job in einen Ordner und führe deinen Agenten dort selbst aus.
+Wähle einen Projektordner, in dem die Skills installiert sind (oder installiere sie global). Die App schreibt den Job nach .asa/jobs/ und zeigt einen Befehl an; das Ergebnis wird automatisch übernommen.
+Verbinde zuerst in Schritt 2 einen Analysten.
 ## import
 Import & Teilen
 Öffne Sitzungen, die jemand mit dir geteilt hat, oder erfahre, wie Teilen funktioniert. Importe werden lokal verarbeitet.
@@ -600,36 +589,69 @@ Funktioniert auch mit E-Mail-Anhängen: Datei speichern und hier ablegen.
 Akzeptiert auch .asa.json und OTLP-JSON.
 ## methodology
 Methodik
-Wie Sitzungen normalisiert, gemessen und bewertet werden, und die Forschung dahinter.
-Ablauf
 Lesen
-Dateien werden aus freigegebenen Ordnern gelesen; OpenCodes SQLite + WAL wird im Browser zusammengeführt.
 Normalisieren
-Agenten-Adapter bilden jedes Format auf ein Ereignismodell ab (ACP-Vokabular, OpenTelemetry-GenAI-Span-Baum).
 Messen
-Deterministische Metriken und vier heuristische Teilwerte werden lokal berechnet — ohne KI.
 Bewerten (optional)
-Dein lokaler Agent oder ein API-Schlüssel wendet das Bewertungsschema unten an und belegt es mit Ereignis-IDs.
 Deterministische Metriken
-Qualitätswert (0–100)
-Gewichteter Mittelwert von vier Teilwerten; Gewichte sind in den Einstellungen einstellbar.
-Diese Heuristiken markieren Sitzungen, die einen genaueren Blick lohnen; sie sind keine absolute Wahrheit. Ob die Aufgabe gelungen ist, entscheiden der Gutachter und deine eigene Prüfung.
 Bewertungsschema des LLM-Gutachters
-Genutzt vom Skill asa-session-judge, der lokalen Bridge und API-Schlüssel-Läufen
 Taxonomie der Fehlermuster
 Der Gutachter muss für jede Begründung und jedes Fehlermuster Ereignis-IDs nennen und „unknown“ antworten, wenn sich das Ergebnis nicht bestimmen lässt.
 Forschung
 Standards & Vorarbeiten
 Die Formatzuordnungen stützen sich auf Open-Source-Parser wie agentparse, atrace und agent-session-otel. Herstellerformate sind undokumentiert und ändern sich zwischen Versionen, daher sind die Adapter versionstolerant.
+Wie aus einem rohen Sitzungsprotokoll Metriken und ein Score werden und wie du darauf reagierst.
+So funktioniert es
+Sitzungsdateien werden in deinem Browser aus den freigegebenen Ordnern gelesen.
+Das Format jedes Agenten wird in ein gemeinsames Ereignismodell umgewandelt.
+Metriken und vier Teilscores werden lokal berechnet. Keine KI beteiligt.
+Optional bewertet dein eigener Agent oder ein API-Schlüssel die Sitzung anhand einer Rubrik und belegt dies mit Nachweisen.
+So funktioniert der Qualitätsscore
+Jede Sitzung erhält vier Teilscores von 0 bis 100. Der Qualitätsscore ist ihr gewichteter Durchschnitt. Öffne unten einen Teilscore, um genau zu sehen, was Punkte bringt und kostet.
+Aktuelle Gewichtung
+In den Einstellungen ändern
+Gut
+Einen Blick wert
+Braucht Aufmerksamkeit
+Startet bei {{n}}
+Das Ergebnis bleibt zwischen 0 und 100.
+−1,2 Punkte pro 1 % fehlgeschlagener Tool-Aufrufe
+−4 pro API-Fehler
+−2 pro Wiederholungskette (ein fehlgeschlagener Aufruf, der mit demselben Tool wiederholt wird)
+Schleifen (derselbe Aufruf 3+ Mal): −4 bis −6 pro Wiederholung, höchstens −30
+Bis zu +15 für eine hohe Cache-Trefferquote
+Schleifen: höchstens −35
+−3 pro Bearbeitung über 4 hinaus an derselben Datei
+−0,5 pro Tool-Aufruf über 40 pro Benutzer-Prompt
+−3 pro Kontextkomprimierung
+Bis zu +35 für das Lesen von Dateien vor dem Bearbeiten
++25, wenn nach der letzten Bearbeitung Tests oder ein Build liefen (+12, wenn nur vorher; +25, wenn nichts bearbeitet wurde)
++10 für das Führen eines Plans oder einer To-do-Liste
+−1,5 pro fehlgeschlagenem Testlauf
+−15 pro Korrektur durch den Benutzer („nein“, „rückgängig“, „das ist falsch“…)
+−10 pro Unterbrechung
+−5 pro verweigerter Berechtigung
+Der Score markiert Sitzungen, die einen genaueren Blick verdienen. Er ist eine Heuristik, kein Beweis, dass die Aufgabe gelungen ist; dafür sind der Judge und deine eigene Prüfung da.
+So nutzt du es
+Sitzungen nach Score sortieren
+Sortiere auf der Seite Sitzungen nach Score und beginne mit den niedrigsten.
+Den schwachen Teilscore finden
+Öffne den Tab Metriken der Sitzung. Der niedrigste Teilscore zeigt, ob das Problem Fehler, Verschwendung, Vorgehen oder Steuerung war.
+Nachweise holen
+Frag den Assistenten oder starte den Judge im Agent Lab. Jeder Befund verlinkt auf das genaue Ereignis im Trace.
+Die Ursache beheben
+Führe Optimieren oder Skills empfehlen über mehrere Sitzungen aus und installiere dann die vorgeschlagenen Skills oder passe deine CLAUDE.md / AGENTS.md an.
+Referenz
+Was jede Zahl im Tab Metriken bedeutet
+7 Kriterien plus Fehlermodi, verwendet wenn eine KI eine Sitzung bewertet
+Paper, auf denen Metriken und Judge basieren
+Formate und Datenquellen, auf denen die App aufbaut
 ## settings
 Einstellungen
 Nur in diesem Browser gespeichert.
 Gewichte des Qualitätswerts
 Relative Gewichte, automatisch normalisiert.
 Preise (USD pro 1 Mio. Tokens)
-Wird genutzt, wenn ein Agent keine Kosten meldet. Muster sind reguläre Ausdrücke, die mit der Modell-ID abgeglichen werden; der erste Treffer gilt.
-Standardwerte
-Preise gespeichert
 Modellmuster
 Eingabe
 Ausgabe
@@ -642,6 +664,27 @@ App-URL in geteilten Zusammenfassungen
 WebSocket-URL der lokalen Bridge
 Eingefügten Kontext (System-Hinweise, Umgebungsblöcke) in Unterhaltungen ausblenden
 Standard-Schwärzung für Exporte und Analysen
+Die Preise stammen aus der öffentlichen Preisliste von LiteLLM und werden bei jedem Öffnen der App neu geladen. Sie werden verwendet, wenn ein Agent seine Kosten nicht selbst meldet.
+Aktualisieren
+Preise werden geladen…
+Live von LiteLLM
+Zwischengespeicherte Kopie
+Eingebaute Ersatzpreise
+{{count}} Modelle · aktualisiert {{when}}
+LiteLLM-Preisliste
+Aktualisierung von LiteLLM fehlgeschlagen ({{error}}). Es wird die zuletzt gespeicherte Kopie verwendet, sonst die eingebauten Preise.
+Modelle in deinen Sitzungen
+Beliebige Modell-ID nachschlagen…
+Modell
+Quelle
+Deine Überschreibung
+LiteLLM
+Eingebaut
+Kein Preis gefunden
+Lade Sitzungen, um die Preise der verwendeten Modelle zu sehen.
+Deine Überschreibungen
+Optional. Diese Zeilen haben Vorrang vor LiteLLM, z. B. für ausgehandelte Preise oder private Modelle. Das Muster ist ein regulärer Ausdruck, der auf die Modell-ID angewendet wird.
+Überschreibungen gespeichert
 ## exportHtml
 Qualitätswert
 heuristischer Gesamtwert
@@ -678,3 +721,70 @@ Sitzung
 Exportiert mit AI Agent Session Analyzer
 importiere diese Datei unter
 für die interaktive Trace-Ansicht
+## connect
+Engine
+Lokaler Agent
+API-Schlüssel
+Öffne ein Terminal in deinem Projektordner und starte die Bridge:
+Sie öffnet einen Kopplungslink in deinem Browser und verbindet sich automatisch. Oder füge das angezeigte Token ein:
+Bridge verbunden
+Agent läuft in
+Agent
+Lokale Bridge verbunden
+Verbindung zur lokalen Bridge fehlgeschlagen
+Skills in diesem Projekt gefunden ({{path}})
+Skills global installiert ({{path}})
+Die Analyse-Skills sind von {{cwd}} aus nicht sichtbar. Installiere sie global oder in diesem Projekt.
+Skills nicht sichtbar
+Keine Verbindung?
+Verwende den Befehl oben. `npx agent-session-bridge` ist ein anderes, nicht verwandtes npm-Paket.
+Lass das Terminal offen; die Bridge stoppt, wenn du es schließt. Sie lauscht nur auf 127.0.0.1.
+Wenn Chrome fragt, ob der Zugriff auf Geräte im lokalen Netzwerk erlaubt werden soll, wähle Zulassen. Safari blockiert eventuell Verbindungen zu localhost; nutze Chrome, Edge oder Firefox.
+Port schon belegt? Füge --port 47400 hinzu und trage denselben Port unter Einstellungen → URL der lokalen Bridge ein.
+Hostest du die App woanders? Starte die Bridge mit --app <deine App-URL> (oder --origin <url>).
+Agenten
+Installationsbereich
+Global (empfohlen)
+Nur dieses Projekt
+Installiert nach
+Globale Skills funktionieren in jedem Ordner, Bridge und Agent können also überall starten.
+Alles aus demselben Ordner starten
+Führe diesen Befehl in deinem Projektordner aus. Starte dann deinen Agenten und die Bridge aus genau diesem Ordner (oder einem Unterordner). Woanders gestartet, sieht der Agent diese Skills nicht.
+Vom Ordner der Bridge aus:
+Erneut prüfen
+## assistant
+Assistent
+KI fragen
+Assistent schließen
+Unterhaltung löschen
+Assistent-Breite ändern
+Denkt nach…
+Neu generieren
+In den Insights der Sitzung speichern
+In Insights gespeichert
+Keine Sitzung geöffnet. Frag alles rund um Agent-Sitzungen.
+{{count}} ausgewählte Sitzungen
+Alle Sitzungen ({{count}})
+Diesen Kontext einbeziehen
+Diesen Kontext nicht senden
+Wähle, wer antwortet: dein eigener Coding-Agent über die lokale Bridge oder ein Modell mit deinem API-Schlüssel.
+Fertig
+Frag zu dem, was du siehst
+Der Assistent sieht die Sitzung, Auswahl oder das Dashboard, das du gerade ansiehst. Antworten zitieren Ereignisse; ein Klick auf ein Zitat springt im Trace dorthin.
+Frag zu dieser Sitzung…
+Senden
+Stopp
+blendet dieses Panel ein/aus · Enter sendet · Umschalt+Enter fügt eine neue Zeile ein
+Ereignis {{id}} wurde in deinen Sitzungen nicht gefunden
+Fasse zusammen, was in dieser Sitzung passiert ist
+Warum hat diese Sitzung diesen Score bekommen?
+Wo hat der Agent Fehler gemacht oder Zeit verschwendet?
+Was sollte ich ändern (Prompt, CLAUDE.md, Skills), damit es nächstes Mal besser läuft?
+Vergleiche diese Sitzungen. Was hat den Unterschied gemacht?
+Welche Sitzung lief am besten und warum?
+Welche Probleme haben diese Sitzungen gemeinsam?
+Welche Muster siehst du über meine Sitzungen hinweg?
+Welche Skills sollte ich aus wiederkehrenden Abläufen erstellen?
+Wohin fließen die meisten Kosten und wie kann ich sie senken?
+Wie wird der Qualitätsscore berechnet?
+Wie bringe ich meinen Coding-Agenten dazu, weniger Tokens zu verbrauchen?

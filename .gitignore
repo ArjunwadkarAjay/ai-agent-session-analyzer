@@ -10,3 +10,4 @@ test-results
 playwright-report
 packages/core/fixtures/
 apps/web/public/samples/
+apps/web/e2e/.fixtures/

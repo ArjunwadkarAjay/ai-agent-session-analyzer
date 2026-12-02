@@ -1,35 +1,88 @@
 #!/usr/bin/env node
-// agent-session-bridge: optional localhost helper for AI Agent Session Analyzer.
-//  - runs coding agents over the Agent Client Protocol (ACP) for analysis jobs
+// agent-session-analyzer-bridge: optional localhost helper for AI Agent Session Analyzer.
+//  - runs your coding agent (Claude Code, Codex, OpenCode, …) over the Agent Client Protocol (ACP)
+//    for the in-app assistant and for batch analysis jobs
+//  - agents run in the folder you start the bridge from, so project-local skills are visible
 //  - serves session files from the default agent folders (incl. ones browsers can't pick)
 //  - records every ACP exchange to ~/.asa/acp-recordings/*.acp.jsonl (importable in the app)
+//
+// Run it straight from GitHub (no npm publish):  npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer
 import { WebSocketServer } from 'ws';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { runPrompt } from '../lib/acp.mjs';
+import { execFileSync, spawn } from 'node:child_process';
+import { runPrompt, AcpChat } from '../lib/acp.mjs';
+
+const VERSION = '0.2.0';
+const PROTOCOL = 2;
+const DEFAULT_APP = 'https://arjunwadkarajay.github.io/ai-agent-session-analyzer/';
+const SKILLS_REPO = 'ArjunwadkarAjay/ai-agent-session-analyzer';
 
 const args = process.argv.slice(2);
 const flag = (name, def) => {
   const i = args.indexOf(`--${name}`);
-  return i >= 0 ? args[i + 1] : def;
+  return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : def;
 };
 if (args.includes('--help') || args.includes('-h')) {
-  console.log(`agent-session-bridge [--port 47321] [--token <token>] [--origin <url,...>] [--no-record]
+  console.log(`agent-session-analyzer-bridge ${VERSION}
+
+Usage: npx -y github:${SKILLS_REPO} [options]
+
+Start it from your project folder: your agent runs there, so skills installed
+for that project (.claude/skills, .agents/skills) are visible to it.
+
+Options:
+  --cwd <dir>        Folder the agent runs in (default: the current folder)
+  --port <n>         WebSocket port (default 47321)
+  --token <t>        Pairing token (default: random)
+  --app <url>        App URL used for the pairing link (default ${DEFAULT_APP})
+  --origin <a,b>     Extra allowed browser origins ('*' allows any)
+  --no-open          Do not open the pairing link in the browser
+  --no-record        Do not record ACP transcripts
 
 Environment overrides for agent commands (space separated):
-  ASA_ACP_CLAUDE_CODE, ASA_ACP_CODEX, ASA_ACP_OPENCODE, ASA_ACP_GEMINI, ASA_ACP_PI, ASA_ACP_COPILOT`);
+  ASA_ACP_CLAUDE_CODE, ASA_ACP_CODEX, ASA_ACP_OPENCODE, ASA_ACP_GEMINI, ASA_ACP_PI, ASA_ACP_COPILOT_CLI`);
   process.exit(0);
 }
+
 const PORT = Number(flag('port', process.env.ASA_BRIDGE_PORT ?? 47321));
-const TOKEN = flag('token', process.env.ASA_BRIDGE_TOKEN ?? crypto.randomBytes(9).toString('base64url'));
-const ORIGINS = (flag('origin', process.env.ASA_BRIDGE_ORIGINS ?? '') || '').split(',').map((s) => s.trim()).filter(Boolean);
+const TOKEN = flag('token', process.env.ASA_BRIDGE_TOKEN ?? crypto.randomBytes(12).toString('base64url'));
+const APP = flag('app', process.env.ASA_APP_URL ?? DEFAULT_APP);
+const EXTRA_ORIGINS = (flag('origin', process.env.ASA_BRIDGE_ORIGINS ?? '') || '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
 const RECORD = !args.includes('--no-record');
-const HOME = os.homedir();
+const OPEN = !args.includes('--no-open') && !process.env.CI;
+const CWD = path.resolve(flag('cwd', process.cwd()));
+const HOME = process.env.ASA_HOME ?? os.homedir();
 const REC_DIR = path.join(HOME, '.asa', 'acp-recordings');
 
+if (!fs.existsSync(CWD) || !fs.statSync(CWD).isDirectory()) {
+  console.error(`--cwd ${CWD} is not a folder`);
+  process.exit(1);
+}
+
+/* ───────── allowed browser origins ───────── */
+const appOrigin = (() => {
+  try {
+    return new URL(APP).origin;
+  } catch {
+    return '';
+  }
+})();
+function originAllowed(origin) {
+  if (!origin) return true; // non-browser local client (still needs the token)
+  if (EXTRA_ORIGINS.includes('*') || EXTRA_ORIGINS.includes(origin)) return true;
+  if (origin === appOrigin || origin === new URL(DEFAULT_APP).origin) return true;
+  try {
+    const u = new URL(origin);
+    return ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/* ───────── agents ───────── */
 /** ACP adapters for each agent. Commands can be overridden with env vars. */
 const AGENTS = [
   { id: 'claude-code', name: 'Claude Code', probe: 'claude', command: ['npx', '-y', '@zed-industries/claude-code-acp'] },
@@ -40,7 +93,7 @@ const AGENTS = [
   { id: 'pi', name: 'Pi', probe: 'pi', command: ['npx', '-y', 'pi-acp'] },
 ].map((a) => {
   const env = process.env[`ASA_ACP_${a.id.toUpperCase().replace(/-/g, '_')}`];
-  return { ...a, command: env ? env.split(' ').filter(Boolean) : a.command };
+  return { ...a, command: env ? env.split(' ').filter(Boolean) : a.command, overridden: !!env };
 });
 
 function which(bin) {
@@ -51,7 +104,52 @@ function which(bin) {
     return false;
   }
 }
+const agentList = () => AGENTS.map((a) => ({ id: a.id, name: a.name, available: a.overridden || which(a.probe), command: a.command.join(' ') }));
 
+/* ───────── skills visibility ─────────
+ * Mirrors where `npx skills add` installs for each agent (project vs global, -g).
+ * Project skills are only visible when the agent runs in that project folder. */
+const SKILL_DIRS = {
+  'claude-code': { project: ['.claude/skills'], global: ['.claude/skills'] },
+  codex: { project: ['.agents/skills'], global: ['.agents/skills', '.codex/skills'] },
+  opencode: { project: ['.agents/skills', '.opencode/skills', '.claude/skills'], global: ['.config/opencode/skills', '.claude/skills'] },
+  gemini: { project: ['.agents/skills', '.gemini/skills'], global: ['.gemini/skills'] },
+  'copilot-cli': { project: ['.agents/skills', '.github/skills'], global: ['.copilot/skills'] },
+  pi: { project: ['.agents/skills', '.pi/skills'], global: ['.agents/skills', '.pi/agent/skills'] },
+};
+const MARKER = 'asa-run-job';
+
+/** Folders from cwd up to the git root (agents treat these as the project). */
+function projectDirs(cwd) {
+  const out = [];
+  let dir = cwd;
+  for (let i = 0; i < 12; i++) {
+    out.push(dir);
+    if (fs.existsSync(path.join(dir, '.git')) || dir === HOME) break;
+    const up = path.dirname(dir);
+    if (up === dir) break;
+    dir = up;
+  }
+  return out;
+}
+
+function detectSkills(cwd = CWD) {
+  const has = (p) => fs.existsSync(path.join(p, MARKER, 'SKILL.md'));
+  const result = {};
+  const dirs = projectDirs(cwd);
+  for (const [agent, d] of Object.entries(SKILL_DIRS)) {
+    let project = null;
+    for (const base of dirs) {
+      project = d.project.map((rel) => path.join(base, rel)).find(has) ?? null;
+      if (project) break;
+    }
+    const global = d.global.map((rel) => path.join(HOME, rel)).find(has) ?? null;
+    result[agent] = { project, global, visible: !!(project || global) };
+  }
+  return result;
+}
+
+/* ───────── session folders ───────── */
 const appData = process.env.APPDATA ?? path.join(HOME, 'AppData', 'Roaming');
 const codeUser = process.platform === 'darwin' ? path.join(HOME, 'Library/Application Support/Code/User') : process.platform === 'win32' ? path.join(appData, 'Code', 'User') : path.join(HOME, '.config/Code/User');
 /** Folders the bridge is allowed to read from (never anything else). */
@@ -106,15 +204,24 @@ function collect(agent) {
   return out;
 }
 
+function recorder(agentId) {
+  if (!RECORD) return null;
+  fs.mkdirSync(REC_DIR, { recursive: true });
+  return fs.createWriteStream(path.join(REC_DIR, `${new Date().toISOString().replace(/[:.]/g, '-')}-${agentId}.acp.jsonl`));
+}
+
+/* ───────── server ───────── */
 const wss = new WebSocketServer({ host: '127.0.0.1', port: PORT, maxPayload: 64 * 1024 * 1024 });
 wss.on('connection', (ws, req) => {
   const origin = req.headers.origin ?? '';
-  if (ORIGINS.length && !ORIGINS.includes(origin)) {
+  if (!originAllowed(origin)) {
+    console.log(`✗ refused connection from ${origin} (start with --origin ${origin} to allow it)`);
     ws.close(1008, 'origin not allowed');
     return;
   }
   let authed = false;
-  const running = new Map();
+  const running = new Map(); // request id → AbortController
+  const chats = new Map(); // chat id → { chat, rec }
   const send = (m) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
   ws.on('message', async (raw) => {
     let msg;
@@ -132,27 +239,27 @@ wss.on('connection', (ws, req) => {
         return;
       }
       authed = true;
-      console.log(`✓ app connected from ${origin || 'unknown origin'}`);
-      send({ type: 'ready', version: '0.1.0', os: process.platform, home: HOME, agents: AGENTS.map((a) => ({ id: a.id, name: a.name, available: which(a.probe), command: a.command.join(' ') })) });
+      console.log(`✓ app connected from ${origin || 'a local client'}`);
+      send({ type: 'ready', version: VERSION, protocol: PROTOCOL, os: process.platform, home: HOME, cwd: CWD, skills: detectSkills(), agents: agentList() });
       return;
     }
     if (!authed) return send({ type: 'unauthorized' });
+
+    if (msg.type === 'skills') {
+      send({ type: 'done', id: msg.id, skills: detectSkills() });
+      return;
+    }
 
     if (msg.type === 'run') {
       const agent = AGENTS.find((a) => a.id === msg.agent);
       if (!agent) return send({ type: 'error', id: msg.id, message: `Unknown agent ${msg.agent}` });
       const ac = new AbortController();
       running.set(msg.id, ac);
-      const cwd = msg.cwd && fs.existsSync(msg.cwd) ? msg.cwd : fs.mkdtempSync(path.join(os.tmpdir(), 'asa-job-'));
-      let rec = null;
-      if (RECORD) {
-        fs.mkdirSync(REC_DIR, { recursive: true });
-        rec = fs.createWriteStream(path.join(REC_DIR, `${new Date().toISOString().replace(/[:.]/g, '-')}-${agent.id}.acp.jsonl`));
-      }
+      const rec = recorder(agent.id);
       console.log(`▶ ${agent.name}: job ${msg.id} (${String(msg.prompt ?? '').length} chars)`);
       try {
         const r = await runPrompt(agent.command, String(msg.prompt ?? ''), {
-          cwd,
+          cwd: CWD,
           signal: ac.signal,
           onUpdate: (u) => send({ type: 'update', id: msg.id, update: u }),
           onMessage: (dir, m) => rec?.write(JSON.stringify({ ts: new Date().toISOString(), dir, message: m }) + '\n'),
@@ -168,6 +275,50 @@ wss.on('connection', (ws, req) => {
       }
       return;
     }
+
+    if (msg.type === 'chat-open') {
+      const agent = AGENTS.find((a) => a.id === msg.agent);
+      if (!agent) return send({ type: 'error', id: msg.id, message: `Unknown agent ${msg.agent}` });
+      const rec = recorder(agent.id);
+      const chat = new AcpChat(agent.command, { cwd: CWD, onMessage: (dir, m) => rec?.write(JSON.stringify({ ts: new Date().toISOString(), dir, message: m }) + '\n') });
+      try {
+        await chat.open();
+        const chatId = crypto.randomUUID();
+        chats.set(chatId, { chat, rec });
+        console.log(`💬 ${agent.name}: chat opened in ${CWD}`);
+        send({ type: 'done', id: msg.id, chatId, cwd: CWD });
+      } catch (e) {
+        chat.close();
+        rec?.end();
+        send({ type: 'error', id: msg.id, message: e.message });
+        console.log(`✗ chat with ${agent.name}: ${e.message}`);
+      }
+      return;
+    }
+    if (msg.type === 'chat-send') {
+      const c = chats.get(msg.chatId);
+      if (!c) return send({ type: 'error', id: msg.id, message: 'Chat not found (the bridge may have restarted). Start a new chat.' });
+      const ac = new AbortController();
+      running.set(msg.id, ac);
+      try {
+        const r = await c.chat.send(String(msg.text ?? ''), { signal: ac.signal, onUpdate: (u) => send({ type: 'update', id: msg.id, update: u }) });
+        send({ type: 'done', id: msg.id, text: r.text, stopReason: r.stopReason });
+      } catch (e) {
+        send({ type: 'error', id: msg.id, message: e.message });
+      } finally {
+        running.delete(msg.id);
+      }
+      return;
+    }
+    if (msg.type === 'chat-close') {
+      const c = chats.get(msg.chatId);
+      c?.chat.close();
+      c?.rec?.end();
+      chats.delete(msg.chatId);
+      if (msg.id) send({ type: 'done', id: msg.id });
+      return;
+    }
+
     if (msg.type === 'cancel') {
       running.get(msg.id)?.abort();
       return;
@@ -181,18 +332,52 @@ wss.on('connection', (ws, req) => {
       }
     }
   });
-  ws.on('close', () => running.forEach((ac) => ac.abort()));
+  ws.on('close', () => {
+    running.forEach((ac) => ac.abort());
+    for (const { chat, rec } of chats.values()) {
+      chat.close();
+      rec?.end();
+    }
+    chats.clear();
+  });
 });
 
+function openBrowser(url) {
+  const [cmd, ...rest] = process.platform === 'darwin' ? ['open', url] : process.platform === 'win32' ? ['cmd', '/c', 'start', '""', url] : ['xdg-open', url];
+  try {
+    const p = spawn(cmd, rest, { stdio: 'ignore', detached: true });
+    p.on('error', () => {});
+    p.unref();
+  } catch {
+    /* no browser available */
+  }
+}
+
+const tilde = (p) => (p && p.startsWith(HOME) ? '~' + p.slice(HOME.length) : p);
+
 wss.on('listening', () => {
-  console.log(`\nagent-session-bridge listening on ws://127.0.0.1:${PORT}`);
-  console.log(`Pairing token: ${TOKEN}\n`);
-  console.log('Paste the token into Agent Lab → Local bridge. Only connections that present it are accepted.');
-  if (ORIGINS.length) console.log(`Allowed origins: ${ORIGINS.join(', ')}`);
-  for (const a of AGENTS) console.log(`  ${which(a.probe) ? '●' : '○'} ${a.name.padEnd(12)} ${a.command.join(' ')}`);
-  if (RECORD) console.log(`\nACP transcripts are recorded to ${REC_DIR}`);
+  const url = `ws://127.0.0.1:${PORT}`;
+  const pair = `${APP.replace(/#.*$/, '').replace(/\/?$/, '/')}#/?bridge=${encodeURIComponent(url)}&token=${encodeURIComponent(TOKEN)}`;
+  console.log(`\nagent-session-analyzer-bridge ${VERSION} listening on ${url}`);
+  console.log(`Agents run in: ${CWD}\n`);
+  console.log('Open this link to pair the app (it connects automatically):');
+  console.log(`  ${pair}\n`);
+  console.log(`Or paste the pairing token in the app: ${TOKEN}\n`);
+  const skills = detectSkills();
+  for (const a of agentList()) {
+    const s = skills[a.id];
+    const where = s?.project ? `project skills: ${tilde(s.project)}` : s?.global ? `global skills: ${tilde(s.global)}` : 'no asa skills visible';
+    console.log(`  ${a.available ? '●' : '○'} ${a.name.padEnd(12)} ${where}`);
+  }
+  if (!Object.values(skills).some((s) => s.visible)) {
+    console.log(`\n⚠ No analysis skills are visible from ${CWD}.`);
+    console.log(`  Install them globally:   npx skills add ${SKILLS_REPO} -g -y`);
+    console.log('  or install them in this project and start the bridge from this same folder.');
+  }
+  if (RECORD) console.log(`\nACP transcripts are recorded to ${tilde(REC_DIR)}`);
+  if (OPEN) openBrowser(pair);
 });
 wss.on('error', (e) => {
-  console.error(`bridge error: ${e.message}`);
+  console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is in use. Is the bridge already running? Use --port <n> to pick another.` : `bridge error: ${e.message}`);
   process.exit(1);
 });
