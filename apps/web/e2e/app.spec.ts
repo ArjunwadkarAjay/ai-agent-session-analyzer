@@ -1,22 +1,45 @@
 import { test, expect, type Page } from '@playwright/test';
+import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const FIXTURE_ZIP = path.join(here, '.fixtures', 'sessions.zip');
 
 test.use({ locale: 'en-US' });
 
-async function loadSamples(page: Page) {
-  await page.goto('/#/sources');
-  await page.getByRole('button', { name: 'Load sample sessions' }).click();
+/** LiteLLM's price list is fetched on every load; serve a small, fixed copy so tests are deterministic. */
+const PRICES = {
+  sample_spec: { input_cost_per_token: 0, output_cost_per_token: 0 },
+  'claude-sonnet-4-5-20250929': { input_cost_per_token: 3e-6, output_cost_per_token: 1.5e-5, cache_read_input_token_cost: 3e-7, cache_creation_input_token_cost: 3.75e-6, mode: 'chat' },
+  'claude-sonnet-4-5': { input_cost_per_token: 3e-6, output_cost_per_token: 1.5e-5, mode: 'chat' },
+  'gpt-5': { input_cost_per_token: 1.25e-6, output_cost_per_token: 1e-5, cache_read_input_token_cost: 1.25e-7, mode: 'chat' },
+  ...Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`filler-model-${i}`, { input_cost_per_token: 1e-6, output_cost_per_token: 2e-6, mode: 'chat' }])),
+};
+test.beforeEach(async ({ page }) => {
+  await page.route('https://raw.githubusercontent.com/BerriAI/litellm/**', (r) => r.fulfill({ json: PRICES }));
+});
+
+async function importFixtures(page: Page) {
+  await page.goto('/#/import');
+  await page.locator('input[type=file]').setInputFiles(FIXTURE_ZIP);
   await expect(page).toHaveURL(/#\/sessions/);
 }
 
-test('get started → samples → inspect a session → export HTML/PDF → import back', async ({ page }) => {
+test('get started → import sessions → inspect a session → export HTML/PDF → import back', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Understand how your coding agents/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Try with sample sessions' }).click();
+  // sample data is gone from the website
+  await expect(page.getByRole('button', { name: /sample/i })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Import a shared report' }).click();
+  await expect(page).toHaveURL(/#\/import/);
+  await page.locator('input[type=file]').setInputFiles(FIXTURE_ZIP);
   await expect(page).toHaveURL(/#\/sessions/);
-  await expect(page.locator('a[href^="#/sessions/"]')).toHaveCount(8);
+  await expect(page.getByText('Add rate limiting to the login endpoint')).toBeVisible();
 
   await page.getByText('Add rate limiting to the login endpoint').click();
   await expect(page.getByRole('tree', { name: 'Span tree' })).toBeVisible();
@@ -47,7 +70,7 @@ test('get started → samples → inspect a session → export HTML/PDF → impo
 });
 
 test('select sessions → floating compare bar → compare and dashboard', async ({ page }) => {
-  await loadSamples(page);
+  await importFixtures(page);
   const boxes = page.getByRole('checkbox', { name: 'Select for comparison' });
   await boxes.nth(0).click();
   await boxes.nth(1).click();
@@ -58,8 +81,104 @@ test('select sessions → floating compare bar → compare and dashboard', async
   await expect(page.getByText('Tool-call sequences')).toBeVisible();
   await page.goto('/#/dashboard');
   await expect(page.getByText('Repeated workflows')).toBeVisible();
+});
+
+test('pricing comes from LiteLLM; methodology explains the score in steps', async ({ page }) => {
+  await importFixtures(page);
+  await page.goto('/#/settings');
+  await expect(page.getByTestId('price-status')).toContainText('Live from LiteLLM');
+  const row = page.getByRole('row').filter({ hasText: 'claude-sonnet-4-5-20250929' });
+  await expect(row).toContainText('$3');
+  await expect(row).toContainText('LiteLLM');
+  await page.getByPlaceholder('Look up any model id…').fill('gpt-5');
+  await expect(page.getByRole('row').filter({ hasText: /^gpt-5/ }).first()).toContainText('$1.25');
+
+  await page.goto('/#/methodology');
+  await expect(page.getByText('How the quality score works')).toBeVisible();
+  // details are collapsed until opened
+  await expect(page.getByText('Starts at 85')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Efficiency/ }).click();
+  await expect(page.getByText('Starts at 85')).toBeVisible();
+  await expect(page.getByText('Up to +15 for a high cache-hit ratio')).toBeVisible();
+});
+
+test('Agent Lab: npx skills command follows agent and scope; project scope warns about folders', async ({ page }) => {
   await page.goto('/#/lab');
-  await expect(page.getByText('Bundled analysis skills')).toBeVisible();
+  const cmd = page.getByTestId('skills-command');
+  await expect(cmd).toHaveText('npx skills add ArjunwadkarAjay/ai-agent-session-analyzer -a claude-code -g -y');
+  await page.getByRole('button', { name: 'Codex', exact: true }).click();
+  await expect(cmd).toHaveText('npx skills add ArjunwadkarAjay/ai-agent-session-analyzer -a claude-code -a codex -g -y');
+  await page.getByRole('radio', { name: 'This project only' }).click();
+  await expect(cmd).toHaveText('npx skills add ArjunwadkarAjay/ai-agent-session-analyzer -a claude-code -a codex -y');
+  await expect(page.getByTestId('project-scope-warning')).toContainText('same folder');
+  await page.getByRole('radio', { name: 'Local agent' }).click();
+  await expect(page.getByTestId('bridge-command')).toContainText('npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer --app http://localhost:4173/');
+});
+
+test('assistant panel answers about the open session and citations jump to the span', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('asa-settings', JSON.stringify({ provider: 'openai', model: 'gpt-5' })));
+  await page.route('https://api.openai.com/v1/chat/completions', async (route) => {
+    const body = route.request().postDataJSON();
+    const system = body.messages[0].content as string;
+    const id = system.match(/\[#([^\]]+)\] TOOL /)![1];
+    const chunks = ['The agent ', `first searched [#${id}] `, 'and then edited the router.'];
+    const sse = chunks.map((c) => `data: ${JSON.stringify({ choices: [{ delta: { content: c } }] })}\n\n`).join('') + 'data: [DONE]\n\n';
+    await route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse });
+  });
+  await importFixtures(page);
+  await page.getByText('Add rate limiting to the login endpoint').click();
+  await page.getByRole('tab', { name: /Metrics/ }).click();
+  await page.keyboard.press('ControlOrMeta+j');
+  const panel = page.getByTestId('assistant-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByTestId('assistant-context')).toContainText('Add rate limiting');
+  await panel.getByRole('radio', { name: 'API key' }).click();
+  await panel.getByLabel('API key').fill('sk-test');
+  await panel.getByRole('button', { name: 'Summarize what happened in this session' }).click();
+  const answer = panel.getByTestId('assistant-message');
+  await expect(answer).toContainText('and then edited the router.');
+  await answer.getByTestId('citation').click();
+  await expect(page).toHaveURL(/tab=trace/);
+  await expect(page.getByRole('treeitem', { selected: true })).toBeVisible();
+});
+
+test('bridge: one-click pairing link connects; agent runs in the launch folder and chats', async ({ page }) => {
+  const port = 47500 + Math.floor(Math.random() * 300);
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'asa-e2e-proj-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'asa-e2e-home-'));
+  fs.mkdirSync(path.join(home, '.claude', 'skills', 'asa-run-job'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.claude', 'skills', 'asa-run-job', 'SKILL.md'), '---\nname: asa-run-job\n---\n');
+  const stub = path.join(here, '../../../packages/bridge/test/stub-agent.mjs');
+  const proc: ChildProcess = spawn('node', [path.join(here, '../../../packages/bridge/bin/bridge.mjs'), '--port', String(port), '--token', 'e2e-token', '--no-open', '--no-record', '--app', 'http://localhost:4173/'], {
+    cwd: project,
+    env: { ...process.env, ASA_HOME: home, ASA_ACP_CLAUDE_CODE: `node ${stub}` },
+  });
+  try {
+    const pairUrl = await new Promise<string>((res, rej) => {
+      let out = '';
+      proc.stdout!.on('data', (d) => {
+        out += d.toString();
+        const m = out.match(/(http:\/\/localhost:4173\/#\/\?bridge=\S+)/);
+        if (m) res(m[1]);
+      });
+      proc.on('exit', () => rej(new Error(out)));
+    });
+    await page.goto(pairUrl.replace('http://localhost:4173/', '/'));
+    await expect(page.getByText('Local bridge connected')).toBeVisible();
+    await expect(page).not.toHaveURL(/token=/);
+    await page.goto('/#/lab');
+    const connected = page.getByTestId('bridge-connected');
+    await expect(connected).toContainText(fs.realpathSync(project).split(path.sep).pop()!);
+    await expect(connected.getByTestId('skills-visible')).toContainText('globally');
+
+    await page.getByRole('button', { name: 'Assistant' }).click();
+    const panel = page.getByTestId('assistant-panel');
+    await panel.getByPlaceholder('Ask about this session…').fill('hello');
+    await panel.getByRole('button', { name: 'Send' }).click();
+    await expect(panel.getByTestId('assistant-message')).toContainText('verdict');
+  } finally {
+    proc.kill();
+  }
 });
 
 test('theme mode and accent persist across reloads', async ({ page }) => {
@@ -92,8 +211,6 @@ test('language switching: Arabic is RTL, Japanese is translated, choice persists
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'セッション', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.goto('/#/sources');
-  await page.getByRole('button', { name: 'サンプルセッションを読み込む' }).click();
-  await expect(page).toHaveURL(/#\/sessions/);
+  await importFixtures(page);
   await expect(page.getByRole('heading', { level: 1, name: 'セッション' })).toBeVisible();
 });

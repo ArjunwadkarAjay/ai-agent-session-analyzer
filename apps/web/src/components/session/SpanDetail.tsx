@@ -44,7 +44,8 @@ function Mini({ label, value, sub, icon }: { label: string; value: string; sub?:
 export function SpanDetail({ span, session }: { span: Span; session: Session }) {
   const { t } = useTranslation();
   const f = useFormat();
-  const prices = useStore((s) => s.settings.prices);
+  const prices = useStore((s) => s.settings.priceOverrides);
+  const catalog = useStore((s) => s.priceCatalog);
   const ev = span.event;
   const dur = span.end && span.start ? span.end - span.start : undefined;
 
@@ -102,7 +103,7 @@ export function SpanDetail({ span, session }: { span: Span; session: Session }) 
 
   if (ev.type === 'llm') {
     const l = ev as LlmEvent;
-    const cost = l.reportedCost ?? costOf(l.usage, l.model ?? session.meta.models[0], prices);
+    const cost = l.reportedCost ?? costOf(l.usage, l.model ?? session.meta.models[0], prices, catalog);
     return (
       <div className="space-y-5">
         {header}

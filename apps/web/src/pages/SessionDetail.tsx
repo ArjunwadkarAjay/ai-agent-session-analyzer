@@ -16,6 +16,7 @@ import { EvalsView, InsightsView } from '@/components/session/EvalsView';
 import { ExportDialog } from '@/components/ExportDialog';
 import { download, fileSafe } from '@/lib/utils';
 import { useFormat } from '@/i18n';
+import { useAssistantContext } from '@/lib/assistant';
 
 function findSpan(root: Span, id: string): Span | null {
   if (root.id === id || (root.event && root.event.id === id)) return root;
@@ -51,6 +52,23 @@ export default function SessionDetailPage() {
     );
 
   React.useEffect(() => setSelected('root'), [sid]);
+  useAssistantContext(session ? { kind: 'session', sessionId: session.id, spanId: selected } : null);
+  // Citation links from the assistant: ?ev=<event id> selects that span in the trace.
+  const ev = params.get('ev');
+  React.useEffect(() => {
+    if (!ev || !root) return;
+    const sp = findSpan(root, ev);
+    if (sp) setSelected(sp.id);
+    setParams(
+      (p) => {
+        p.delete('ev');
+        p.set('tab', 'trace');
+        return p;
+      },
+      { replace: true },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ev, root]);
 
   if (!session || !root || !m)
     return (

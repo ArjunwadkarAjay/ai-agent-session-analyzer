@@ -1,9 +1,10 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { RotateCcw, Plus, Trash2, Sparkles } from 'lucide-react';
-import { DEFAULT_PRICES, DEFAULT_WEIGHTS, type Price } from '@asa/core';
+import { RotateCcw, Plus, Trash2, Sparkles, RefreshCw, ExternalLink, Search } from 'lucide-react';
+import { DEFAULT_WEIGHTS, LITELLM_PRICES_URL, resolvePrice, type Price } from '@asa/core';
 import { useStore } from '@/lib/store';
+import { useFormat } from '@/i18n';
 import { Button, Card, CardBody, CardHeader, Input, PageHeader, Badge } from '@/components/ui/primitives';
 import { Slider, Switch, Segmented } from '@/components/ui/overlay';
 import { AppearanceControls } from '@/components/ThemeMenu';
@@ -39,7 +40,6 @@ export default function SettingsPage() {
   const L = useLabels();
   const settings = useStore((s) => s.settings);
   const set = useStore.getState().setSettings;
-  const [prices, setPrices] = React.useState<Price[]>(settings.prices);
   const w = settings.weights;
   const sum = w.reliability + w.efficiency + w.process + w.autonomy;
 
@@ -77,66 +77,7 @@ export default function SettingsPage() {
         </CardBody>
       </Card>
 
-      <Card className="mt-4">
-        <CardHeader
-          title={t('settings.pricing')}
-          description={t('settings.pricingDesc')}
-          action={
-            <div className="flex gap-1">
-              <Button size="xs" variant="ghost" onClick={() => setPrices(DEFAULT_PRICES)}>
-                <RotateCcw /> {t('settings.defaults')}
-              </Button>
-              <Button
-                size="xs"
-                onClick={() => {
-                  set({ prices });
-                  toast.success(t('settings.pricesSaved'));
-                }}
-              >
-                {t('common.save')}
-              </Button>
-            </div>
-          }
-        />
-        <CardBody>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-xs text-muted-foreground">
-                  <th className="pb-2 text-start font-medium">{t('settings.pattern')}</th>
-                  <th className="pb-2 text-start font-medium">{t('settings.input')}</th>
-                  <th className="pb-2 text-start font-medium">{t('settings.output')}</th>
-                  <th className="pb-2 text-start font-medium">{t('settings.cacheRead')}</th>
-                  <th className="pb-2 text-start font-medium">{t('settings.cacheWrite')}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {prices.map((p, i) => (
-                  <tr key={i}>
-                    <td className="py-1 pe-2">
-                      <Input value={p.match} onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, match: e.target.value } : x)))} className="ltr h-8 font-mono text-xs" />
-                    </td>
-                    {(['input', 'output', 'cacheRead', 'cacheWrite'] as const).map((k) => (
-                      <td key={k} className="py-1 pe-2">
-                        <Input type="number" step="0.01" value={p[k] ?? ''} onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, [k]: e.target.value === '' ? undefined : Number(e.target.value) } : x)))} className="h-8 w-24 text-xs" />
-                      </td>
-                    ))}
-                    <td>
-                      <Button size="icon-sm" variant="ghost" onClick={() => setPrices(prices.filter((_, j) => j !== i))} aria-label={t('settings.removeRow')}>
-                        <Trash2 />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Button size="xs" variant="outline" className="mt-2" onClick={() => setPrices([...prices, { match: 'my-model', input: 1, output: 4 }])}>
-            <Plus /> {t('settings.addRow')}
-          </Button>
-        </CardBody>
-      </Card>
+      <PricingCard />
 
       <Card className="mt-4">
         <CardHeader title={t('settings.sharing')} />
@@ -167,5 +108,163 @@ export default function SettingsPage() {
         </CardBody>
       </Card>
     </div>
+  );
+}
+
+function PricingCard() {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const settings = useStore((s) => s.settings);
+  const info = useStore((s) => s.priceInfo);
+  const catalog = useStore((s) => s.priceCatalog);
+  const sessions = useStore((s) => s.sessions);
+  const [rows, setRows] = React.useState<Price[]>(settings.priceOverrides);
+  const [refreshing, setRefreshing] = React.useState(false);
+  const [q, setQ] = React.useState('');
+  const models = React.useMemo(() => {
+    const set = new Set<string>();
+    for (const s of Object.values(sessions)) for (const m of s.meta.models) if (m) set.add(m);
+    return [...set].sort();
+  }, [sessions]);
+  const query = q.trim();
+  const shown = query ? [query, ...models.filter((m) => m.toLowerCase().includes(query.toLowerCase()) && m !== query)] : models;
+  const usd = (n?: number) => (n == null ? '—' : `$${n < 0.01 ? n.toPrecision(2) : +n.toFixed(4)}`);
+  const tone = info.status === 'live' ? 'good' : info.status === 'fallback' ? 'warning' : 'outline';
+  return (
+    <Card className="mt-4">
+      <CardHeader
+        title={t('settings.pricing')}
+        description={t('settings.pricingDesc')}
+        action={
+          <Button
+            size="xs"
+            variant="outline"
+            loading={refreshing}
+            onClick={async () => {
+              setRefreshing(true);
+              await useStore.getState().refreshPrices();
+              setRefreshing(false);
+            }}
+          >
+            {!refreshing && <RefreshCw />} {t('settings.refresh')}
+          </Button>
+        }
+      />
+      <CardBody className="space-y-5">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" data-testid="price-status">
+          <Badge variant={tone}>{t(`settings.priceStatus.${info.status}`)}</Badge>
+          {info.count > 0 && <span>{t('settings.priceCount', { count: info.count, when: f.relative(info.fetchedAt) })}</span>}
+          <a href={LITELLM_PRICES_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline-offset-2 hover:text-foreground hover:underline">
+            {t('settings.priceSourceLink')} <ExternalLink className="size-3" />
+          </a>
+          {info.error && <span className="w-full text-warning">{t('settings.fetchFailed', { error: info.error })}</span>}
+        </div>
+
+        <div>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <span className="text-sm font-medium">{t('settings.usedModels')}</span>
+            <Input icon={<Search />} wrapperClassName="ms-auto w-full sm:w-64" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('settings.lookup')} className="ltr h-8 font-mono text-xs" />
+          </div>
+          {shown.length ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-xs text-muted-foreground">
+                    <th className="pb-2 text-start font-medium">{t('settings.model')}</th>
+                    <th className="pb-2 text-end font-medium">{t('settings.input')}</th>
+                    <th className="pb-2 text-end font-medium">{t('settings.output')}</th>
+                    <th className="pb-2 text-end font-medium">{t('settings.cacheRead')}</th>
+                    <th className="pb-2 text-end font-medium">{t('settings.cacheWrite')}</th>
+                    <th className="pb-2 ps-3 text-start font-medium">{t('settings.source')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {shown.slice(0, 60).map((m) => {
+                    const r = resolvePrice(m, settings.priceOverrides, catalog);
+                    return (
+                      <tr key={m}>
+                        <td className="ltr py-1.5 pe-3 font-mono text-xs">{m}</td>
+                        {r ? (
+                          <>
+                            <td className="py-1.5 text-end tabular-nums">{usd(r.price.input)}</td>
+                            <td className="py-1.5 text-end tabular-nums">{usd(r.price.output)}</td>
+                            <td className="py-1.5 text-end tabular-nums">{usd(r.price.cacheRead)}</td>
+                            <td className="py-1.5 text-end tabular-nums">{usd(r.price.cacheWrite)}</td>
+                            <td className="py-1.5 ps-3">
+                              <Badge variant={r.source === 'litellm' ? 'outline' : 'warning'}>{t(`settings.priceSrc.${r.source}`)}</Badge>
+                            </td>
+                          </>
+                        ) : (
+                          <td colSpan={5} className="py-1.5 text-end text-xs text-muted-foreground">
+                            {t('settings.unknownPrice')}
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">{t('settings.noModels')}</p>
+          )}
+        </div>
+
+        <div className="border-t border-border pt-4">
+          <div className="mb-1 flex items-center gap-2">
+            <span className="text-sm font-medium">{t('settings.overrides')}</span>
+            <Button
+              size="xs"
+              className="ms-auto"
+              onClick={() => {
+                useStore.getState().setSettings({ priceOverrides: rows });
+                toast.success(t('settings.pricesSaved'));
+              }}
+            >
+              {t('common.save')}
+            </Button>
+          </div>
+          <p className="mb-2 text-xs text-muted-foreground">{t('settings.overridesDesc')}</p>
+          {rows.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-xs text-muted-foreground">
+                    <th className="pb-2 text-start font-medium">{t('settings.pattern')}</th>
+                    <th className="pb-2 text-start font-medium">{t('settings.input')}</th>
+                    <th className="pb-2 text-start font-medium">{t('settings.output')}</th>
+                    <th className="pb-2 text-start font-medium">{t('settings.cacheRead')}</th>
+                    <th className="pb-2 text-start font-medium">{t('settings.cacheWrite')}</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((p, i) => (
+                    <tr key={i}>
+                      <td className="py-1 pe-2">
+                        <Input value={p.match} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, match: e.target.value } : x)))} className="ltr h-8 font-mono text-xs" aria-label={t('settings.pattern')} />
+                      </td>
+                      {(['input', 'output', 'cacheRead', 'cacheWrite'] as const).map((k) => (
+                        <td key={k} className="py-1 pe-2">
+                          <Input type="number" step="0.01" value={p[k] ?? ''} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, [k]: e.target.value === '' ? undefined : Number(e.target.value) } : x)))} className="h-8 w-24 text-xs" aria-label={t(`settings.${k}`)} />
+                        </td>
+                      ))}
+                      <td>
+                        <Button size="icon-sm" variant="ghost" onClick={() => setRows(rows.filter((_, j) => j !== i))} aria-label={t('settings.removeRow')}>
+                          <Trash2 />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <Button size="xs" variant="outline" className="mt-2" onClick={() => setRows([...rows, { match: 'my-model', input: 1, output: 4 }])}>
+            <Plus /> {t('settings.addRow')}
+          </Button>
+        </div>
+      </CardBody>
+    </Card>
   );
 }

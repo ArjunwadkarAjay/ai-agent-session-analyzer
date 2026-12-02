@@ -32,7 +32,7 @@ jobs:
       - name: Core (Vitest — adapters, metrics, exports)
         run: pnpm --filter @asa/core test
       - name: Bridge (ACP stub agent)
-        run: pnpm --filter agent-session-bridge test
+        run: pnpm --filter agent-session-analyzer-bridge test
       - name: Locales (keys & placeholders)
         run: pnpm --filter web test
 

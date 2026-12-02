@@ -1,13 +1,15 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { Toaster } from 'sonner';
+import { Toaster, toast } from 'sonner';
 import { DirectionProvider } from '@radix-ui/react-direction';
 import { useTranslation } from 'react-i18next';
 import './index.css';
 import { Layout } from './components/Layout';
 import { TooltipProvider } from './components/ui/overlay';
 import { useStore } from './lib/store';
+import { useConnection, consumePairingLink } from './lib/connection';
+import i18n from 'i18next';
 import { useAppearance } from './lib/theme';
 import { initI18n } from './i18n';
 const GetStartedPage = React.lazy(() => import('./pages/GetStarted'));
@@ -41,7 +43,20 @@ function ThemedToaster() {
 function App() {
   const ready = useStore((s) => s.ready);
   React.useEffect(() => {
-    void useStore.getState().init();
+    void useStore
+      .getState()
+      .init()
+      .then(async () => {
+        // One-click pairing link printed/opened by the bridge, or a token from earlier in this tab.
+        const pair = consumePairingLink();
+        const conn = useConnection.getState();
+        if (pair) {
+          conn.setEngine('bridge');
+          const ok = await conn.connect(pair.url, pair.token);
+          if (ok) toast.success(i18n.t('connect.paired'), { description: useConnection.getState().cwd });
+          else toast.error(i18n.t('connect.pairFailed'), { description: useConnection.getState().error });
+        } else if (conn.token) void conn.connect(undefined, undefined, { silent: true });
+      });
   }, []);
   if (!ready) return <div className="flex h-full items-center justify-center text-sm text-muted-foreground">…</div>;
   return (

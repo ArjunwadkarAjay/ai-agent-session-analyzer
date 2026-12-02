@@ -1,5 +1,5 @@
 import { addUsage, emptyUsage, totalTokens, walkEvents, type Session, type ToolEvent, type ToolKind, type Usage, type LlmEvent } from './model';
-import { costOf, type Price } from './pricing';
+import { costOf, type Price, type PriceCatalog } from './pricing';
 import { stringify } from './util';
 
 export const TOOL_KINDS: ToolKind[] = ['read', 'search', 'edit', 'execute', 'fetch', 'think', 'delete', 'move', 'switch_mode', 'other'];
@@ -91,7 +91,7 @@ function signature(t: ToolEvent): string {
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
-export function computeMetrics(session: Session, opts: { prices?: Price[]; weights?: ScoreWeights } = {}): SessionMetrics {
+export function computeMetrics(session: Session, opts: { prices?: Price[]; catalog?: PriceCatalog; weights?: ScoreWeights } = {}): SessionMetrics {
   const toolsByKind = Object.fromEntries(TOOL_KINDS.map((k) => [k, 0])) as Record<ToolKind, number>;
   const toolsByName: SessionMetrics['toolsByName'] = {};
   let usage = emptyUsage();
@@ -136,7 +136,7 @@ export function computeMetrics(session: Session, opts: { prices?: Price[]; weigh
           cost += ev.reportedCost;
           reported++;
         } else {
-          const c = costOf(ev.usage, ev.model ?? session.meta.models[0], opts.prices);
+          const c = costOf(ev.usage, ev.model ?? session.meta.models[0], opts.prices, opts.catalog);
           if (c != null) {
             cost += c;
             estimated++;

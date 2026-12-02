@@ -44,6 +44,7 @@ Afficher cette aide
 Parcourir les spans
 Replier / déplier un span
 puis
+Afficher ou masquer l'assistant IA
 ## appearance
 Apparence et langue
 Mode
@@ -109,7 +110,6 @@ Trace, chronologie, conversation, fichiers et métriques pour chaque exécution.
 Analysez avec votre agent
 Évaluez la qualité, obtenez des conseils d'optimisation et des skills recommandées.
 Connecter des agents
-Essayer avec des sessions d'exemple
 Importer un rapport partagé
 Tout s'exécute dans votre navigateur. Pas de compte, pas de serveur.
 ## sources
@@ -142,12 +142,9 @@ Retirer la source et ses sessions
 {{agent}} : {{count}} sessions chargées
 Aucun fichier de session trouvé dans ce dossier
 Impossible d'ouvrir le dossier
-Charger les sessions d'exemple
-{{count}} sessions d'exemple chargées
 Voir {{count}} sessions
 dossier
 fichiers
-exemples
 import
 passerelle
 ## drop
@@ -185,9 +182,9 @@ Sélectionner pour comparer
 Comparer
 Effacer toutes les données locales
 Retirer toutes les sessions de ce navigateur ? Les fichiers sur le disque ne sont pas modifiés.
-Estimé à partir des tokens × prix catalogue (Paramètres → Tarifs)
 Déclaré par l'agent
 Sélectionnez 2 à 4 sessions à comparer
+Estimé à partir des tokens × prix catalogue LiteLLM (Paramètres → Tarifs)
 ## detail
 Session introuvable
 Elle a peut-être été retirée, ou sa source n'a pas été chargée dans ce navigateur.
@@ -288,7 +285,6 @@ Le temps actif exclut les pauses de plus de 5 minutes.
 Tokens
 {{pct}} de succès du cache
 Coût
-Les coûts estimés utilisent la grille tarifaire modifiable dans les Paramètres.
 Appels d'outils
 Fichiers modifiés
 {{count}} lus
@@ -344,6 +340,7 @@ lecture du cache
 écriture du cache
 hors cache
 sortie
+Les coûts estimés utilisent les prix catalogue LiteLLM (Paramètres → Tarifs).
 ## evals
 LLM comme juge
 Note 7 critères de 1 à 5, rend un verdict et étiquette les modes d'échec. Les justifications citent des ids d'événements sur lesquels cliquer pour voir les preuves.
@@ -492,33 +489,15 @@ Affiner avec l'agent
 Pas encore assez de répétitions. Chargez plus de sessions ou interrogez votre agent dans le labo.
 ## lab
 Labo d'agents
-Laissez votre propre agent de code analyser les sessions grâce aux skills installées, ou utilisez une clé d'API. Aucun serveur de notre part n'intervient.
-Connecter un analyste
-Choisissez comment les analyses s'exécutent. Une seule option suffit.
-Choisir une analyse
-Sélectionner des sessions
-Vérifier la confidentialité et lancer
-Passerelle de fichiers
-Sans installation · tout agent CLI
-Choisissez un dossier de travail. L'app y installe les skills d'analyse et écrit les tâches dans .asa/jobs/. Lancez une commande ; le résultat est récupéré automatiquement.
 Choisir le dossier de travail
 Changer
-Réinstaller les skills
-Skills réinstallées
 Nécessite un navigateur basé sur Chromium
 Dossier de travail « {{name}} » connecté
-{{count}} skills installées dans .claude/skills et .agents/skills
 L'autorisation d'écriture est nécessaire pour installer les skills et écrire les tâches.
-Passerelle locale (ACP)
-Assistant facultatif · diffusion en direct
-Lancez npx agent-session-bridge. Elle dialogue avec les agents via l'Agent Client Protocol sur 127.0.0.1 et affiche un jeton d'appairage.
 jeton d'appairage
 Connecter
 Déconnecter
-Passerelle locale connectée
 non installé
-Clé d'API
-Directement depuis le navigateur
 Fournisseur
 Modèle
 Clé d'API
@@ -549,7 +528,6 @@ Sorties des outils
 Créer une tâche pour mon agent
 Lancer avec {{agent}}
 Lancer avec {{model}}
-Connectez d'abord l'analyste choisi à l'étape 1.
 Sélectionnez au moins une session
 Choisissez d'abord un dossier de travail
 Autorisation d'écriture refusée
@@ -582,8 +560,19 @@ Installer dans le dossier de travail
 {{name}} installée
 Choisissez d'abord un dossier de travail (passerelle de fichiers)
 Vérifiez la skill avant de l'installer
-Skills d'analyse fournies
-Installées dans .claude/skills/ (Claude Code, OpenCode) et .agents/skills/ (Codex, Pi, Copilot et autres).
+Lancez des analyses par lot avec votre propre agent de code ou une clé API. Pour les questions rapides, utilisez l'Assistant (⌘J).
+Installer les skills d'analyse
+Une fois par machine (ou par projet). Votre agent utilise ces skills pour noter, résumer et optimiser les sessions.
+Connecter un analyste
+Votre agent local via le bridge, ou une clé API. Un seul suffit.
+Lancer une analyse
+Choisissez quoi faire et quelles sessions inclure.
+Contenu ({{count}} skills)
+{{count}} actifs
+Avancé : sans bridge (échange par fichiers)
+Écrivez une tâche dans un dossier et lancez vous-même votre agent dans ce dossier.
+Choisissez un dossier de projet où les skills sont installés (ou installez-les globalement). L'app écrit la tâche dans .asa/jobs/ et affiche une commande à lancer ; le résultat est récupéré automatiquement.
+Connectez d'abord un analyste à l'étape 2.
 ## import
 Importer et partager
 Ouvrez les sessions qu'on vous a partagées, ou découvrez comment fonctionne le partage. Les imports sont analysés localement.
@@ -600,36 +589,69 @@ Fonctionne aussi avec les pièces jointes : enregistrez le fichier puis déposez
 Accepte aussi .asa.json et OTLP JSON.
 ## methodology
 Méthodologie
-Comment les sessions sont normalisées, mesurées et jugées, et les travaux de recherche sous-jacents.
-Chaîne de traitement
 Lire
-Les fichiers sont lus depuis les dossiers autorisés ; le SQLite + WAL d'OpenCode est fusionné dans le navigateur.
 Normaliser
-Des adaptateurs par agent convertissent chaque format en un seul modèle d'événements (vocabulaire ACP, arbre de spans OpenTelemetry GenAI).
 Mesurer
-Les métriques déterministes et quatre sous-scores heuristiques sont calculés localement — sans IA.
 Juger (facultatif)
-Votre agent local ou une clé d'API applique la grille ci-dessous en citant des ids d'événements comme preuves.
 Métriques déterministes
-Score de qualité (0–100)
-Moyenne pondérée de quatre sous-scores ; les poids se règlent dans les Paramètres.
-Ces heuristiques signalent les sessions à examiner de plus près ; elles ne constituent pas une vérité absolue. Le juge et votre propre relecture décident si la tâche a réussi.
 Grille du juge LLM
-Utilisée par la skill asa-session-judge, la passerelle locale et les exécutions avec clé d'API
 Taxonomie des modes d'échec
 Le juge doit citer des ids d'événements pour chaque justification et mode d'échec, et répondre « unknown » si le résultat ne peut pas être déterminé.
 Recherche
 Normes et travaux existants
 Les correspondances de formats s'appuient sur des parseurs open source comme agentparse, atrace et agent-session-otel. Les formats des éditeurs ne sont pas documentés et changent selon les versions : les adaptateurs tolèrent ces variations.
+Comment un journal de session brut devient des métriques et un score, et comment agir dessus.
+Comment ça marche
+Les fichiers de session sont lus dans votre navigateur depuis les dossiers autorisés.
+Le format de chaque agent est converti en un modèle d'événements commun.
+Les métriques et quatre sous-scores sont calculés localement. Aucune IA.
+En option, votre propre agent ou une clé API note la session selon une grille et cite des preuves.
+Comment fonctionne le score de qualité
+Chaque session reçoit quatre sous-scores de 0 à 100. Le score de qualité est leur moyenne pondérée. Ouvrez un sous-score ci-dessous pour voir exactement ce qui ajoute ou retire des points.
+Pondération actuelle
+Modifier dans les Paramètres
+Bon
+À examiner
+À surveiller
+Part de {{n}}
+Le résultat reste entre 0 et 100.
+−1,2 point pour chaque 1 % d'appels d'outils échoués
+−4 par erreur d'API
+−2 par chaîne de nouvelles tentatives (un appel échoué relancé avec le même outil)
+Boucles (le même appel 3 fois ou plus) : −4 à −6 par répétition, au plus −30
+Jusqu'à +15 pour un bon taux de succès du cache
+Boucles : au plus −35
+−3 par modification au-delà de 4 sur le même fichier
+−0,5 par appel d'outil au-delà de 40 par prompt utilisateur
+−3 par compaction du contexte
+Jusqu'à +35 pour avoir lu les fichiers avant de les modifier
++25 si des tests ou un build ont tourné après la dernière modification (+12 s'ils n'ont tourné qu'avant ; +25 si rien n'a été modifié)
++10 pour la tenue d'un plan ou d'une liste de tâches
+−1,5 par exécution de tests en échec
+−15 par correction de l'utilisateur (« non », « annule », « c'est faux »…)
+−10 par interruption
+−5 par permission refusée
+Le score signale les sessions qui méritent un examen. C'est une heuristique, pas une preuve que la tâche a réussi ; pour cela, utilisez le juge et votre propre relecture.
+Comment l'utiliser
+Trier les sessions par score
+Sur la page Sessions, triez par score et commencez par les plus basses.
+Trouver le sous-score faible
+Ouvrez l'onglet Métriques de la session. Le sous-score le plus bas indique si le problème vient des erreurs, du gaspillage, de la méthode ou du pilotage.
+Obtenir les preuves
+Posez la question à l'assistant ou lancez le juge dans Agent Lab. Chaque constat renvoie à l'événement exact dans la trace.
+Corriger la cause
+Lancez Optimiser ou Recommander des skills sur plusieurs sessions, puis installez les skills suggérés ou mettez à jour votre CLAUDE.md / AGENTS.md.
+Référence
+Ce que signifie chaque chiffre de l'onglet Métriques
+7 critères et modes d'échec, utilisés quand une IA note une session
+Articles sur lesquels reposent les métriques et le juge
+Formats et sources de données sur lesquels repose l'app
 ## settings
 Paramètres
 Stockés uniquement dans ce navigateur.
 Poids du score de qualité
 Poids relatifs, normalisés automatiquement.
 Tarifs (USD par million de tokens)
-Utilisés lorsqu'un agent ne déclare pas le coût. Les motifs sont des expressions régulières comparées à l'id du modèle ; la première correspondance l'emporte.
-Valeurs par défaut
-Tarifs enregistrés
 Motif de modèle
 Entrée
 Sortie
@@ -642,6 +664,27 @@ URL de l'app incluse dans les résumés partagés
 URL WebSocket de la passerelle locale
 Masquer le contexte injecté (rappels système, blocs d'environnement) dans les conversations
 Masquage par défaut pour les exports et analyses
+Les prix proviennent de la liste publique de LiteLLM et sont rechargés à chaque ouverture de l'app. Ils servent quand un agent ne rapporte pas lui-même son coût.
+Actualiser
+Chargement des prix…
+En direct depuis LiteLLM
+Copie en cache
+Prix intégrés de secours
+{{count}} modèles · mis à jour {{when}}
+Liste de prix LiteLLM
+Impossible d'actualiser depuis LiteLLM ({{error}}). Utilisation de la dernière copie enregistrée, ou des prix intégrés à défaut.
+Modèles de vos sessions
+Rechercher un identifiant de modèle…
+Modèle
+Source
+Votre valeur
+LiteLLM
+Intégré
+Aucun prix trouvé
+Chargez des sessions pour voir les prix des modèles utilisés.
+Vos valeurs personnalisées
+Facultatif. Ces lignes priment sur LiteLLM, par exemple pour des prix négociés ou des modèles privés. Le motif est une expression régulière appliquée à l'identifiant du modèle.
+Valeurs enregistrées
 ## exportHtml
 Score de qualité
 composite heuristique
@@ -678,3 +721,70 @@ session
 Exporté avec AI Agent Session Analyzer
 importez ce fichier sur
 pour la trace interactive
+## connect
+Moteur
+Agent local
+Clé API
+Ouvrez un terminal dans le dossier de votre projet et lancez le bridge :
+Il ouvre un lien d'appairage dans votre navigateur et se connecte automatiquement. Ou collez le jeton qu'il affiche :
+Bridge connecté
+L'agent s'exécute dans
+Agent
+Bridge local connecté
+Impossible de se connecter au bridge local
+Skills trouvés dans ce projet ({{path}})
+Skills installés globalement ({{path}})
+Les skills d'analyse ne sont pas visibles depuis {{cwd}}. Installez-les globalement ou dans ce projet.
+Skills non visibles
+La connexion échoue ?
+Utilisez la commande ci-dessus. `npx agent-session-bridge` est un autre paquet npm, sans rapport.
+Gardez le terminal ouvert ; le bridge s'arrête quand vous le fermez. Il n'écoute que sur 127.0.0.1.
+Si Chrome demande d'autoriser l'accès aux appareils du réseau local, choisissez Autoriser. Safari peut bloquer les connexions à localhost ; utilisez Chrome, Edge ou Firefox.
+Port déjà utilisé ? Ajoutez --port 47400 et indiquez le même port dans Paramètres → URL du bridge local.
+Vous hébergez l'app ailleurs ? Lancez le bridge avec --app <URL de votre app> (ou --origin <url>).
+Agents
+Portée d'installation
+Globale (recommandé)
+Ce projet uniquement
+S'installe dans
+Les skills globaux fonctionnent depuis n'importe quel dossier : le bridge et votre agent peuvent démarrer n'importe où.
+Tout lancer depuis le même dossier
+Lancez cette commande dans le dossier de votre projet. Démarrez ensuite votre agent et le bridge depuis ce même dossier (ou un sous-dossier). Lancé ailleurs, l'agent ne verra pas ces skills.
+Depuis le dossier du bridge :
+Revérifier
+## assistant
+Assistant
+Demander à l'IA
+Fermer l'assistant
+Effacer la conversation
+Redimensionner l'assistant
+Réflexion…
+Régénérer
+Enregistrer dans les Insights de la session
+Enregistré dans les Insights
+Aucune session affichée. Posez toute question sur les sessions d'agents.
+{{count}} sessions sélectionnées
+Toutes les sessions ({{count}})
+Inclure ce contexte
+Ne pas envoyer ce contexte
+Choisissez qui répond : votre propre agent de code via le bridge local, ou un modèle avec votre clé API.
+Terminé
+Posez une question sur ce qui est à l'écran
+L'assistant voit la session, la sélection ou le tableau de bord affiché. Les réponses citent des événements ; cliquez sur une citation pour y aller dans la trace.
+Posez une question sur cette session…
+Envoyer
+Arrêter
+affiche ou masque ce panneau · Entrée envoie · Maj+Entrée ajoute une ligne
+L'événement {{id}} est introuvable dans vos sessions
+Résume ce qui s'est passé dans cette session
+Pourquoi cette session a-t-elle obtenu ce score ?
+Où l'agent s'est-il trompé ou a-t-il perdu du temps ?
+Que dois-je changer (prompt, CLAUDE.md, skills) pour faire mieux la prochaine fois ?
+Compare ces sessions. Qu'est-ce qui a fait la différence ?
+Quelle session s'est le mieux passée, et pourquoi ?
+Quels problèmes ces sessions ont-elles en commun ?
+Quelles tendances vois-tu dans mes sessions ?
+Quels skills devrais-je créer à partir de flux répétés ?
+Où part l'essentiel de mes coûts, et comment les réduire ?
+Comment le score de qualité est-il calculé ?
+Comment faire consommer moins de tokens à mon agent de code ?

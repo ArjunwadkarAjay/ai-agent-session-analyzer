@@ -1,20 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { FolderOpen, Sparkles, Upload, ShieldCheck, ListTree, FlaskConical, ArrowRight } from 'lucide-react';
-import { useStore } from '@/lib/store';
+import { FolderOpen, Upload, ShieldCheck, ListTree, FlaskConical, ArrowRight } from 'lucide-react';
 import { Button, Card } from '@/components/ui/primitives';
 import { AgentIcon } from '@/components/bits';
 
 export default function GetStartedPage() {
   const { t } = useTranslation();
   const nav = useNavigate();
-  const busy = useStore((s) => s.busy);
-  const samples = async () => {
-    const n = await useStore.getState().loadSamples();
-    toast.success(t('sources.samplesLoaded', { count: n }));
-    nav('/sessions');
-  };
   const steps = [
     { icon: FolderOpen, title: t('start.step1'), desc: t('start.step1Desc'), to: '/sources' },
     { icon: ListTree, title: t('start.step2'), desc: t('start.step2Desc'), to: '/sessions' },
@@ -33,10 +25,7 @@ export default function GetStartedPage() {
         <Button size="lg" onClick={() => nav('/sources')}>
           <FolderOpen /> {t('start.connect')}
         </Button>
-        <Button size="lg" variant="outline" onClick={samples} loading={!!busy}>
-          {!busy && <Sparkles />} {t('start.samples')}
-        </Button>
-        <Button size="lg" variant="ghost" onClick={() => nav('/import')}>
+        <Button size="lg" variant="outline" onClick={() => nav('/import')}>
           <Upload /> {t('start.import')}
         </Button>
       </div>

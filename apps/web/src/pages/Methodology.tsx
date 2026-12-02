@@ -1,8 +1,12 @@
-import { ExternalLink } from 'lucide-react';
+import * as React from 'react';
+import { Link } from 'react-router-dom';
+import { ExternalLink, ChevronDown, FolderInput, Shuffle, Gauge, Gavel, ArrowDownWideNarrow, SearchCheck, Wand2, Plus, Minus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CRITERIA, FAILURE_MODES } from '@asa/core';
-import { Card, CardBody, CardHeader, PageHeader, Badge, Callout } from '@/components/ui/primitives';
-import { useLabels } from '@/components/bits';
+import { Card, CardBody, PageHeader, Badge, Progress } from '@/components/ui/primitives';
+import { useLabels, scoreTone } from '@/components/bits';
+import { useStore } from '@/lib/store';
+import { cn } from '@/lib/utils';
 
 // Reference material (paper titles, metric definitions) is kept in English as technical source text.
 const PAPERS = [
@@ -19,12 +23,13 @@ const STANDARDS = [
   { name: 'Agent Client Protocol (ACP)', url: 'https://agentclientprotocol.com/protocol/tool-calls', use: 'Content vocabulary and the ToolKind enum (read, edit, execute, search, fetch, think…). The local bridge speaks ACP.' },
   { name: 'OpenInference span kinds', url: 'https://github.com/Arize-ai/openinference', use: 'AGENT / LLM / TOOL / CHAIN kinds on exported spans for Arize Phoenix.' },
   { name: 'Agent Skills (SKILL.md)', url: 'https://agentskills.io', use: 'Format of the bundled and recommended skills.' },
+  { name: 'LiteLLM model prices', url: 'https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json', use: 'Per-model token prices used for cost estimates, fetched on every app load.' },
 ];
 
 const METRICS: [string, string][] = [
   ['Duration / active time', 'Wall-clock from first to last event; active time removes idle gaps over 5 minutes.'],
   ['Tokens & cache hit ratio', 'Uncached input + cache read + cache write + output per model call. Cache hit = cache read ÷ all input-side tokens.'],
-  ['Cost', 'Reported by the agent when available (Pi, OpenCode, Copilot); otherwise tokens × the editable price table.'],
+  ['Cost', "Reported by the agent when available (Pi, OpenCode, Copilot); otherwise tokens × LiteLLM's list price for the model."],
   ['Tool error / denial rate', 'Failed tool results (incl. non-zero exit codes) and permission denials ÷ tool calls.'],
   ['Loops', 'The same tool with the same arguments ≥ 3 times.'],
   ['Retry chains', 'A failed call immediately followed by another call of the same tool.'],
@@ -35,68 +40,171 @@ const METRICS: [string, string][] = [
   ['Interruptions', 'Explicit user interrupts or aborted turns.'],
 ];
 
+type ScoreKey = 'reliability' | 'efficiency' | 'process' | 'autonomy';
+/** Mirrors the formula in packages/core/src/metrics.ts. `+` rules add points, the rest subtract. */
+const RULES: Record<ScoreKey, { base: number; rules: { id: string; plus?: boolean }[] }> = {
+  reliability: { base: 100, rules: [{ id: 'r1' }, { id: 'r2' }, { id: 'r3' }, { id: 'r4' }] },
+  efficiency: { base: 85, rules: [{ id: 'e1', plus: true }, { id: 'e2' }, { id: 'e3' }, { id: 'e4' }, { id: 'e5' }] },
+  process: { base: 30, rules: [{ id: 'p1', plus: true }, { id: 'p2', plus: true }, { id: 'p3', plus: true }, { id: 'p4' }] },
+  autonomy: { base: 100, rules: [{ id: 'a1' }, { id: 'a2' }, { id: 'a3' }] },
+};
+
+/** A minimal disclosure row; closed by default to keep the page short. */
+function Section({ title, hint, children, defaultOpen = false, id }: { title: React.ReactNode; hint?: React.ReactNode; children: React.ReactNode; defaultOpen?: boolean; id?: string }) {
+  const [open, setOpen] = React.useState(defaultOpen);
+  return (
+    <div className="border-b border-border last:border-b-0" id={id}>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full cursor-pointer items-center gap-3 px-4 py-3.5 text-start transition-colors hover:bg-muted/40">
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">{title}</span>
+          {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
+        </span>
+        <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform duration-200', open && 'rotate-180')} />
+      </button>
+      <div className={cn('grid transition-[grid-template-rows] duration-200 ease-out', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+        <div className="overflow-hidden">{open && <div className="px-4 pb-4">{children}</div>}</div>
+      </div>
+    </div>
+  );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <h2 className="mb-3 mt-10 text-xs font-semibold uppercase tracking-wide text-muted-foreground first:mt-0">{children}</h2>;
+}
+
 export default function MethodologyPage() {
   const { t } = useTranslation();
   const L = useLabels();
-  const steps: [string, string][] = [
-    [t('methodology.p1'), t('methodology.p1d')],
-    [t('methodology.p2'), t('methodology.p2d')],
-    [t('methodology.p3'), t('methodology.p3d')],
-    [t('methodology.p4'), t('methodology.p4d')],
+  const weights = useStore((s) => s.settings.weights);
+  const wsum = weights.reliability + weights.efficiency + weights.process + weights.autonomy || 1;
+  const pipeline = [
+    { icon: FolderInput, title: t('methodology.p1'), d: t('methodology.p1d') },
+    { icon: Shuffle, title: t('methodology.p2'), d: t('methodology.p2d') },
+    { icon: Gauge, title: t('methodology.p3'), d: t('methodology.p3d') },
+    { icon: Gavel, title: t('methodology.p4'), d: t('methodology.p4d') },
   ];
-  return (
-    <div className="max-w-5xl">
-      <PageHeader title={t('methodology.title')} description={t('methodology.desc')} />
-      <Card>
-        <CardHeader title={t('methodology.pipeline')} />
-        <CardBody>
-          <ol className="grid gap-3 text-sm md:grid-cols-4">
-            {steps.map(([title, d], i) => (
-              <li key={title} className="rounded-ui border border-border p-3.5">
-                <div className="mb-1.5 flex items-center gap-2 font-semibold">
-                  <span className="flex size-5 items-center justify-center rounded-full bg-foreground text-[11px] text-background">{i + 1}</span>
-                  {title}
-                </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">{d}</p>
-              </li>
-            ))}
-          </ol>
-        </CardBody>
-      </Card>
+  const guide = [
+    { icon: ArrowDownWideNarrow, title: t('methodology.g1'), d: t('methodology.g1d'), to: '/sessions' },
+    { icon: Gauge, title: t('methodology.g2'), d: t('methodology.g2d') },
+    { icon: SearchCheck, title: t('methodology.g3'), d: t('methodology.g3d'), to: '/lab' },
+    { icon: Wand2, title: t('methodology.g4'), d: t('methodology.g4d'), to: '/lab?job=recommend-skills' },
+  ];
+  const bands = [
+    { range: '75–100', label: t('methodology.bandGood'), v: 90 },
+    { range: '50–74', label: t('methodology.bandOk'), v: 60 },
+    { range: '0–49', label: t('methodology.bandBad'), v: 30 },
+  ];
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader title={t('methodology.metrics')} />
-          <CardBody>
-            <dl className="space-y-2.5 text-sm" dir="ltr">
-              {METRICS.map(([k, v]) => (
-                <div key={k} className="text-start">
-                  <dt className="font-medium">{k}</dt>
-                  <dd className="text-xs text-muted-foreground">{v}</dd>
+  return (
+    <div className="max-w-4xl">
+      <PageHeader title={t('methodology.title')} description={t('methodology.desc')} />
+
+      <SectionLabel>{t('methodology.howTitle')}</SectionLabel>
+      <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {pipeline.map((s, i) => (
+          <li key={i} className="relative rounded-ui border border-border bg-card p-3.5">
+            <div className="mb-1.5 flex items-center gap-2 text-sm font-semibold">
+              <span className="flex size-6 items-center justify-center rounded-full bg-foreground text-[11px] text-background">{i + 1}</span>
+              {s.title}
+              <s.icon className="ms-auto size-4 text-muted-foreground" />
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+
+      <SectionLabel>{t('methodology.scoreTitle')}</SectionLabel>
+      <Card>
+        <CardBody className="space-y-4">
+          <p className="text-sm leading-relaxed">{t('methodology.scoreIntro')}</p>
+          {/* weighted average, drawn as one stacked bar */}
+          <div>
+            <div className="flex h-8 overflow-hidden rounded-ui-sm border border-border text-[11px] font-medium" aria-label={t('methodology.weightsLabel')}>
+              {(Object.keys(RULES) as ScoreKey[]).map((k, i) => (
+                <div key={k} className={cn('flex min-w-0 items-center justify-center truncate px-1', ['bg-foreground text-background', 'bg-foreground/70 text-background', 'bg-foreground/40 text-foreground', 'bg-foreground/15 text-foreground'][i])} style={{ width: `${(weights[k] / wsum) * 100}%` }}>
+                  {L.score(k)} {Math.round((weights[k] / wsum) * 100)}%
                 </div>
               ))}
-            </dl>
-          </CardBody>
-        </Card>
-        <Card>
-          <CardHeader title={t('methodology.score')} description={t('methodology.scoreDesc')} />
-          <CardBody className="space-y-3 text-sm">
-            {(['reliability', 'efficiency', 'process', 'autonomy'] as const).map((k) => (
-              <div key={k}>
-                <div className="font-medium">{L.score(k)}</div>
-                <p className="text-xs text-muted-foreground">{t(`metrics.scoreHelp.${k}`)}</p>
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              {t('methodology.weightsLabel')} ·{' '}
+              <Link to="/settings" className="font-medium text-foreground underline underline-offset-2">
+                {t('methodology.changeWeights')}
+              </Link>
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {bands.map((b) => (
+              <span key={b.range} className="inline-flex items-center gap-2 rounded-full border border-border px-2.5 py-1 text-xs">
+                <span className={cn('size-2 rounded-full', { good: 'bg-good', warning: 'bg-warning', critical: 'bg-critical' }[scoreTone(b.v)])} />
+                <span className="font-semibold tabular-nums">{b.range}</span> {b.label}
+              </span>
+            ))}
+          </div>
+        </CardBody>
+        <div className="border-t border-border">
+          {(Object.keys(RULES) as ScoreKey[]).map((k) => (
+            <Section key={k} title={L.score(k)} hint={t(`metrics.scoreHelp.${k}`)}>
+              <div className="mb-2 flex items-center gap-2 text-xs">
+                <Badge variant="outline">{t('methodology.startsAt', { n: RULES[k].base })}</Badge>
+                <Progress value={RULES[k].base} className="max-w-40" tone="primary" />
+              </div>
+              <ul className="space-y-1.5">
+                {RULES[k].rules.map((r) => (
+                  <li key={r.id} className="flex items-start gap-2 text-sm">
+                    <span className={cn('mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full', r.plus ? 'bg-good/15 text-good' : 'bg-critical/15 text-critical')}>{r.plus ? <Plus className="size-3" /> : <Minus className="size-3" />}</span>
+                    {t(`methodology.rules.${k}.${r.id}`)}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-xs text-muted-foreground">{t('methodology.clamp')}</p>
+            </Section>
+          ))}
+        </div>
+      </Card>
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{t('methodology.scoreNote')}</p>
+
+      <SectionLabel>{t('methodology.guideTitle')}</SectionLabel>
+      <ol className="space-y-2">
+        {guide.map((g, i) => {
+          const body = (
+            <>
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border text-xs font-semibold tabular-nums">{i + 1}</span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5 text-sm font-semibold">
+                  <g.icon className="size-4 text-muted-foreground" /> {g.title}
+                </span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{g.d}</span>
+              </span>
+            </>
+          );
+          return (
+            <li key={i}>
+              {g.to ? (
+                <Link to={g.to} className="flex items-start gap-3 rounded-ui border border-border bg-card p-3.5 transition-colors hover:border-border-strong hover:bg-muted/40">
+                  {body}
+                </Link>
+              ) : (
+                <div className="flex items-start gap-3 rounded-ui border border-border bg-card p-3.5">{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      <SectionLabel>{t('methodology.detailsTitle')}</SectionLabel>
+      <Card className="overflow-hidden">
+        <Section title={t('methodology.metrics')} hint={t('methodology.metricsHint')}>
+          <dl className="grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2" dir="ltr">
+            {METRICS.map(([k, v]) => (
+              <div key={k} className="text-start">
+                <dt className="font-medium">{k}</dt>
+                <dd className="text-xs text-muted-foreground">{v}</dd>
               </div>
             ))}
-            <Callout tone="neutral">
-              <span className="text-xs">{t('methodology.scoreNote')}</span>
-            </Callout>
-          </CardBody>
-        </Card>
-      </div>
-
-      <Card className="mt-4">
-        <CardHeader title={t('methodology.rubric')} description={t('methodology.rubricDesc')} />
-        <CardBody className="grid gap-6 md:grid-cols-2">
+          </dl>
+        </Section>
+        <Section title={t('methodology.rubric')} hint={t('methodology.rubricDesc')}>
           <ul className="space-y-2.5 text-sm">
             {CRITERIA.map((c) => (
               <li key={c.id}>
@@ -107,23 +215,17 @@ export default function MethodologyPage() {
               </li>
             ))}
           </ul>
-          <div>
-            <div className="mb-2 text-sm font-medium">{t('methodology.taxonomy')}</div>
-            <div className="flex flex-wrap gap-1.5">
-              {FAILURE_MODES.map((f) => (
-                <Badge key={f} variant="outline" className="ltr font-mono">
-                  {f}
-                </Badge>
-              ))}
-            </div>
-            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t('methodology.taxonomyNote')}</p>
+          <div className="mt-4 mb-2 text-sm font-medium">{t('methodology.taxonomy')}</div>
+          <div className="flex flex-wrap gap-1.5">
+            {FAILURE_MODES.map((f) => (
+              <Badge key={f} variant="outline" className="ltr font-mono">
+                {f}
+              </Badge>
+            ))}
           </div>
-        </CardBody>
-      </Card>
-
-      <Card className="mt-4">
-        <CardHeader title={t('methodology.research')} />
-        <CardBody>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t('methodology.taxonomyNote')}</p>
+        </Section>
+        <Section title={t('methodology.research')} hint={t('methodology.researchHint')}>
           <ul className="space-y-3" dir="ltr">
             {PAPERS.map((p) => (
               <li key={p.id} className="text-start text-sm">
@@ -135,12 +237,8 @@ export default function MethodologyPage() {
               </li>
             ))}
           </ul>
-        </CardBody>
-      </Card>
-
-      <Card className="mt-4">
-        <CardHeader title={t('methodology.standards')} />
-        <CardBody>
+        </Section>
+        <Section title={t('methodology.standards')} hint={t('methodology.standardsHint')}>
           <ul className="space-y-3" dir="ltr">
             {STANDARDS.map((p) => (
               <li key={p.name} className="text-start text-sm">
@@ -152,7 +250,7 @@ export default function MethodologyPage() {
             ))}
           </ul>
           <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{t('methodology.priorArt')}</p>
-        </CardBody>
+        </Section>
       </Card>
     </div>
   );

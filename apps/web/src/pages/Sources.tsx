@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FolderOpen, RefreshCw, Trash2, FolderInput, Sparkles, Upload, CheckCircle2, AlertTriangle, Info, Lock, Plug, ArrowRight, FileArchive, Check } from 'lucide-react';
+import { FolderOpen, RefreshCw, Trash2, FolderInput, Upload, CheckCircle2, AlertTriangle, Info, Lock, Plug, ArrowRight, FileArchive, Check } from 'lucide-react';
 import { AGENT_LOCATIONS, detectOS, revealHiddenHint, copyCommand, memoryFile, type OS } from '@asa/core';
 import { useStore, type ParsableAgent } from '@/lib/store';
 import { Button, Card, Badge, PageHeader, SectionTitle, Callout } from '@/components/ui/primitives';
@@ -13,6 +13,7 @@ import { filesFromInput, filesFromZip, filesFromDrop, fileToSource } from '@/lib
 import { cn, supportsDirectoryPicker } from '@/lib/utils';
 import { lsGet, lsSet } from '@/lib/db';
 import { bridge } from '@/lib/bridge';
+import { useConnection } from '@/lib/connection';
 import { useFormat } from '@/i18n';
 
 const OS_LABEL: Record<OS, string> = { macos: 'macOS', windows: 'Windows', linux: 'Linux' };
@@ -40,12 +41,6 @@ export default function SourcesPage() {
     }
   };
 
-  const samples = async () => {
-    const n = await useStore.getState().loadSamples();
-    toast.success(t('sources.samplesLoaded', { count: n }));
-    nav('/sessions');
-  };
-
   return (
     <div>
       <PageHeader
@@ -53,9 +48,6 @@ export default function SourcesPage() {
         description={t('sources.subtitle')}
         actions={
           <>
-            <Button variant="outline" onClick={samples} loading={!!busy}>
-              {!busy && <Sparkles />} {t('sources.samples')}
-            </Button>
             {total > 0 && (
               <Button onClick={() => nav('/sessions')}>
                 {t('sources.viewSessions', { count: total })} <ArrowRight className="rtl:rotate-180" />
@@ -125,7 +117,7 @@ export default function SourcesPage() {
               {sources.map((s) => (
                 <li key={s.id} className="flex items-center gap-3 py-2.5">
                   {s.agent === 'mixed' ? (
-                    <span className="flex size-8 items-center justify-center rounded-ui-sm border border-border bg-card text-muted-foreground">{s.kind === 'sample' ? <Sparkles className="size-4" /> : <Upload className="size-4" />}</span>
+                    <span className="flex size-8 items-center justify-center rounded-ui-sm border border-border bg-card text-muted-foreground"><Upload className="size-4" /></span>
                   ) : (
                     <AgentIcon agent={s.agent} />
                   )}
@@ -174,6 +166,7 @@ export default function SourcesPage() {
 function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)[number]; os: OS; fsApi: boolean; onGrant: () => void }) {
   const { t } = useTranslation();
   const busy = useStore((s) => s.busy);
+  const bridgeOn = useConnection((s) => s.status === 'connected');
   const inputRef = React.useRef<HTMLInputElement>(null);
   const path = loc.folder[os];
   const blocked = loc.pickerBlocked?.[os];
@@ -239,7 +232,7 @@ function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)
         <Button size="sm" variant={fsApi ? 'outline' : 'default'} onClick={() => inputRef.current?.click()} disabled={!!busy}>
           <FolderInput /> {fsApi ? t('sources.upload') : t('sources.choose')}
         </Button>
-        {bridge.connected && (
+        {bridgeOn && (
           <Button
             size="sm"
             variant="outline"

@@ -5,8 +5,11 @@ import {
   parseAgentFiles,
   importFile,
   DEFAULT_WEIGHTS,
-  DEFAULT_PRICES,
-  memoryFile,
+  LITELLM_PRICES_URL,
+  parseLiteLLMPrices,
+  catalogFrom,
+  type CompactCatalog,
+  type PriceCatalog,
   type AgentId,
   type Session,
   type SessionMetrics,
@@ -24,7 +27,7 @@ export type ParsableAgent = Exclude<AgentId, 'unknown'>;
 export interface SourceRecord {
   id: string;
   agent: ParsableAgent | 'mixed';
-  kind: 'directory' | 'files' | 'sample' | 'import' | 'bridge';
+  kind: 'directory' | 'files' | 'import' | 'bridge';
   name: string;
   handle?: FileSystemDirectoryHandle;
   addedAt: number;
@@ -38,7 +41,8 @@ export type LlmProvider = 'anthropic' | 'openai' | 'openrouter';
 
 export interface Settings {
   weights: ScoreWeights;
-  prices: Price[];
+  /** Your own price rows (regex → USD per 1M tokens). They win over the LiteLLM catalog. */
+  priceOverrides: Price[];
   provider: LlmProvider;
   model: string;
   rememberKey: boolean;
@@ -56,7 +60,7 @@ export const DEFAULT_MODELS: Record<LlmProvider, string> = {
 
 const defaultSettings: Settings = {
   weights: DEFAULT_WEIGHTS,
-  prices: DEFAULT_PRICES,
+  priceOverrides: [],
   provider: 'anthropic',
   model: DEFAULT_MODELS.anthropic,
   rememberKey: false,
@@ -65,6 +69,13 @@ const defaultSettings: Settings = {
   redact: { secrets: true, emails: false, homePaths: false, thinking: false, toolOutputs: false },
   hideInjected: true,
 };
+
+export interface PriceInfo {
+  status: 'loading' | 'live' | 'cached' | 'fallback';
+  count: number;
+  fetchedAt?: number;
+  error?: string;
+}
 
 interface Busy {
   sourceId?: string;
@@ -84,13 +95,15 @@ interface State {
   agentFilter: ParsableAgent[];
   workspace: FileSystemDirectoryHandle | null;
   metricsVersion: number;
+  priceCatalog: PriceCatalog | undefined;
+  priceInfo: PriceInfo;
 
   init(): Promise<void>;
+  refreshPrices(): Promise<void>;
   addDirectorySource(agent: ParsableAgent): Promise<SourceRecord | null>;
   rescan(sourceId: string, requestPermission?: boolean): Promise<void>;
   addFiles(agent: ParsableAgent, files: SourceFile[], name: string): Promise<number>;
   importFiles(files: SourceFile[]): Promise<{ count: number; errors: string[]; ids: string[] }>;
-  loadSamples(): Promise<number>;
   addSessions(sessions: Session[], source: Omit<SourceRecord, 'sessionCount' | 'addedAt'> & { addedAt?: number }): Promise<void>;
   removeSource(id: string): Promise<void>;
   removeSession(id: string): Promise<void>;
@@ -103,6 +116,12 @@ interface State {
   setCompare(ids: string[]): void;
   setAgentFilter(a: ParsableAgent[]): void;
   setWorkspace(h: FileSystemDirectoryHandle | null): void;
+}
+
+function loadSettings(): Settings {
+  const stored = lsGet<Partial<Settings> & { prices?: unknown }>('asa-settings', {});
+  delete stored.prices; // pre-LiteLLM price table; prices now come from LiteLLM
+  return { ...defaultSettings, ...stored, priceOverrides: stored.priceOverrides ?? [] };
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -120,12 +139,14 @@ export const useStore = create<State>((set, get) => ({
   sessionSource: {},
   sources: [],
   busy: null,
-  settings: { ...defaultSettings, ...lsGet<Partial<Settings>>('asa-settings', {}) },
+  settings: loadSettings(),
   apiKey: '',
   compare: [],
   agentFilter: [],
   workspace: null,
   metricsVersion: 0,
+  priceCatalog: undefined,
+  priceInfo: { status: 'loading', count: 0 },
 
   async init() {
     const [stored, sources, workspace, key] = await Promise.all([loadAllSessions(), kvGet<SourceRecord[]>('sources'), kvGet<FileSystemDirectoryHandle>('workspace'), kvGet<string>('apiKey')]);
@@ -137,7 +158,37 @@ export const useStore = create<State>((set, get) => ({
     }
     const srcs = sources ?? [];
     for (const s of srcs) if (s.handle) s.needsPermission = !(await ensurePermission(s.handle));
-    set({ sessions, sessionSource, sources: srcs, workspace: workspace ?? null, apiKey: key ?? '', ready: true });
+    // Prices: show the cached LiteLLM catalog immediately, then always refresh it from LiteLLM.
+    const cached = await kvGet<{ fetchedAt: number; catalog: CompactCatalog }>('litellm-prices');
+    const priceCatalog = cached ? catalogFrom(cached.catalog) : undefined;
+    set({
+      sessions,
+      sessionSource,
+      sources: srcs,
+      workspace: workspace ?? null,
+      apiKey: key ?? '',
+      ready: true,
+      priceCatalog,
+      priceInfo: cached ? { status: 'cached', count: priceCatalog!.size, fetchedAt: cached.fetchedAt } : { status: 'loading', count: 0 },
+    });
+    void get().refreshPrices();
+  },
+
+  async refreshPrices() {
+    set({ priceInfo: { ...get().priceInfo, status: get().priceCatalog ? get().priceInfo.status : 'loading', error: undefined } });
+    try {
+      const res = await fetch(LITELLM_PRICES_URL, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const compact = parseLiteLLMPrices(await res.json());
+      const n = Object.keys(compact).length;
+      if (n < 50) throw new Error('unexpected price file');
+      const fetchedAt = Date.now();
+      await kvSet('litellm-prices', { fetchedAt, catalog: compact });
+      set({ priceCatalog: catalogFrom(compact), priceInfo: { status: 'live', count: n, fetchedAt }, metricsVersion: get().metricsVersion + 1 });
+    } catch (e: any) {
+      const info = get().priceInfo;
+      set({ priceInfo: { ...info, status: get().priceCatalog ? 'cached' : 'fallback', error: e?.message ?? String(e) } });
+    }
   },
 
   async addDirectorySource(agent) {
@@ -250,31 +301,6 @@ export const useStore = create<State>((set, get) => ({
     }
   },
 
-  async loadSamples() {
-    set({ busy: { message: 'Loading sample sessions…' } });
-    try {
-      const base = import.meta.env.BASE_URL + 'samples/';
-      const manifest = await (await fetch(base + 'manifest.json')).json();
-      let n = 0;
-      const all: Session[] = [];
-      for (const entry of manifest.entries as { agent: ParsableAgent; files: string[] }[]) {
-        const files = await Promise.all(
-          entry.files.map(async (p) => {
-            const buf = new Uint8Array(await (await fetch(base + p)).arrayBuffer());
-            return memoryFile(p, buf);
-          }),
-        );
-        const { sessions } = await parseAgentFiles(entry.agent, files, { loadSqlJs });
-        all.push(...sessions);
-        n += sessions.length;
-      }
-      const existing = get().sources.find((s) => s.kind === 'sample');
-      await get().addSessions(all, { id: existing?.id ?? 'samples', agent: 'mixed', kind: 'sample', name: 'Sample sessions', lastScan: Date.now() });
-      return n;
-    } finally {
-      set({ busy: null });
-    }
-  },
 
   async removeSource(id) {
     const st = get();
@@ -326,7 +352,7 @@ export const useStore = create<State>((set, get) => ({
   setSettings(p) {
     const settings = { ...get().settings, ...p };
     lsSet('asa-settings', settings);
-    set({ settings, metricsVersion: p.weights || p.prices ? get().metricsVersion + 1 : get().metricsVersion });
+    set({ settings, metricsVersion: p.weights || p.priceOverrides ? get().metricsVersion + 1 : get().metricsVersion });
     if (p.rememberKey === false) void kvSet('apiKey', '');
     if (p.rememberKey === true && get().apiKey) void kvSet('apiKey', get().apiKey);
   },
@@ -356,10 +382,10 @@ export const useStore = create<State>((set, get) => ({
 const cache = new WeakMap<Session, { v: number; m: SessionMetrics }>();
 
 export function getMetrics(s: Session): SessionMetrics {
-  const { metricsVersion, settings } = useStore.getState();
+  const { metricsVersion, settings, priceCatalog } = useStore.getState();
   const hit = cache.get(s);
   if (hit && hit.v === metricsVersion) return hit.m;
-  const m = computeMetrics(s, { prices: settings.prices, weights: settings.weights });
+  const m = computeMetrics(s, { prices: settings.priceOverrides, catalog: priceCatalog, weights: settings.weights });
   cache.set(s, { v: metricsVersion, m });
   return m;
 }

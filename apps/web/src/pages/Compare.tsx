@@ -11,6 +11,7 @@ import { AgentIcon, KIND_META, KindBar, ScorePill, kindLabel, useLabels } from '
 import { tooltipStyle } from '@/components/session/MetricsView';
 import { cn } from '@/lib/utils';
 import { useFormat } from '@/i18n';
+import { useAssistantContext } from '@/lib/assistant';
 
 // categorical slots in fixed order (identity follows position in the comparison)
 const SERIES = ['var(--k-read)', 'var(--k-edit)', 'var(--k-execute)', 'var(--k-think)'];
@@ -49,6 +50,7 @@ export default function ComparePage() {
   const all = useSessionList();
   const sessions = ids.map((i) => sessionsMap[i]).filter(Boolean);
   const metrics = sessions.map((s) => getMetrics(s));
+  useAssistantContext(sessions.length ? { kind: 'sessions', ids: sessions.map((s) => s.id), label: 'compare' } : null);
 
   if (sessions.length < 2) {
     return (

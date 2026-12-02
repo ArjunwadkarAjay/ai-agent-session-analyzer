@@ -2,7 +2,7 @@ import * as React from 'react';
 import { NavLink, Outlet, useNavigate, useLocation, Link, matchPath } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Command } from 'cmdk';
-import { Rocket, ListTree, GitCompare, LayoutDashboard, FlaskConical, BookOpenText, Upload, Settings, Search, Menu, ShieldCheck, Activity, PanelLeftClose, PanelLeftOpen, Database, Keyboard, ChevronRight, Sun, Moon, Monitor, Languages, Palette } from 'lucide-react';
+import { Rocket, ListTree, GitCompare, LayoutDashboard, FlaskConical, BookOpenText, Upload, Settings, Search, Menu, ShieldCheck, Activity, PanelLeftClose, PanelLeftOpen, Database, Keyboard, ChevronRight, Sun, Moon, Monitor, Languages, Palette, Sparkles } from 'lucide-react';
 import { useStore, useSessionList } from '@/lib/store';
 import { useAppearance, ACCENTS } from '@/lib/theme';
 import { LANGUAGES, setLanguage, useFormat } from '@/i18n';
@@ -12,6 +12,8 @@ import { Kbd, Button } from './ui/primitives';
 import { Tip, Popover, PopoverContent, PopoverTrigger, Dialog, DialogContent } from './ui/overlay';
 import { AgentIcon } from './bits';
 import { ThemeMenu } from './ThemeMenu';
+import { AssistantPanel } from './assistant/AssistantPanel';
+import { useAssistant } from '@/lib/assistant';
 
 type NavItem = { to: string; key: string; icon: React.ComponentType<{ className?: string }>; end?: boolean; shortcut?: string };
 const GROUPS: { key: string; items: NavItem[] }[] = [
@@ -192,6 +194,9 @@ function CommandPalette({ open, setOpen, onHelp }: { open: boolean; setOpen: (v:
                 <Languages /> {t('palette.language', { name: l.name })}
               </Command.Item>
             ))}
+            <Command.Item value="assistant ai chat ask" onSelect={run(() => useAssistant.getState().setOpen(true))} className={itemCls}>
+              <Sparkles /> {t('assistant.title')}
+            </Command.Item>
             <Command.Item value="keyboard shortcuts help" onSelect={run(onHelp)} className={itemCls}>
               <Keyboard /> {t('nav.shortcuts')}
             </Command.Item>
@@ -217,6 +222,7 @@ function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: 
   const { t } = useTranslation();
   const rows: [React.ReactNode, string][] = [
     [<><Kbd>⌘</Kbd><Kbd>K</Kbd></>, t('shortcuts.palette')],
+    [<><Kbd>⌘</Kbd><Kbd>J</Kbd></>, t('shortcuts.assistant')],
     [<><Kbd>g</Kbd><Kbd>s</Kbd></>, t('shortcuts.goSessions')],
     [<><Kbd>g</Kbd><Kbd>d</Kbd></>, t('shortcuts.goDashboard')],
     [<><Kbd>g</Kbd><Kbd>c</Kbd></>, t('shortcuts.goCompare')],
@@ -274,6 +280,18 @@ function Breadcrumbs() {
   );
 }
 
+function AssistantButton() {
+  const { t } = useTranslation();
+  const open = useAssistant((s) => s.open);
+  return (
+    <Tip content={<span className="flex items-center gap-1.5">{t('assistant.title')} <Kbd>⌘J</Kbd></span>}>
+      <Button variant={open ? 'default' : 'outline'} size="sm" onClick={() => useAssistant.getState().toggle()} aria-pressed={open} aria-label={t('assistant.title')} className="gap-1.5">
+        <Sparkles /> <span className="hidden md:inline">{t('assistant.short')}</span>
+      </Button>
+    </Tip>
+  );
+}
+
 export function Layout() {
   const { t } = useTranslation();
   const busy = useStore((s) => s.busy);
@@ -293,6 +311,11 @@ export function Layout() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCmd((v) => !v);
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        useAssistant.getState().toggle();
         return;
       }
       if (e.key === 'Escape') setCmd(false);
@@ -348,6 +371,7 @@ export function Layout() {
               </Button>
             </Tip>
             <ThemeMenu />
+            <AssistantButton />
           </div>
           {busy && (
             <div className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-transparent" role="progressbar" aria-label={busy.message}>
@@ -366,6 +390,7 @@ export function Layout() {
           </div>
         </main>
       </div>
+      <AssistantPanel />
       <CommandPalette open={cmd} setOpen={setCmd} onHelp={() => setHelp(true)} />
       <ShortcutsDialog open={help} onOpenChange={setHelp} />
     </div>

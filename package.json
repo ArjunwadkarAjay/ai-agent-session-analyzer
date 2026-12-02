@@ -1,7 +1,22 @@
 {
   "name": "ai-agent-session-analyzer",
+  "version": "0.2.0",
+  "description": "AI Agent Session Analyzer. Running this package starts the optional local bridge, which lets the web app talk to your coding agent over ACP.",
   "private": true,
   "type": "module",
+  "bin": {
+    "ai-agent-session-analyzer": "packages/bridge/bin/bridge.mjs",
+    "asa-bridge": "packages/bridge/bin/bridge.mjs"
+  },
+  "files": [
+    "packages/bridge/bin",
+    "packages/bridge/lib",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
   "scripts": {
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
@@ -10,6 +25,9 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "bridge": "node packages/bridge/bin/bridge.mjs",
     "e2e": "pnpm --filter web e2e"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
   },
   "packageManager": "pnpm@10.28.0"
 }

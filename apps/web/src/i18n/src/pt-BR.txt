@@ -44,6 +44,7 @@ Mostrar esta ajuda
 Navegar entre spans
 Recolher / expandir span
 depois
+Mostrar ou ocultar o assistente de IA
 ## appearance
 Aparência e idioma
 Modo
@@ -109,7 +110,6 @@ Trace, linha do tempo, conversa, arquivos e métricas de cada execução.
 Analise com seu agente
 Avalie a qualidade e receba dicas de otimização e skills recomendadas.
 Conectar agentes
-Testar com sessões de exemplo
 Importar um relatório compartilhado
 Tudo roda no seu navegador. Sem conta e sem servidor.
 ## sources
@@ -142,12 +142,9 @@ Remover a fonte e suas sessões
 {{agent}}: {{count}} sessões carregadas
 Nenhum arquivo de sessão encontrado nessa pasta
 Não foi possível abrir a pasta
-Carregar sessões de exemplo
-{{count}} sessões de exemplo carregadas
 Ver {{count}} sessões
 pasta
 arquivos
-exemplos
 importação
 ponte
 ## drop
@@ -185,9 +182,9 @@ Selecionar para comparar
 Comparar
 Apagar todos os dados locais
 Remover todas as sessões deste navegador? Os arquivos no disco não são alterados.
-Estimado a partir dos tokens × preços de tabela (Configurações → Preços)
 Informado pelo agente
 Selecione de 2 a 4 sessões para comparar
+Estimado a partir de tokens × preços de tabela do LiteLLM (Configurações → Preços)
 ## detail
 Sessão não encontrada
 Ela pode ter sido removida, ou sua fonte não foi carregada neste navegador.
@@ -288,7 +285,6 @@ O tempo ativo exclui pausas maiores que 5 minutos.
 Tokens
 {{pct}} de acertos de cache
 Custo
-Os custos estimados usam a tabela de preços editável nas Configurações.
 Chamadas de ferramentas
 Arquivos editados
 {{count}} lidos
@@ -344,6 +340,7 @@ leitura de cache
 escrita de cache
 sem cache
 saída
+Custos estimados usam preços de tabela do LiteLLM (Configurações → Preços).
 ## evals
 LLM como juiz
 Dá notas de 1 a 5 para 7 critérios, emite um veredito e identifica modos de falha. As justificativas citam ids de eventos que você pode clicar para ver as evidências.
@@ -492,33 +489,15 @@ Refinar com o agente
 Ainda não há repetição suficiente. Carregue mais sessões ou pergunte ao seu agente no laboratório.
 ## lab
 Laboratório de agentes
-Deixe seu próprio agente de programação analisar sessões com skills instaladas, ou use uma chave de API. Nenhum servidor nosso participa.
-Conecte um analista
-Escolha como as análises rodam. Você só precisa de uma opção.
-Escolha uma análise
-Selecione as sessões
-Revise a privacidade e execute
-Ponte de arquivos
-Sem instalação · qualquer agente CLI
-Escolha uma pasta de trabalho. O app instala skills de análise e grava tarefas em .asa/jobs/. Rode um comando; o resultado é coletado automaticamente.
 Escolher pasta de trabalho
 Alterar
-Reinstalar skills
-Skills reinstaladas
 Requer um navegador baseado em Chromium
 Pasta de trabalho "{{name}}" conectada
-{{count}} skills instaladas em .claude/skills e .agents/skills
 É preciso permissão de escrita para instalar skills e gravar tarefas.
-Ponte local (ACP)
-Auxiliar opcional · em tempo real
-Rode npx agent-session-bridge. Ela conversa com os agentes pelo Agent Client Protocol em 127.0.0.1 e mostra um token de pareamento.
 token de pareamento
 Conectar
 Desconectar
-Ponte local conectada
 não instalado
-Chave de API
-Direto do navegador
 Provedor
 Modelo
 Chave de API
@@ -549,7 +528,6 @@ Saídas de ferramentas
 Criar tarefa para meu agente
 Executar com {{agent}}
 Executar com {{model}}
-Conecte primeiro o analista escolhido na etapa 1.
 Selecione pelo menos uma sessão
 Escolha primeiro uma pasta de trabalho
 Permissão de escrita negada
@@ -582,8 +560,19 @@ Instalar na pasta de trabalho
 {{name}} instalada
 Escolha primeiro uma pasta de trabalho (ponte de arquivos)
 Revise a skill antes de instalar
-Skills de análise incluídas
-Instaladas em .claude/skills/ (Claude Code, OpenCode) e .agents/skills/ (Codex, Pi, Copilot e outros).
+Rode análises em lote com seu próprio agente de código ou uma chave de API. Para perguntas rápidas, use o Assistente (⌘J).
+Instale os skills de análise
+Uma vez por máquina (ou por projeto). Seu agente usa esses skills para avaliar, resumir e otimizar sessões.
+Conecte um analista
+Seu agente local pelo bridge, ou uma chave de API. Basta um.
+Rode uma análise
+Escolha o que fazer e quais sessões incluir.
+O que está incluído ({{count}} skills)
+{{count}} ativos
+Avançado: sem bridge (troca por arquivos)
+Grave um job em uma pasta e rode seu agente nela você mesmo.
+Escolha uma pasta de projeto onde os skills estejam instalados (ou instale-os globalmente). O app grava o job em .asa/jobs/ e mostra um comando; o resultado é importado automaticamente.
+Conecte um analista na etapa 2 primeiro.
 ## import
 Importar e compartilhar
 Abra sessões que alguém compartilhou com você ou veja como o compartilhamento funciona. As importações são processadas localmente.
@@ -600,36 +589,69 @@ Também funciona com anexos de e-mail: salve o arquivo e solte-o aqui.
 Também aceita .asa.json e OTLP JSON.
 ## methodology
 Metodologia
-Como as sessões são normalizadas, medidas e avaliadas, e a pesquisa por trás disso.
-Fluxo
 Ler
-Os arquivos são lidos das pastas autorizadas; o SQLite + WAL do OpenCode é mesclado no navegador.
 Normalizar
-Adaptadores por agente convertem cada formato em um único modelo de eventos (vocabulário ACP, árvore de spans GenAI do OpenTelemetry).
 Medir
-Métricas determinísticas e quatro subnotas heurísticas são calculadas localmente — sem IA.
 Avaliar (opcional)
-Seu agente local ou uma chave de API aplica a rubrica abaixo, citando ids de eventos como evidência.
 Métricas determinísticas
-Nota de qualidade (0–100)
-Média ponderada de quatro subnotas; os pesos podem ser ajustados nas Configurações.
-Essas heurísticas sinalizam sessões que merecem uma olhada mais atenta; não são verdade absoluta. O juiz e sua própria revisão decidem se a tarefa deu certo.
 Rubrica do juiz LLM
-Usada pela skill asa-session-judge, pela ponte local e pelas execuções com chave de API
 Taxonomia de modos de falha
 O juiz deve citar ids de eventos em cada justificativa e modo de falha, e responder "unknown" quando não for possível determinar o resultado.
 Pesquisa
 Padrões e trabalhos anteriores
 Os mapeamentos de formato se baseiam em parsers de código aberto como agentparse, atrace e agent-session-otel. Os formatos dos fornecedores não são documentados e mudam entre versões, então os adaptadores toleram variações.
+Como um log de sessão vira métricas e uma pontuação, e o que fazer com elas.
+Como funciona
+Os arquivos de sessão são lidos no seu navegador a partir das pastas que você permitir.
+O formato de cada agente é convertido em um modelo de eventos comum.
+Métricas e quatro subpontuações são calculadas localmente. Sem IA.
+Opcionalmente, seu próprio agente ou uma chave de API avalia a sessão com uma rubrica e cita evidências.
+Como funciona a pontuação de qualidade
+Cada sessão recebe quatro subpontuações de 0 a 100. A pontuação de qualidade é a média ponderada delas. Abra uma subpontuação abaixo para ver exatamente o que soma e o que tira pontos.
+Pesos atuais
+Alterar em Configurações
+Boa
+Vale uma olhada
+Precisa de atenção
+Começa em {{n}}
+O resultado fica entre 0 e 100.
+−1,2 ponto para cada 1% de chamadas de ferramenta com falha
+−4 por erro de API
+−2 por cadeia de novas tentativas (uma chamada com falha repetida com a mesma ferramenta)
+Loops (a mesma chamada 3+ vezes): −4 a −6 por repetição, no máximo −30
+Até +15 por uma alta taxa de acerto de cache
+Loops: no máximo −35
+−3 por edição além de 4 no mesmo arquivo
+−0,5 por chamada de ferramenta acima de 40 por prompt do usuário
+−3 por compactação de contexto
+Até +35 por ler arquivos antes de editá-los
++25 se testes ou um build rodaram após a última edição (+12 se rodaram só antes; +25 quando nada foi editado)
++10 por manter um plano ou lista de tarefas
+−1,5 por execução de testes com falha
+−15 por correção do usuário ("não", "desfaz", "está errado"…)
+−10 por interrupção
+−5 por permissão negada
+A pontuação sinaliza sessões que merecem uma análise mais atenta. É uma heurística, não prova de que a tarefa deu certo; para isso, use o juiz e sua própria revisão.
+Como usar
+Ordene as sessões por pontuação
+Na página Sessões, ordene por pontuação e comece pelas mais baixas.
+Encontre a subpontuação fraca
+Abra a aba Métricas da sessão. A menor subpontuação mostra se o problema foi erros, desperdício, processo ou direcionamento.
+Obtenha as evidências
+Pergunte ao assistente ou rode o juiz no Agent Lab. Cada achado aponta para o evento exato no trace.
+Corrija a causa
+Rode Otimizar ou Recomendar skills em várias sessões e depois instale os skills sugeridos ou atualize seu CLAUDE.md / AGENTS.md.
+Referência
+O que cada número da aba Métricas significa
+7 critérios mais modos de falha, usados quando uma IA avalia uma sessão
+Artigos em que as métricas e o juiz se baseiam
+Formatos e fontes de dados em que o app se apoia
 ## settings
 Configurações
 Guardadas somente neste navegador.
 Pesos da nota de qualidade
 Pesos relativos, normalizados automaticamente.
 Preços (USD por 1 mi de tokens)
-Usados quando um agente não informa o custo. Os padrões são expressões regulares comparadas com o id do modelo; vale a primeira correspondência.
-Padrões
-Preços salvos
 Padrão de modelo
 Entrada
 Saída
@@ -642,6 +664,27 @@ URL do app incluída nos resumos compartilhados
 URL WebSocket da ponte local
 Ocultar contexto injetado (lembretes do sistema, blocos de ambiente) nas conversas
 Ocultação padrão para exportações e análises
+Os preços vêm da lista pública do LiteLLM e são baixados de novo sempre que o app abre. Eles são usados quando um agente não informa o próprio custo.
+Atualizar
+Carregando preços…
+Ao vivo do LiteLLM
+Cópia em cache
+Preços internos de reserva
+{{count}} modelos · atualizado {{when}}
+Lista de preços do LiteLLM
+Não foi possível atualizar do LiteLLM ({{error}}). Usando a última cópia salva ou, se não houver, os preços internos.
+Modelos nas suas sessões
+Pesquise qualquer id de modelo…
+Modelo
+Origem
+Seu ajuste
+LiteLLM
+Interno
+Nenhum preço encontrado
+Carregue algumas sessões para ver os preços dos modelos usados.
+Seus ajustes
+Opcional. Estas linhas têm prioridade sobre o LiteLLM, por exemplo para preços negociados ou modelos privados. O padrão é uma expressão regular comparada com o id do modelo.
+Ajustes salvos
 ## exportHtml
 Nota de qualidade
 composto heurístico
@@ -678,3 +721,70 @@ sessão
 Exportado pelo AI Agent Session Analyzer
 importe este arquivo em
 para o trace interativo
+## connect
+Motor
+Agente local
+Chave de API
+Abra um terminal na pasta do seu projeto e inicie o bridge:
+Ele abre um link de pareamento no navegador e conecta sozinho. Ou cole o token que ele mostra:
+Bridge conectado
+O agente roda em
+Agente
+Bridge local conectado
+Não foi possível conectar ao bridge local
+Skills encontrados neste projeto ({{path}})
+Skills instalados globalmente ({{path}})
+Os skills de análise não estão visíveis a partir de {{cwd}}. Instale-os globalmente ou neste projeto.
+Skills não visíveis
+Não conecta?
+Use o comando acima. `npx agent-session-bridge` é outro pacote npm, sem relação.
+Mantenha o terminal aberto; o bridge para quando você o fecha. Ele só escuta em 127.0.0.1.
+Se o Chrome pedir para permitir acesso a dispositivos da rede local, escolha Permitir. O Safari pode bloquear conexões com localhost; use Chrome, Edge ou Firefox.
+Porta já em uso? Adicione --port 47400 e coloque a mesma porta em Configurações → URL do bridge local.
+Hospeda o app em outro lugar? Inicie o bridge com --app <URL do seu app> (ou --origin <url>).
+Agentes
+Escopo da instalação
+Global (recomendado)
+Só este projeto
+Instala em
+Skills globais funcionam em qualquer pasta, então o bridge e seu agente podem ser iniciados em qualquer lugar.
+Rode tudo a partir da mesma pasta
+Rode este comando dentro da pasta do seu projeto. Depois inicie seu agente e o bridge a partir dessa mesma pasta (ou de uma subpasta). Iniciado em outro lugar, o agente não verá esses skills.
+A partir da pasta do bridge:
+Verificar de novo
+## assistant
+Assistente
+Perguntar à IA
+Fechar assistente
+Limpar conversa
+Redimensionar assistente
+Pensando…
+Gerar novamente
+Salvar nos Insights da sessão
+Salvo nos Insights
+Nenhuma sessão aberta. Pergunte qualquer coisa sobre sessões de agentes.
+{{count}} sessões selecionadas
+Todas as sessões ({{count}})
+Incluir este contexto
+Não enviar este contexto
+Escolha quem responde: seu próprio agente de código pelo bridge local, ou um modelo com sua chave de API.
+Pronto
+Pergunte sobre o que está na tela
+O assistente vê a sessão, a seleção ou o painel que você está vendo. As respostas citam eventos, e você pode clicar numa citação para ir até ela no trace.
+Pergunte sobre esta sessão…
+Enviar
+Parar
+abre ou fecha este painel · Enter envia · Shift+Enter adiciona uma linha
+O evento {{id}} não foi encontrado nas suas sessões
+Resuma o que aconteceu nesta sessão
+Por que esta sessão recebeu esta pontuação?
+Onde o agente errou ou perdeu tempo?
+O que devo mudar (prompt, CLAUDE.md, skills) para ir melhor da próxima vez?
+Compare estas sessões. O que fez a diferença?
+Qual sessão foi melhor, e por quê?
+Que problemas estas sessões têm em comum?
+Que padrões você vê nas minhas sessões?
+Quais skills devo criar a partir de fluxos repetidos?
+Para onde vai a maior parte do meu custo, e como reduzi-lo?
+Como a pontuação de qualidade é calculada?
+Como faço meu agente de código usar menos tokens?

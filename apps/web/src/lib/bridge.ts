@@ -1,10 +1,13 @@
 /**
- * Client for the optional local bridge (`npx agent-session-bridge`): a tiny localhost
- * WebSocket server that spawns ACP agents (Claude Code, Codex, OpenCode, Gemini…) and
- * can read session folders the browser picker cannot reach.
+ * Client for the optional local bridge (`npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`):
+ * a tiny localhost WebSocket server that spawns ACP agents (Claude Code, Codex, OpenCode, Gemini…)
+ * in the folder it was started from, and can read session folders the browser picker cannot reach.
  *
  * Protocol (JSON messages):
- *   → {type:"hello", token}                      ← {type:"ready", version, agents:[{id,name,available}], home, os}
+ *   → {type:"hello", token}                      ← {type:"ready", version, protocol, agents, home, os, cwd, skills}
+ *   → {type:"chat-open", id, agent}              ← {type:"done", id, chatId, cwd}
+ *   → {type:"chat-send", id, chatId, text}       ← {type:"update", id, update}… then {type:"done", id, text}
+ *   → {type:"chat-close", id, chatId}
  *   → {type:"run", id, agent, cwd?, prompt}      ← {type:"update", id, update}  (ACP session/update payloads)
  *                                                ← {type:"done", id, text, stopReason}  | {type:"error", id, message}
  *   → {type:"cancel", id}
@@ -17,12 +20,28 @@ export interface BridgeAgent {
   command?: string;
 }
 
+export interface SkillVisibility {
+  project: string | null;
+  global: string | null;
+  visible: boolean;
+}
+
+export interface BridgeInfo {
+  version: string;
+  protocol?: number;
+  os: string;
+  home: string;
+  cwd?: string;
+  skills?: Record<string, SkillVisibility>;
+  agents: BridgeAgent[];
+}
+
 type Pending = { onUpdate?: (u: any) => void; resolve: (v: any) => void; reject: (e: Error) => void };
 
 export class BridgeClient {
   ws: WebSocket | null = null;
   agents: BridgeAgent[] = [];
-  info: any = null;
+  info: BridgeInfo | null = null;
   private pending = new Map<string, Pending>();
   onClose?: () => void;
 
@@ -37,13 +56,22 @@ export class BridgeClient {
         return;
       }
       this.ws = ws;
-      const timer = setTimeout(() => reject(new Error('Bridge did not answer. Is `npx agent-session-bridge` running?')), 5000);
+      const timer = setTimeout(() => {
+        reject(new Error('The bridge did not answer. Is it running? Start it with the command shown above.'));
+        try {
+          ws.close();
+        } catch {
+          /* ignore */
+        }
+      }, 6000);
       ws.onopen = () => ws.send(JSON.stringify({ type: 'hello', token }));
       ws.onerror = () => {
         clearTimeout(timer);
-        reject(new Error(`Cannot reach ${url}. Start the bridge with: npx agent-session-bridge`));
+        reject(new Error(`Cannot reach ${url}. Start the bridge with the command shown above, then try again.`));
       };
-      ws.onclose = () => {
+      ws.onclose = (ev) => {
+        clearTimeout(timer);
+        if (ev.code === 1008) reject(new Error(`The bridge refused this page's origin (${location.origin}). Restart it with --origin ${location.origin}`));
         for (const p of this.pending.values()) p.reject(new Error('Bridge disconnected'));
         this.pending.clear();
         this.onClose?.();
@@ -85,7 +113,7 @@ export class BridgeClient {
     return this.ws?.readyState === WebSocket.OPEN && this.agents.length >= 0 && !!this.info;
   }
 
-  private request(payload: any, onUpdate?: (u: any) => void): Promise<any> {
+  request(payload: any, onUpdate?: (u: any) => void): Promise<any> {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return Promise.reject(new Error('Bridge not connected'));
     const id = payload.id ?? Math.random().toString(36).slice(2);
     return new Promise((resolve, reject) => {
@@ -94,8 +122,27 @@ export class BridgeClient {
     });
   }
 
-  run(agent: string, prompt: string, onUpdate?: (u: any) => void, cwd?: string): Promise<{ text: string; stopReason?: string }> {
-    return this.request({ type: 'run', agent, prompt, cwd }, onUpdate);
+  run(agent: string, prompt: string, onUpdate?: (u: any) => void, id?: string): Promise<{ text: string; stopReason?: string }> {
+    return this.request({ type: 'run', agent, prompt, id }, onUpdate);
+  }
+
+  async chatOpen(agent: string): Promise<string> {
+    const r = await this.request({ type: 'chat-open', agent });
+    return r.chatId;
+  }
+
+  chatSend(chatId: string, text: string, onUpdate?: (u: any) => void, id?: string): Promise<{ text: string; stopReason?: string }> {
+    return this.request({ type: 'chat-send', chatId, text, id }, onUpdate);
+  }
+
+  chatClose(chatId: string) {
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ type: 'chat-close', chatId }));
+  }
+
+  async refreshSkills(): Promise<Record<string, SkillVisibility> | undefined> {
+    const r = await this.request({ type: 'skills' });
+    if (this.info) this.info.skills = r.skills;
+    return r.skills;
   }
 
   cancel(id: string) {
