@@ -195,4 +195,4 @@ See the in-app **Methodology** page.
 
 ## License
 
-MIT
+Apache-2.0
