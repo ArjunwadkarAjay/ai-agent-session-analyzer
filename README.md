@@ -86,6 +86,8 @@ The bridge:
 - serves session folders the browser cannot pick;
 - records ACP transcripts to `~/.asa/acp-recordings/`.
 
+While the bridge is running, its terminal output also shows ACP activity for each agent, including process startup, tool calls and status, thinking/response progress, permission decisions, stderr, cancellations, failures and elapsed time. Prompt and response contents are not printed; use the recorded ACP transcripts when full exchange details are needed.
+
 Options: `--cwd <dir>`, `--port <n>`, `--app <url>` (when you host the app elsewhere, or run it locally), `--origin <url>`, `--no-open` and `--no-record`. ACP adapter commands can be overridden with `ASA_ACP_<AGENT>` environment variables.
 
 ### 3. Or use an API key

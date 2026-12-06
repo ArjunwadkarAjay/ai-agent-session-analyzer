@@ -17,6 +17,7 @@ import {
   type RecommendedSkill,
 } from '@asa/core';
 import { useStore, getMetrics, type LlmProvider } from './store';
+import { bridge } from './bridge';
 
 /**
  * Direct-from-browser LLM calls with the user's own key ("bring your own key").
@@ -85,14 +86,33 @@ export async function judgeSession(s: Session): Promise<EvalResult> {
   return normalizeEval(extractJson(text), judgeLabel(model));
 }
 
+/** Run the same judge rubric through the connected local agent bridge. */
+export async function judgeSessionWithAgent(s: Session, agent: string, onUpdate?: (u: any) => void): Promise<EvalResult> {
+  if (!bridge.connected) throw new Error('The local agent bridge is not connected.');
+  const r = await bridge.run(agent, `${JUDGE_SYSTEM}\n\nDo not modify any files; answer directly with JSON only.\n\n${judgePrompt(s, getMetrics(s))}`, onUpdate);
+  return normalizeEval(extractJson(r.text), `${agent} (bridge)`);
+}
+
 export async function summarizeSession(s: Session): Promise<{ markdown: string; model: string }> {
   const { text, model } = await complete(SUMMARY_SYSTEM, summaryPrompt(s));
   return { markdown: text, model };
 }
 
+export async function summarizeSessionWithAgent(s: Session, agent: string, onUpdate?: (u: any) => void): Promise<{ markdown: string; model: string }> {
+  if (!bridge.connected) throw new Error('The local agent bridge is not connected.');
+  const r = await bridge.run(agent, `${SUMMARY_SYSTEM}\n\nDo not modify any files; answer directly.\n\n${summaryPrompt(s)}`, onUpdate);
+  return { markdown: r.text, model: `${agent} (bridge)` };
+}
+
 export async function optimizeSession(s: Session): Promise<{ markdown: string; model: string }> {
   const { text, model } = await complete(OPTIMIZE_SYSTEM, optimizePrompt(s, getMetrics(s)));
   return { markdown: text, model };
+}
+
+export async function optimizeSessionWithAgent(s: Session, agent: string, onUpdate?: (u: any) => void): Promise<{ markdown: string; model: string }> {
+  if (!bridge.connected) throw new Error('The local agent bridge is not connected.');
+  const r = await bridge.run(agent, `${OPTIMIZE_SYSTEM}\n\nDo not modify any files; answer directly.\n\n${optimizePrompt(s, getMetrics(s))}`, onUpdate);
+  return { markdown: r.text, model: `${agent} (bridge)` };
 }
 
 export async function recommendSkills(sessions: Session[]): Promise<{ skills: RecommendedSkill[]; notes?: string; model: string }> {

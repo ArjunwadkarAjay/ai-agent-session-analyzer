@@ -9,16 +9,19 @@ import { Segmented, Switch, NativeSelect } from '@/components/ui/overlay';
 import { CopyButton } from '@/components/content';
 import { cn } from '@/lib/utils';
 
-/** A dark terminal line with a copy button. */
+/** A readable command card with a clear copy affordance. */
 export function CommandLine({ command, className, testId }: { command: string; className?: string; testId?: string }) {
   const { t } = useTranslation();
   return (
-    <div className={cn('ltr flex items-center gap-2 rounded-ui-sm border border-border bg-foreground px-3 py-2.5 text-background shadow-ui-sm', className)} dir="ltr">
-      <Terminal className="size-4 shrink-0 opacity-60" />
-      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs" data-testid={testId}>
+    <div className={cn('command-line ltr group flex min-h-11 items-center gap-2.5 rounded-ui-sm border border-border bg-code px-3 py-2 text-foreground shadow-ui-sm transition-colors hover:border-border-strong', className)} dir="ltr">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary" aria-hidden="true">
+        <Terminal className="size-4" />
+      </span>
+      <span className="select-none font-mono text-xs text-muted-foreground" aria-hidden="true">$</span>
+      <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs leading-6 text-foreground" data-testid={testId}>
         {command}
       </code>
-      <CopyButton text={command} label={t('common.copy')} className="text-background/70 hover:bg-background/10 hover:text-background" />
+      <CopyButton text={command} label={t('common.copy')} className="shrink-0 border border-border bg-card text-muted-foreground shadow-sm hover:bg-muted hover:text-foreground" />
     </div>
   );
 }
@@ -151,7 +154,7 @@ export function SkillsInstall() {
         {SKILL_AGENTS.map((a) => {
           const on = agents.includes(a.id);
           return (
-            <button key={a.id} type="button" aria-pressed={on} onClick={() => toggle(a.id)} className={cn('cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors', on ? 'border-foreground bg-foreground text-background' : 'border-border text-muted-foreground hover:border-border-strong hover:text-foreground')}>
+            <button key={a.id} type="button" aria-pressed={on} onClick={() => toggle(a.id)} className={cn('cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors', on ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground hover:border-border-strong hover:text-foreground')}>
               {a.name}
             </button>
           );

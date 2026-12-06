@@ -124,9 +124,16 @@ export async function ensurePermission(handle: FileSystemHandle, mode: 'read' | 
   return false;
 }
 
-export async function pickDirectory(id: string, mode: 'read' | 'readwrite' = 'read'): Promise<FileSystemDirectoryHandle | null> {
+export async function pickDirectory(id: string, mode: 'read' | 'readwrite' = 'read', startIn?: FileSystemDirectoryHandle | null): Promise<FileSystemDirectoryHandle | null> {
   try {
-    return await (window as any).showDirectoryPicker({ id: id.replace(/[^a-z0-9_-]/gi, '').slice(0, 32) || 'asa', mode, startIn: 'documents' });
+    return await (window as any).showDirectoryPicker({
+      id: id.replace(/[^a-z0-9_-]/gi, '').slice(0, 32) || 'asa',
+      mode,
+      // Passing no startIn lets Chromium use the last directory selected for
+      // this picker id. This matters on macOS, where the configured `~` path
+      // cannot be passed to the browser as a native filesystem path.
+      ...(startIn === null ? {} : { startIn: startIn ?? 'documents' }),
+    });
   } catch (e: any) {
     if (e?.name === 'AbortError') return null;
     throw e;

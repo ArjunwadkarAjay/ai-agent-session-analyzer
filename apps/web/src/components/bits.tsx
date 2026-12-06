@@ -7,7 +7,7 @@ import { Tip } from './ui/overlay';
 
 export const AGENT_META: Record<AgentId, { name: string; short: string; icon: React.ComponentType<{ className?: string }>; dot: string }> = {
   'claude-code': { name: 'Claude Code', short: 'Claude', icon: Sparkles, dot: '#d97757' },
-  codex: { name: 'Codex CLI', short: 'Codex', icon: Code2, dot: '#71717a' },
+  codex: { name: 'Codex CLI', short: 'Codex', icon: Code2, dot: '#f59e0b' },
   opencode: { name: 'OpenCode', short: 'OpenCode', icon: Boxes, dot: '#14b8a6' },
   pi: { name: 'Pi', short: 'Pi', icon: Bot, dot: '#8b5cf6' },
   'copilot-cli': { name: 'Copilot CLI', short: 'Copilot', icon: GitPullRequest, dot: '#3b82f6' },

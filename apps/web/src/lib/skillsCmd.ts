@@ -37,9 +37,7 @@ export function skillsTargets(agentIds: string[], scope: SkillScope): string[] {
   return [...new Set(SKILL_AGENTS.filter((a) => agentIds.includes(a.id)).map((a) => (scope === 'global' ? a.global : a.project)))];
 }
 
-/** Command that starts the bridge from GitHub. Adds --app when the app is not served from the default site. */
+/** Command that starts the bridge from GitHub. The bridge's built-in app URL handles browser pairing. */
 export function bridgeCommand(): string {
-  const base = `npx -y github:${REPO}`;
-  if (typeof location === 'undefined' || location.origin === DEFAULT_APP_ORIGIN) return base;
-  return `${base} --app ${location.origin}${location.pathname}`;
+  return `npx -y github:${REPO}`;
 }

@@ -58,6 +58,12 @@ export const useConnection = create<ConnState>((set, get) => ({
   token: readToken(),
 
   async connect(url, token, opts = {}) {
+    // React Strict Mode and multiple mounted consumers can both request the
+    // initial connection. Never replace a live socket while a connection is
+    // already being established; BridgeClient.connect() closes the previous
+    // socket, and the bridge aborts jobs owned by that socket.
+    if (get().status === 'connecting') return false;
+    if (get().status === 'connected' && bridge.connected) return true;
     clearTimeout(retryTimer);
     const u = url ?? useStore.getState().settings.bridgeUrl;
     const tok = (token ?? get().token).trim();
@@ -150,6 +156,17 @@ export function consumePairingLink(): { url: string; token: string } | null {
 export function useEngineReady(): { engine: Engine; ready: boolean } {
   const engine = useConnection((s) => s.engine);
   const status = useConnection((s) => s.status);
+  const agents = useConnection((s) => s.agents);
   const apiKey = useStore((s) => s.apiKey);
-  return { engine, ready: engine === 'api' ? !!apiKey : status === 'connected' };
+  return { engine, ready: engine === 'api' ? !!apiKey : status === 'connected' && agents.some((a) => a.available) };
+}
+
+/** Whether any usable AI analysis path is configured, independent of the selected engine. */
+export function useAiAvailability() {
+  const bridgeStatus = useConnection((s) => s.status);
+  const agents = useConnection((s) => s.agents);
+  const apiKey = useStore((s) => s.apiKey);
+  const bridgeReady = bridgeStatus === 'connected' && agents.some((a) => a.available);
+  const apiReady = Boolean(apiKey.trim());
+  return { bridgeReady, apiReady, configured: bridgeReady || apiReady };
 }

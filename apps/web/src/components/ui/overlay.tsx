@@ -207,7 +207,7 @@ export function Slider({ className, ...props }: React.ComponentProps<typeof Slid
 export function NativeSelect({ className, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <div className={cn('relative inline-flex', className)}>
-      <select className="h-9 w-full cursor-pointer appearance-none rounded-ui-sm border border-input bg-card ps-3 pe-8 text-[13px] shadow-ui-sm transition-colors hover:border-border-strong focus-visible:border-ring focus-visible:outline-none dark:bg-muted/40" {...props}>
+      <select className="h-9 w-full cursor-pointer appearance-none rounded-ui-sm border border-input bg-card ps-3 pe-8 text-[13px] shadow-ui-sm transition-colors hover:border-border-strong focus-visible:border-ring focus-visible:outline-none focus-visible:ring-0 dark:bg-muted/40" {...props}>
         {children}
       </select>
       <ChevronDown className="pointer-events-none absolute end-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -224,7 +224,7 @@ export function FilterChip({ active, onClick, children, className }: { active: b
       aria-pressed={active}
       className={cn(
         'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors [&_svg]:size-3.5',
-        active ? 'border-foreground/80 bg-foreground text-background' : 'border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground',
+        active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground',
         className,
       )}
     >

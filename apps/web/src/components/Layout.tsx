@@ -2,8 +2,9 @@ import * as React from 'react';
 import { NavLink, Outlet, useNavigate, useLocation, Link, matchPath } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Command } from 'cmdk';
-import { Rocket, ListTree, GitCompare, LayoutDashboard, FlaskConical, BookOpenText, Upload, Settings, Search, Menu, ShieldCheck, Activity, PanelLeftClose, PanelLeftOpen, Database, Keyboard, ChevronRight, Sun, Moon, Monitor, Languages, Palette, Sparkles } from 'lucide-react';
+import { Rocket, ListTree, GitCompare, LayoutDashboard, FlaskConical, BookOpenText, Upload, Settings, Search, Menu, ShieldCheck, Activity, PanelLeftClose, PanelLeftOpen, Database, Keyboard, ChevronRight, Sun, Moon, Monitor, Languages, Palette, Sparkles, ListChecks, Info, X } from 'lucide-react';
 import { useStore, useSessionList } from '@/lib/store';
+import { useAiAvailability, useConnection } from '@/lib/connection';
 import { useAppearance, ACCENTS } from '@/lib/theme';
 import { LANGUAGES, setLanguage, useFormat } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -29,6 +30,7 @@ const GROUPS: { key: string; items: NavItem[] }[] = [
     key: 'nav.analyze',
     items: [
       { to: '/lab', key: 'nav.lab', icon: FlaskConical, shortcut: 'l' },
+      { to: '/jobs', key: 'nav.jobs', icon: ListChecks },
       { to: '/methodology', key: 'nav.methodology', icon: BookOpenText },
     ],
   },
@@ -42,6 +44,28 @@ const GROUPS: { key: string; items: NavItem[] }[] = [
   },
 ];
 const ALL_ITEMS = GROUPS.flatMap((g) => g.items);
+
+function BrowserGuidance() {
+  const { t } = useTranslation();
+  const [open, setOpen] = React.useState(() => !lsGet('asa-browser-guidance-seen', false));
+  if (!open) return null;
+  const close = () => {
+    setOpen(false);
+    lsSet('asa-browser-guidance-seen', true);
+  };
+  return (
+    <div className="mx-auto mb-5 flex max-w-7xl items-start gap-3 rounded-ui border border-info/25 bg-info-bg px-3.5 py-3 text-sm shadow-ui-sm" role="status">
+      <Info className="mt-0.5 size-4 shrink-0 text-info" />
+      <p className="min-w-0 flex-1 leading-relaxed text-foreground/80">
+        <span className="font-medium text-foreground">{t('app.browserGuidanceTitle', { defaultValue: 'For the best experience, use the desktop version in Chrome.' })}</span>{' '}
+        {t('app.browserGuidanceBody', { defaultValue: 'Desktop is recommended for session analysis and connecting an AI agent. On mobile, use the app mainly to view exported files.' })}
+      </p>
+      <button type="button" onClick={close} className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-ui-sm text-muted-foreground hover:bg-info/10 hover:text-foreground" aria-label={t('common.close', { defaultValue: 'Dismiss' })}>
+        <X className="size-4" />
+      </button>
+    </div>
+  );
+}
 
 function PrivacyChip({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation();
@@ -99,12 +123,12 @@ function Sidebar({ collapsed, onNavigate, onToggle }: { collapsed: boolean; onNa
   return (
     <nav className="flex h-full flex-col p-3" aria-label="Main">
       <div className={cn('mb-5 flex items-center gap-2.5 px-1 pt-1', collapsed && 'justify-center px-0')}>
-        <Link to="/" className="flex size-8 shrink-0 items-center justify-center rounded-ui-sm bg-foreground text-background shadow-ui-sm" aria-label={t('app.name')}>
+        <Link to="/" className="flex size-8 shrink-0 items-center justify-center rounded-ui-sm bg-primary text-primary-foreground shadow-ui-sm transition-colors" aria-label={t('app.name')}>
           <Activity className="size-4" />
         </Link>
         {!collapsed && (
           <div className="min-w-0 leading-tight">
-            <div className="truncate text-sm font-semibold tracking-tight">{t('app.name')}</div>
+            <div className="truncate text-sm font-semibold tracking-tight text-foreground">{t('app.name')}</div>
             <div className="truncate text-[11px] text-muted-foreground">{t('app.tagline')}</div>
           </div>
         )}
@@ -292,6 +316,31 @@ function AssistantButton() {
   );
 }
 
+function AiStatus() {
+  const { t } = useTranslation();
+  const nav = useNavigate();
+  const { bridgeReady, apiReady, configured } = useAiAvailability();
+  const bridgeAgent = useConnection((s) => s.agent);
+  const label = configured ? t('connect.aiConnected', { defaultValue: 'AI connected' }) : t('connect.noAi', { defaultValue: 'No AI connected' });
+  const provider = bridgeReady ? bridgeAgent : apiReady ? 'API' : '';
+  const tooltip = configured ? `${label} · ${provider}. ${t('connect.openLab', { defaultValue: 'Click to open Agent Lab.' })}` : t('connect.configureAi', { defaultValue: 'Configure an AI provider or local agent' });
+  const open = () => {
+    const conn = useConnection.getState();
+    conn.setEngine(bridgeReady ? 'bridge' : 'api');
+    nav('/lab');
+  };
+  return (
+    <Tip content={tooltip} side="bottom">
+      <button type="button" onClick={open} className={cn('inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition-colors hover:border-border-strong', configured ? 'border-good/30 bg-good-bg text-good' : 'border-border text-muted-foreground')} aria-label={tooltip}>
+        <span className={cn('size-1.5 shrink-0 rounded-full', configured ? 'bg-good' : 'bg-muted-foreground/50')} />
+        <span className="shrink-0 sm:hidden">AI</span>
+        <span className="hidden shrink-0 sm:inline">{label}</span>
+        {configured && <span className="hidden max-w-24 min-w-0 truncate text-[10px] opacity-75 md:inline">{provider}</span>}
+      </button>
+    </Tip>
+  );
+}
+
 export function Layout() {
   const { t } = useTranslation();
   const busy = useStore((s) => s.busy);
@@ -371,6 +420,7 @@ export function Layout() {
               </Button>
             </Tip>
             <ThemeMenu />
+            <AiStatus />
             <AssistantButton />
           </div>
           {busy && (
@@ -383,6 +433,7 @@ export function Layout() {
           </span>
         </header>
         <main className={cn('scroll-thin min-h-0 flex-1 overflow-y-auto', wide ? '' : 'px-4 py-7 sm:px-6 lg:px-10')}>
+          <BrowserGuidance />
           <div key={wide ? 'detail' : loc.pathname} className={cn('page-enter', wide ? 'h-full' : 'mx-auto max-w-7xl')}>
             <React.Suspense fallback={<div className="p-8 text-sm text-muted-foreground">{t('app.loading')}</div>}>
               <Outlet />

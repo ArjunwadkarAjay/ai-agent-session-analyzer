@@ -6,7 +6,7 @@ import { createInterface } from 'node:readline';
 export class AcpConnection {
   /**
    * @param {string[]} command  e.g. ['npx', '-y', '@zed-industries/claude-code-acp']
-   * @param {{ cwd?: string, env?: Record<string,string>, onMessage?: (dir: 'in'|'out', msg: any) => void }} opts
+   * @param {{ cwd?: string, env?: Record<string,string>, onMessage?: (dir: 'in'|'out', msg: any) => void, onStderr?: (text: string) => void, onLog?: (event: string, details?: any) => void }} opts
    */
   constructor(command, opts = {}) {
     this.command = command;
@@ -21,16 +21,21 @@ export class AcpConnection {
   start() {
     const [cmd, ...args] = this.command;
     this.proc = spawn(cmd, args, { cwd: this.opts.cwd, env: { ...process.env, ...this.opts.env }, stdio: ['pipe', 'pipe', 'pipe'], shell: process.platform === 'win32' });
+    this.opts.onLog?.('process_started', { command: this.command, cwd: this.opts.cwd, pid: this.proc.pid });
     this.proc.stderr.on('data', (d) => {
-      this.stderr = (this.stderr + d.toString()).slice(-4000);
+      const text = d.toString();
+      this.stderr = (this.stderr + text).slice(-4000);
+      this.opts.onStderr?.(text);
     });
     this.proc.on('exit', (code) => {
       this.closed = true;
+      this.opts.onLog?.('process_exited', { code, stderr: this.stderr.trim() || undefined });
       for (const p of this.pending.values()) p.reject(new Error(`Agent process exited (${code}). ${this.stderr.trim().split('\n').slice(-3).join(' ')}`));
       this.pending.clear();
     });
     this.proc.on('error', (e) => {
       this.closed = true;
+      this.opts.onLog?.('process_error', { message: e.message });
       for (const p of this.pending.values()) p.reject(e);
       this.pending.clear();
     });
@@ -43,12 +48,14 @@ export class AcpConnection {
         return;
       }
       this.opts.onMessage?.('in', msg);
+      this.opts.onLog?.('message_received', { method: msg.method, id: msg.id, update: msg.method === 'session/update' ? msg.params?.update?.sessionUpdate : undefined });
       this.#handle(msg);
     });
   }
 
   #send(msg) {
     this.opts.onMessage?.('out', msg);
+    this.opts.onLog?.('message_sent', { method: msg.method, id: msg.id });
     this.proc.stdin.write(JSON.stringify(msg) + '\n');
   }
 
@@ -92,6 +99,7 @@ export class AcpConnection {
       if (msg.method === 'session/request_permission') {
         // Analysis jobs are read-only: refuse any permission request.
         const opt = (msg.params?.options ?? []).find((o) => /reject/.test(o.kind ?? '')) ?? null;
+        this.opts.onLog?.('permission_request', { toolCall: msg.params?.toolCall, decision: opt ? 'rejected' : 'cancelled' });
         reply(opt ? { outcome: { outcome: 'selected', optionId: opt.optionId } } : { outcome: { outcome: 'cancelled' } });
         return;
       }

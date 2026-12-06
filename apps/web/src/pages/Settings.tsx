@@ -107,6 +107,21 @@ export default function SettingsPage() {
           </div>
         </CardBody>
       </Card>
+
+      <Card className="mt-4 border-critical/30 bg-critical-bg/20">
+        <CardHeader title={t('sessions.clearAll')} description={t('sessions.clearConfirm')} />
+        <CardBody>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => {
+              if (confirm(t('sessions.clearConfirm'))) void useStore.getState().clearAll();
+            }}
+          >
+            <Trash2 /> {t('sessions.clearAll')}
+          </Button>
+        </CardBody>
+      </Card>
     </div>
   );
 }

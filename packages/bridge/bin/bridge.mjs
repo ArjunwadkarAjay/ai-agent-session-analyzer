@@ -57,6 +57,39 @@ const CWD = path.resolve(flag('cwd', process.cwd()));
 const HOME = process.env.ASA_HOME ?? os.homedir();
 const REC_DIR = path.join(HOME, '.asa', 'acp-recordings');
 
+function bridgeLog(message) {
+  console.log(`[bridge] ${message}`);
+}
+
+function acpLog(agent, requestId, event, details = {}) {
+  const suffix = details.method ? ` ${details.method}` : '';
+  if (event === 'process_started') return bridgeLog(`${agent.name} [${requestId}] process started (pid ${details.pid ?? '?'})`);
+  if (event === 'process_exited') return bridgeLog(`${agent.name} [${requestId}] process exited (${details.code ?? 'unknown'})`);
+  if (event === 'process_error') return bridgeLog(`${agent.name} [${requestId}] process error: ${details.message}`);
+  if (event === 'permission_request') return bridgeLog(`${agent.name} [${requestId}] permission requested → ${details.decision}`);
+  if (event === 'message_sent' && details.method) return bridgeLog(`${agent.name} [${requestId}] ACP →${suffix}`);
+  if (event === 'message_received' && details.method && details.method !== 'session/update') return bridgeLog(`${agent.name} [${requestId}] ACP ←${suffix}`);
+}
+
+function acpStderr(agent, requestId, text) {
+  for (const line of String(text).split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) bridgeLog(`${agent.name} [${requestId}] stderr: ${line}`);
+}
+
+function logUpdate(agent, requestId, update) {
+  if (!update?.sessionUpdate) return;
+  const kind = update.sessionUpdate;
+  if (kind === 'tool_call' || kind === 'tool_call_update') {
+    const title = update.title ?? update.toolCall?.title ?? update.kind ?? 'tool';
+    const status = update.status ?? update.toolCall?.status;
+    return bridgeLog(`${agent.name} [${requestId}] ${kind}: ${title}${status ? ` (${status})` : ''}`);
+  }
+  if (kind === 'agent_thought_chunk' || kind === 'agent_message_chunk') {
+    const chars = update.content?.type === 'text' ? update.content.text?.length ?? 0 : 0;
+    return bridgeLog(`${agent.name} [${requestId}] ${kind.replace(/_chunk$/, '')}: ${chars} chars`);
+  }
+  bridgeLog(`${agent.name} [${requestId}] ${kind}`);
+}
+
 if (!fs.existsSync(CWD) || !fs.statSync(CWD).isDirectory()) {
   console.error(`--cwd ${CWD} is not a folder`);
   process.exit(1);
@@ -211,6 +244,10 @@ function recorder(agentId) {
 }
 
 /* ───────── server ───────── */
+// Batch runs are owned by the bridge, not by a browser tab. Keep their
+// controller and result after a WebSocket disconnect so a page reload can
+// reconnect and recover the result instead of cancelling the ACP process.
+const jobRuns = new Map(); // job id → { state, ac, text?, stopReason?, error? }
 const wss = new WebSocketServer({ host: '127.0.0.1', port: PORT, maxPayload: 64 * 1024 * 1024 });
 wss.on('connection', (ws, req) => {
   const origin = req.headers.origin ?? '';
@@ -220,7 +257,7 @@ wss.on('connection', (ws, req) => {
     return;
   }
   let authed = false;
-  const running = new Map(); // request id → AbortController
+  const runningChats = new Map(); // chat request id → AbortController
   const chats = new Map(); // chat id → { chat, rec }
   const send = (m) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
   ws.on('message', async (raw) => {
@@ -250,28 +287,48 @@ wss.on('connection', (ws, req) => {
       return;
     }
 
+    if (msg.type === 'job-status') {
+      const jobId = String(msg.jobId ?? '').replace(/:\d+$/, '');
+      const run = jobRuns.get(jobId);
+      if (!run) return send({ type: 'error', id: msg.id, message: 'Job is not known to this bridge.' });
+      send({ type: 'done', id: msg.id, jobId, state: run.state, text: run.text, stopReason: run.stopReason, message: run.error });
+      return;
+    }
+
     if (msg.type === 'run') {
       const agent = AGENTS.find((a) => a.id === msg.agent);
       if (!agent) return send({ type: 'error', id: msg.id, message: `Unknown agent ${msg.agent}` });
       const ac = new AbortController();
-      running.set(msg.id, ac);
+      const jobId = String(msg.id).replace(/:\d+$/, '');
+      const run = { state: 'running', ac };
+      jobRuns.set(jobId, run);
       const rec = recorder(agent.id);
-      console.log(`▶ ${agent.name}: job ${msg.id} (${String(msg.prompt ?? '').length} chars)`);
+      const startedAt = Date.now();
+      bridgeLog(`▶ ${agent.name}: job ${msg.id} (${String(msg.prompt ?? '').length} prompt chars, cwd ${CWD})`);
       try {
         const r = await runPrompt(agent.command, String(msg.prompt ?? ''), {
           cwd: CWD,
           signal: ac.signal,
-          onUpdate: (u) => send({ type: 'update', id: msg.id, update: u }),
+          onUpdate: (u) => {
+            logUpdate(agent, msg.id, u);
+            send({ type: 'update', id: msg.id, update: u });
+          },
           onMessage: (dir, m) => rec?.write(JSON.stringify({ ts: new Date().toISOString(), dir, message: m }) + '\n'),
+          onStderr: (text) => acpStderr(agent, msg.id, text),
+          onLog: (event, details) => acpLog(agent, msg.id, event, details),
         });
+        run.state = 'done';
+        run.text = r.text;
+        run.stopReason = r.stopReason;
         send({ type: 'done', id: msg.id, text: r.text, stopReason: r.stopReason });
-        console.log(`✓ job ${msg.id} done (${r.stopReason ?? 'end'})`);
+        bridgeLog(`✓ ${agent.name}: job ${msg.id} done (${r.stopReason ?? 'end'}, ${Date.now() - startedAt}ms, ${r.text.length} response chars)`);
       } catch (e) {
+        run.state = 'error';
+        run.error = e.message;
         send({ type: 'error', id: msg.id, message: e.message });
-        console.log(`✗ job ${msg.id}: ${e.message}`);
+        bridgeLog(`✗ ${agent.name}: job ${msg.id} failed after ${Date.now() - startedAt}ms: ${e.message}`);
       } finally {
         rec?.end();
-        running.delete(msg.id);
       }
       return;
     }
@@ -280,12 +337,18 @@ wss.on('connection', (ws, req) => {
       const agent = AGENTS.find((a) => a.id === msg.agent);
       if (!agent) return send({ type: 'error', id: msg.id, message: `Unknown agent ${msg.agent}` });
       const rec = recorder(agent.id);
-      const chat = new AcpChat(agent.command, { cwd: CWD, onMessage: (dir, m) => rec?.write(JSON.stringify({ ts: new Date().toISOString(), dir, message: m }) + '\n') });
+      const requestId = msg.id;
+      const chat = new AcpChat(agent.command, {
+        cwd: CWD,
+        onMessage: (dir, m) => rec?.write(JSON.stringify({ ts: new Date().toISOString(), dir, message: m }) + '\n'),
+        onStderr: (text) => acpStderr(agent, requestId, text),
+        onLog: (event, details) => acpLog(agent, requestId, event, details),
+      });
       try {
         await chat.open();
         const chatId = crypto.randomUUID();
-        chats.set(chatId, { chat, rec });
-        console.log(`💬 ${agent.name}: chat opened in ${CWD}`);
+        chats.set(chatId, { chat, rec, agent });
+        bridgeLog(`💬 ${agent.name}: chat ${chatId} opened in ${CWD}`);
         send({ type: 'done', id: msg.id, chatId, cwd: CWD });
       } catch (e) {
         chat.close();
@@ -299,14 +362,24 @@ wss.on('connection', (ws, req) => {
       const c = chats.get(msg.chatId);
       if (!c) return send({ type: 'error', id: msg.id, message: 'Chat not found (the bridge may have restarted). Start a new chat.' });
       const ac = new AbortController();
-      running.set(msg.id, ac);
+      runningChats.set(msg.id, ac);
+      const startedAt = Date.now();
       try {
-        const r = await c.chat.send(String(msg.text ?? ''), { signal: ac.signal, onUpdate: (u) => send({ type: 'update', id: msg.id, update: u }) });
+        bridgeLog(`▶ ${c.agent.name}: chat turn ${msg.id} (${String(msg.text ?? '').length} prompt chars)`);
+        const r = await c.chat.send(String(msg.text ?? ''), {
+          signal: ac.signal,
+          onUpdate: (u) => {
+            logUpdate(c.agent, msg.id, u);
+            send({ type: 'update', id: msg.id, update: u });
+          },
+        });
         send({ type: 'done', id: msg.id, text: r.text, stopReason: r.stopReason });
+        bridgeLog(`✓ ${c.agent.name}: chat turn ${msg.id} done (${r.stopReason ?? 'end'}, ${Date.now() - startedAt}ms, ${r.text.length} response chars)`);
       } catch (e) {
         send({ type: 'error', id: msg.id, message: e.message });
+        bridgeLog(`✗ chat turn ${msg.id} failed after ${Date.now() - startedAt}ms: ${e.message}`);
       } finally {
-        running.delete(msg.id);
+        runningChats.delete(msg.id);
       }
       return;
     }
@@ -320,7 +393,11 @@ wss.on('connection', (ws, req) => {
     }
 
     if (msg.type === 'cancel') {
-      running.get(msg.id)?.abort();
+      bridgeLog(`⏹ cancel requested for ${msg.id}`);
+      const jobId = String(msg.id).replace(/:\d+$/, '');
+      const job = jobRuns.get(jobId);
+      if (job) job.ac.abort('user-cancelled');
+      else runningChats.get(msg.id)?.abort('user-cancelled');
       return;
     }
     if (msg.type === 'read-sessions') {
@@ -333,11 +410,13 @@ wss.on('connection', (ws, req) => {
     }
   });
   ws.on('close', () => {
-    running.forEach((ac) => ac.abort());
+    // Do not abort batch runs here. Browser reloads/navigation close this
+    // socket, but the bridge process must continue the job independently.
     for (const { chat, rec } of chats.values()) {
       chat.close();
       rec?.end();
     }
+    for (const ac of runningChats.values()) ac.abort('socket-closed');
     chats.clear();
   });
 });

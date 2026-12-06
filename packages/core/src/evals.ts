@@ -188,14 +188,40 @@ ${JSON.stringify({ patterns: agg.patterns.slice(0, 25).map((p) => ({ kind: p.kin
 ${parts.join('\n\n')}`;
 }
 
-/** Parse a JSON object out of an LLM response (tolerates ```json fences and surrounding prose). */
+/** Parse a JSON value out of an LLM response (tolerates fences and surrounding prose). */
 export function extractJson(text: string): any {
   const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
   const candidate = fence ? fence[1] : text;
-  const start = candidate.indexOf('{');
-  const end = candidate.lastIndexOf('}');
-  if (start < 0 || end < start) throw new Error('No JSON object found in model output');
-  return JSON.parse(candidate.slice(start, end + 1));
+  const starts = [...candidate].flatMap((ch, i) => (ch === '{' || ch === '[' ? [i] : []));
+  for (const start of starts) {
+    // Find the matching closing delimiter while respecting quoted strings. This
+    // avoids truncating skillMd content containing braces or brackets, and lets
+    // us skip markdown links that happen to precede the JSON response.
+    const open = candidate[start];
+    const close = open === '{' ? '}' : ']';
+    let depth = 0;
+    let quoted = false;
+    let escaped = false;
+    for (let i = start; i < candidate.length; i++) {
+      const ch = candidate[i];
+      if (quoted) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === '"') quoted = false;
+        continue;
+      }
+      if (ch === '"') quoted = true;
+      else if (ch === open) depth++;
+      else if (ch === close && --depth === 0) {
+        try {
+          return JSON.parse(candidate.slice(start, i + 1));
+        } catch {
+          break;
+        }
+      }
+    }
+  }
+  throw new Error('No valid JSON object or array found in model output');
 }
 
 export function normalizeEval(raw: any, judge: string): EvalResult {
@@ -237,7 +263,7 @@ export interface RecommendedSkill {
 }
 
 export function normalizeRecommendations(raw: any): { skills: RecommendedSkill[]; notes?: string } {
-  const skills = (Array.isArray(raw?.skills) ? raw.skills : []).map((s: any) => ({
+  const skills = (Array.isArray(raw) ? raw : Array.isArray(raw?.skills) ? raw.skills : []).map((s: any) => ({
     name: String(s.name ?? 'skill').toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
     description: String(s.description ?? ''),
     why: String(s.why ?? ''),

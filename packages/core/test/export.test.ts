@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseAgentFiles, sessionToHtml, importFile, memoryFile, toOtlp, sessionSummary, summaryMailto, computeMetrics, redactText, aggregate, normalizeEval, extractJson, judgePrompt, applyWal } from '../src';
+import { parseAgentFiles, sessionToHtml, importFile, memoryFile, toOtlp, sessionSummary, summaryMailto, computeMetrics, redactText, aggregate, normalizeEval, normalizeRecommendations, extractJson, judgePrompt, applyWal } from '../src';
 import { loadDir, loadSqlJs } from './helpers';
 
 describe('exports', () => {
@@ -62,6 +62,10 @@ describe('aggregate & evals', () => {
     expect(e.criteria[0].score).toBe(4);
     const { sessions } = await parseAgentFiles('codex', loadDir('codex'));
     expect(judgePrompt(sessions[0])).toContain('[#');
+  });
+  it('parses recommendation arrays as well as recommendation envelopes', () => {
+    const raw = extractJson('```json\n[{"name":"run-tests","description":"Run tests","why":"Repeated","skillMd":"---\\nname: run-tests\\n---"}]\n```');
+    expect(normalizeRecommendations(raw).skills[0].name).toBe('run-tests');
   });
   it('applyWal is a no-op without a wal and flips journal mode', () => {
     const db = new Uint8Array(4096);

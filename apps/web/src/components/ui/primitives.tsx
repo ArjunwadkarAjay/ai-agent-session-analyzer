@@ -91,7 +91,7 @@ export function Badge({ className, variant, ...props }: React.HTMLAttributes<HTM
   return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
 }
 
-const fieldBase = 'w-full rounded-ui-sm border border-input bg-card text-sm shadow-ui-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground/80 hover:border-border-strong focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/20 dark:bg-muted/40';
+const fieldBase = 'w-full rounded-ui-sm border border-input bg-card text-sm shadow-ui-sm transition-[border-color,box-shadow] placeholder:text-muted-foreground/80 hover:border-border-strong focus-visible:border-ring focus-visible:outline-none focus-visible:ring-0 dark:bg-muted/40';
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { icon?: React.ReactNode; wrapperClassName?: string }>(({ className, icon, wrapperClassName, ...props }, ref) => {
   if (!icon) return <input ref={ref} className={cn(fieldBase, 'h-9 px-3', className)} {...props} />;
@@ -147,15 +147,15 @@ export function SectionTitle({ children, className, action, hint }: { children: 
   );
 }
 
-export function PageHeader({ title, description, actions, children }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode }) {
+export function PageHeader({ title, description, actions, children, align = 'end' }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode; align?: 'start' | 'end' }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className={cn('mb-6 flex flex-col gap-3 sm:flex-row sm:justify-between', align === 'start' ? 'sm:items-start' : 'sm:items-end')}>
       <div className="min-w-0">
         <h1 className="text-[22px] font-semibold tracking-tight">{title}</h1>
         {description && <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p>}
         {children}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="min-w-0 flex flex-wrap items-center gap-2 sm:flex-1 sm:justify-end">{actions}</div>}
     </div>
   );
 }

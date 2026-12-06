@@ -19,6 +19,7 @@ const SessionDetailPage = React.lazy(() => import('./pages/SessionDetail'));
 const ComparePage = React.lazy(() => import('./pages/Compare'));
 const DashboardPage = React.lazy(() => import('./pages/Dashboard'));
 const LabPage = React.lazy(() => import('./pages/Lab'));
+const JobsPage = React.lazy(() => import('./pages/Jobs'));
 const ImportPage = React.lazy(() => import('./pages/Import'));
 const MethodologyPage = React.lazy(() => import('./pages/Methodology'));
 const SettingsPage = React.lazy(() => import('./pages/Settings'));
@@ -40,9 +41,21 @@ function ThemedToaster() {
   return <Toaster theme={dark ? 'dark' : 'light'} position="bottom-right" closeButton toastOptions={{ className: 'rounded-ui! border-border! shadow-ui-lg!' }} />;
 }
 
+function ThemeFavicon() {
+  const dark = useAppearance((s) => s.dark);
+  React.useEffect(() => {
+    const icon = document.querySelector<HTMLLinkElement>('#app-favicon');
+    if (icon) icon.href = new URL(dark ? './favicon-dark.svg' : './favicon-light.svg', document.baseURI).href;
+  }, [dark]);
+  return null;
+}
+
 function App() {
   const ready = useStore((s) => s.ready);
+  const initStarted = React.useRef(false);
   React.useEffect(() => {
+    if (initStarted.current) return;
+    initStarted.current = true;
     void useStore
       .getState()
       .init()
@@ -70,6 +83,7 @@ function App() {
           <Route path="compare" element={<ComparePage />} />
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="lab" element={<LabPage />} />
+          <Route path="jobs" element={<JobsPage />} />
           <Route path="import" element={<ImportPage />} />
           <Route path="methodology" element={<MethodologyPage />} />
           <Route path="settings" element={<SettingsPage />} />
@@ -86,6 +100,7 @@ void initI18n().then(() => {
       <Direction>
         <TooltipProvider>
           <App />
+          <ThemeFavicon />
           <ThemedToaster />
         </TooltipProvider>
       </Direction>

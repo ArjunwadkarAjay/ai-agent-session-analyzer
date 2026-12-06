@@ -25,6 +25,8 @@ import { BUNDLED_SKILLS } from '@asa/skills';
 import { writeFile, readFileText } from './fs';
 import { getMetrics, useStore } from './store';
 import { kvGet, kvSet } from './db';
+import { bridge } from './bridge';
+import { judgeSession, summarizeSession, optimizeSession, recommendSkills } from './llm';
 
 export interface JobRecord {
   id: string;
@@ -32,7 +34,7 @@ export interface JobRecord {
   createdAt: number;
   sessionIds: string[];
   runner: 'file' | 'bridge' | 'api';
-  state: 'waiting' | 'running' | 'done' | 'error';
+  state: 'waiting' | 'running' | 'done' | 'error' | 'cancelled';
   message?: string;
   finishedAt?: number;
   agent?: string;
@@ -169,4 +171,138 @@ export async function saveJob(job: JobRecord) {
   if (i >= 0) jobs[i] = job;
   else jobs.unshift(job);
   await kvSet('jobs', jobs.slice(0, 50));
+}
+
+/** Retry a previously recorded job with its original sessions. */
+export async function retryJob(job: JobRecord, sessions: Session[], agent: string, redact: RedactOptions): Promise<JobRecord> {
+  if (!sessions.length) throw new Error('The sessions for this job are no longer loaded.');
+  const next: JobRecord = {
+    ...job,
+    id: newJobId(job.type),
+    createdAt: Date.now(),
+    sessionIds: sessions.map((s) => s.id),
+    state: job.runner === 'bridge' ? 'waiting' : 'running',
+    finishedAt: undefined,
+    message: undefined,
+    skills: undefined,
+    notes: undefined,
+  };
+
+  if (job.runner === 'bridge') return enqueueBridgeJob(next, agent, sessions, redact);
+  if (job.runner === 'file') {
+    const workspace = useStore.getState().workspace;
+    if (!workspace) throw new Error('Choose a workspace in Agent Lab to retry this file job.');
+    return createFileJob(workspace, job.type, sessions, redact);
+  }
+
+  try {
+    if (job.type === 'recommend-skills') {
+      const r = await recommendSkills(sessions);
+      const done = { ...next, state: 'done' as const, finishedAt: Date.now(), skills: r.skills, notes: r.notes, agent: `${useStore.getState().settings.provider}:${r.model}` };
+      await saveJob(done);
+      return done;
+    }
+    let n = 0;
+    for (const session of sessions) {
+      if (job.type === 'judge') useStore.getState().addEval(session.id, await judgeSession(session));
+      else {
+        const r = job.type === 'summarize' ? await summarizeSession(session) : await optimizeSession(session);
+        useStore.getState().addInsight(session.id, { id: `ins_${Date.now()}_${n}`, createdAt: Date.now(), source: `${useStore.getState().settings.provider}:${r.model}`, kind: job.type === 'summarize' ? 'Summary' : 'Optimization', markdown: r.markdown });
+      }
+      n++;
+    }
+    const done = { ...next, state: 'done' as const, finishedAt: Date.now(), message: `${n}`, agent: useStore.getState().settings.provider };
+    await saveJob(done);
+    return done;
+  } catch (e: any) {
+    const failed = { ...next, state: 'error' as const, finishedAt: Date.now(), message: e?.message ?? String(e) };
+    await saveJob(failed);
+    return failed;
+  }
+}
+
+// Bridge work lives outside React so navigating away from Agent Lab does not
+// tear down the running job. A single queue also prevents concurrent ACP runs
+// from fighting over the same connected agent process.
+let bridgeQueue: Promise<void> = Promise.resolve();
+const cancelledBridgeJobs = new Set<string>();
+const bridgeRequestIds = new Map<string, string>();
+
+async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session[], redact: RedactOptions): Promise<JobRecord> {
+  if (cancelledBridgeJobs.has(job.id)) {
+    cancelledBridgeJobs.delete(job.id);
+    const cancelled = { ...job, state: 'cancelled' as const, finishedAt: Date.now(), message: 'Cancelled before starting' };
+    await saveJob(cancelled);
+    return cancelled;
+  }
+  const running = { ...job, state: 'running' as const, agent, message: 'Agent working' };
+  await saveJob(running);
+  try {
+    if (!bridge.connected) throw new Error('The bridge disconnected before the job started.');
+    const input = sessions.map((s) => (Object.values(redact).some(Boolean) ? redactSession(s, redact) : s));
+    const prompts = promptsFor(job.type, input);
+    const results: Record<string, any> = {};
+    let recResult: any;
+    for (let i = 0; i < prompts.length; i++) {
+      const p = prompts[i];
+      await saveJob({ ...running, message: `Agent working (${i + 1}/${prompts.length})` });
+      const fullPrompt = `${systemFor(job.type)}\n\nDo not modify any files; answer directly.\n\n${p.text}`;
+      const requestId = `${job.id}:${i}`;
+      bridgeRequestIds.set(job.id, requestId);
+      const r = await bridge.run(agent, fullPrompt, undefined, requestId);
+      bridgeRequestIds.delete(job.id);
+      if (job.type === 'recommend-skills') recResult = extractJson(r.text);
+      else results[p.sessionId!] = job.type === 'judge' ? extractJson(r.text) : { markdown: r.text };
+    }
+    return await applyResult({ ...running, message: undefined }, { agent: `${agent} (bridge)`, results, result: recResult });
+  } catch (e: any) {
+    bridgeRequestIds.delete(job.id);
+    if (cancelledBridgeJobs.delete(job.id)) {
+      const cancelled = { ...running, state: 'cancelled' as const, finishedAt: Date.now(), message: 'Cancelled' };
+      await saveJob(cancelled);
+      return cancelled;
+    }
+    const failed = { ...running, state: 'error' as const, finishedAt: Date.now(), message: e?.message ?? String(e) };
+    await saveJob(failed);
+    return failed;
+  }
+}
+
+/** Queue a local-agent job; its promise and execution survive Lab navigation. */
+export function enqueueBridgeJob(job: JobRecord, agent: string, sessions: Session[], redact: RedactOptions): Promise<JobRecord> {
+  const queued = { ...job, runner: 'bridge' as const, state: 'waiting' as const, agent, message: 'Queued' };
+  const task = bridgeQueue.then(async () => executeBridgeJob(queued, agent, sessions, redact));
+  bridgeQueue = task.then(() => undefined, () => undefined);
+  void saveJob(queued);
+  return task;
+}
+
+export async function cancelBridgeJob(id: string): Promise<JobRecord | null> {
+  const jobs = await loadJobs();
+  const job = jobs.find((j) => j.id === id);
+  if (!job || job.runner !== 'bridge' || (job.state !== 'waiting' && job.state !== 'running')) return job ?? null;
+  cancelledBridgeJobs.add(id);
+  // After a reload the in-memory request map is gone, but the bridge still
+  // owns the run under the deterministic first-request id.
+  const requestId = bridgeRequestIds.get(id) ?? (job.state === 'running' ? `${id}:0` : undefined);
+  if (requestId) bridge.cancel(requestId);
+  const cancelled = { ...job, state: 'cancelled' as const, finishedAt: Date.now(), message: requestId ? 'Cancelling…' : 'Cancelled before starting' };
+  await saveJob(cancelled);
+  return cancelled;
+}
+
+/** Recover a bridge-owned run after the browser has been reloaded. */
+export async function pollBridgeJob(job: JobRecord): Promise<JobRecord> {
+  try {
+    const status = await bridge.request({ type: 'job-status', jobId: job.id });
+    if (status.state === 'running') return { ...job, state: 'running', message: 'Agent working' };
+    if (status.state === 'error') return { ...job, state: 'error', finishedAt: Date.now(), message: status.message ?? 'Agent job failed' };
+    if (status.state === 'done' && typeof status.text === 'string') {
+      const result = extractJson(status.text);
+      return await applyResult({ ...job, state: 'running' }, { agent: `${job.agent ?? 'agent'} (bridge)`, result });
+    }
+  } catch {
+    // The bridge may still be reconnecting, or the job may not have started.
+  }
+  return job;
 }

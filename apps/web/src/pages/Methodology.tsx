@@ -115,7 +115,7 @@ export default function MethodologyPage() {
 
       <SectionLabel>{t('methodology.scoreTitle')}</SectionLabel>
       <Card>
-        <CardBody className="space-y-4">
+        <CardBody className="space-y-4 pt-4">
           <p className="text-sm leading-relaxed">{t('methodology.scoreIntro')}</p>
           {/* weighted average, drawn as one stacked bar */}
           <div>

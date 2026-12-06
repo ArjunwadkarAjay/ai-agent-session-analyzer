@@ -2,19 +2,18 @@ import * as React from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FolderOpen, Gavel, FileText, Wand2, Lightbulb, Terminal, CheckCircle2, Download, PackagePlus, Play, Search, Shield, Circle, AlertTriangle, Check, Loader2, ChevronDown, BookOpen } from 'lucide-react';
+import { FolderOpen, Gavel, FileText, Wand2, Lightbulb, Terminal, CheckCircle2, Download, PackagePlus, Play, Search, Shield, Circle, AlertTriangle, Check, Loader2, ChevronDown, BookOpen, XCircle } from 'lucide-react';
 import { jobCommands, extractJson, normalizeEval, redactSession, type JobType, type RecommendedSkill, type Session } from '@asa/core';
 import { BUNDLED_SKILLS } from '@asa/skills';
 import { useStore, useSessionList } from '@/lib/store';
 import { Button, Card, CardBody, CardHeader, Badge, Input, PageHeader, EmptyState, Callout } from '@/components/ui/primitives';
-import { Checkbox, Segmented, Switch, Dialog, DialogContent } from '@/components/ui/overlay';
+import { Checkbox, Segmented, Switch, Dialog, DialogContent, Tip } from '@/components/ui/overlay';
 import { AgentIcon } from '@/components/bits';
 import { CopyButton, Markdown, CodeBlock } from '@/components/content';
-import { SkillsInstall, EnginePicker } from '@/components/connect';
+import { CommandLine, SkillsInstall, EnginePicker } from '@/components/connect';
 import { pickDirectory, ensurePermission } from '@/lib/fs';
-import { createFileJob, pollFileJob, installSkill, loadJobs, saveJob, applyResult, systemFor, promptsFor, type JobRecord } from '@/lib/jobs';
+import { createFileJob, pollFileJob, pollBridgeJob, installSkill, loadJobs, saveJob, applyResult, enqueueBridgeJob, cancelBridgeJob, retryJob, type JobRecord } from '@/lib/jobs';
 import { judgeSession, summarizeSession, optimizeSession, recommendSkills } from '@/lib/llm';
-import { bridge } from '@/lib/bridge';
 import { useConnection } from '@/lib/connection';
 import { cn, download, supportsDirectoryPicker } from '@/lib/utils';
 import { useFormat } from '@/i18n';
@@ -64,8 +63,12 @@ export default function LabPage() {
   const [wsPerm, setWsPerm] = React.useState(true);
 
   React.useEffect(() => {
-    void loadJobs().then(setJobs);
-  }, []);
+    void loadJobs().then((loaded) => {
+      setJobs(loaded);
+      const requested = params.get('open');
+      setActive((requested && loaded.find((j) => j.id === requested)) || loaded.find((j) => j.state === 'waiting' || j.state === 'running') || null);
+    });
+  }, [params]);
   React.useEffect(() => {
     if (workspace) void ensurePermission(workspace, 'readwrite').then(setWsPerm);
   }, [workspace]);
@@ -75,7 +78,7 @@ export default function LabPage() {
   }, [type]);
 
   React.useEffect(() => {
-    if (!active || active.runner !== 'file' || active.state === 'done' || active.state === 'error' || !workspace) return;
+    if (!active || active.runner !== 'file' || active.state === 'done' || active.state === 'error' || active.state === 'cancelled' || !workspace) return;
     const timer = setInterval(async () => {
       const next = await pollFileJob(workspace, active);
       if (next.state !== active.state || next.message !== active.message) {
@@ -87,6 +90,22 @@ export default function LabPage() {
     }, 2000);
     return () => clearInterval(timer);
   }, [active, workspace, t]);
+
+  // Bridge jobs continue in the module-level queue while this page is unmounted.
+  // Refresh the persisted record when returning to Lab or while it remains open.
+  React.useEffect(() => {
+    if (!active || active.runner !== 'bridge' || active.state === 'done' || active.state === 'error' || active.state === 'cancelled') return;
+    const timer = setInterval(() => {
+      void pollBridgeJob(active).then(async (next) => {
+        if (next.state !== active.state || next.message !== active.message) await saveJob(next);
+        const loaded = await loadJobs();
+        setJobs(loaded);
+        const latest = loaded.find((j) => j.id === active.id) ?? next;
+        setActive(latest);
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [active]);
 
   const chooseWorkspace = async () => {
     const h = await pickDirectory('asa-workspace', 'readwrite');
@@ -112,12 +131,33 @@ export default function LabPage() {
     toast.success(t('lab.jobWritten'));
   };
 
+  const cancelActive = async () => {
+    if (!active || active.runner !== 'bridge') return;
+    const next = await cancelBridgeJob(active.id);
+    if (next) {
+      setActive(next);
+      setJobs(await loadJobs());
+      toast.success(t('common.cancel'));
+    }
+  };
+
+  const retry = async (job: JobRecord) => {
+    const input = job.sessionIds.map((id) => useStore.getState().sessions[id]).filter(Boolean);
+    try {
+      const next = await retryJob(job, input, job.agent || bridgeAgent, settings.redact);
+      setActive(next);
+      setJobs(await loadJobs());
+    } catch (e: any) {
+      toast.error(t('lab.failed'), { description: e.message });
+    }
+  };
+
   const run = async () => {
     if (!chosen.length) return toast.error(t('lab.selectOne'));
     setLog([]);
     setRunning(true);
     const runner = engine === 'api' ? 'api' : 'bridge';
-    const job: JobRecord = { id: `${Date.now().toString(36)}-${type}`, type, createdAt: Date.now(), sessionIds: chosen.map((s) => s.id), runner, state: 'running' };
+    const job: JobRecord = { id: `${Date.now().toString(36)}-${type}`, type, createdAt: Date.now(), sessionIds: chosen.map((s) => s.id), runner, state: runner === 'bridge' ? 'waiting' : 'running' };
     setActive(job);
     const input = prepare(chosen);
     try {
@@ -144,22 +184,7 @@ export default function LabPage() {
           setActive(done);
         }
       } else {
-        if (!bridge.connected) throw new Error(t('lab.connectFirst'));
-        const prompts = promptsFor(type, input);
-        const results: Record<string, any> = {};
-        let recResult: any;
-        for (const p of prompts) {
-          setLog((l) => [...l, `→ ${bridgeAgent}: ${p.sessionId ?? '*'}`]);
-          const fullPrompt = `${systemFor(type)}\n\nDo not modify any files; answer directly.\n\n${p.text}`;
-          const r = await bridge.run(bridgeAgent, fullPrompt, (u) => {
-            if (u?.sessionUpdate === 'tool_call') setLog((l) => [...l, `  · tool: ${u.title ?? u.kind}`]);
-            if (u?.sessionUpdate === 'agent_thought_chunk') setLog((l) => (l[l.length - 1]?.startsWith('  …') ? l : [...l, '  …']));
-          });
-          if (type === 'recommend-skills') recResult = extractJson(r.text);
-          else results[p.sessionId!] = type === 'judge' ? extractJson(r.text) : { markdown: r.text };
-          setLog((l) => [...l, '  ✓']);
-        }
-        const done = await applyResult({ ...job, runner: 'bridge' }, { agent: bridgeAgent + ' (bridge)', results, result: recResult });
+        const done = await enqueueBridgeJob(job, bridgeAgent, chosen, redact);
         setActive(done);
       }
       toast.success(t('lab.complete'));
@@ -199,7 +224,7 @@ export default function LabPage() {
         <div className="space-y-3">
           <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('lab.s3')}>
             {JOB_TYPES.map((j) => (
-              <button key={j.id} type="button" role="radio" aria-checked={type === j.id} onClick={() => setType(j.id)} title={t(`lab.jobs.${j.id}Desc`)} className={cn('inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors', type === j.id ? 'border-foreground bg-foreground text-background' : 'border-border hover:border-border-strong')}>
+              <button key={j.id} type="button" role="radio" aria-checked={type === j.id} onClick={() => setType(j.id)} title={t(`lab.jobs.${j.id}Desc`)} className={cn('inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors', type === j.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-border-strong')}>
                 <j.icon className="size-3.5" /> {t(`lab.jobs.${j.id}`)}
               </button>
             ))}
@@ -267,14 +292,14 @@ export default function LabPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={run} loading={running} disabled={!ready || !selected.length}>
-              {!running && <Play />}
+            <Button onClick={run} loading={engine === 'api' && running} disabled={!ready || !selected.length || (engine === 'api' && running)}>
+              {!(engine === 'api' && running) && <Play />}
               {engine === 'bridge' ? t('lab.runBridge', { agent: bridgeAgent }) : t('lab.runApi', { model: settings.model })}
             </Button>
             {!ready && <span className="text-xs text-muted-foreground">{t('lab.connectFirst')}</span>}
           </div>
 
-          {active && <ActiveJob job={active} log={log} />}
+          {active && <ActiveJob job={active} log={log} onCancel={() => void cancelActive()} />}
 
           <div className="rounded-ui border border-dashed border-border">
             <button type="button" onClick={() => setAdvanced(!advanced)} aria-expanded={advanced} className="flex w-full cursor-pointer items-center gap-2 px-3 py-2.5 text-start text-sm">
@@ -323,9 +348,19 @@ export default function LabPage() {
                     {j.message ? ` · ${j.message}` : ''}
                   </span>
                   <span className="text-xs text-muted-foreground">{f.relative(j.createdAt)}</span>
-                  <Button size="xs" variant="ghost" onClick={() => setActive(j)}>
-                    {t('common.open')}
-                  </Button>
+                  {(j.state === 'waiting' || j.state === 'running') && j.runner === 'bridge' && <Button size="xs" variant="ghost" onClick={() => void cancelBridgeJob(j.id).then(loadJobs).then(setJobs)}>{t('common.cancel')}</Button>}
+                  {j.state === 'done' ? (
+                    <Button size="xs" variant="ghost" onClick={() => setActive(j)}>{t('common.open')}</Button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1">
+                      <Tip content={j.message || t(`lab.states.${j.state}`, { defaultValue: j.state })}>
+                        <span tabIndex={0} className="inline-flex rounded-ui-sm p-1 text-critical" aria-label={t('lab.jobFailed')}>
+                          <AlertTriangle className="size-4" />
+                        </span>
+                      </Tip>
+                      <Button size="xs" variant="ghost" onClick={() => void retry(j)}>{t('common.retry')}</Button>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -361,7 +396,7 @@ function JobProgress({ job }: { job: JobRecord }) {
   );
 }
 
-function ActiveJob({ job, log }: { job: JobRecord; log: string[] }) {
+function ActiveJob({ job, log, onCancel }: { job: JobRecord; log: string[]; onCancel: () => void }) {
   const { t } = useTranslation();
   const workspace = useStore((s) => s.workspace);
   const [pasteOpen, setPasteOpen] = React.useState(false);
@@ -375,11 +410,12 @@ function ActiveJob({ job, log }: { job: JobRecord; log: string[] }) {
       <CardHeader
         title={
           <span className="flex items-center gap-2">
-            {job.state === 'done' ? <CheckCircle2 className="size-4 text-good" /> : job.state === 'error' ? <AlertTriangle className="size-4 text-critical" /> : <Loader2 className="size-4 animate-spin" />}
-            {t(`lab.jobs.${job.type}`)} · {t(`lab.states.${job.state}`)}
+            {job.state === 'done' ? <CheckCircle2 className="size-4 text-good" /> : job.state === 'error' ? <AlertTriangle className="size-4 text-critical" /> : job.state === 'cancelled' ? <XCircle className="size-4 text-muted-foreground" /> : <Loader2 className="size-4 animate-spin" />}
+            {t(`lab.jobs.${job.type}`)} · {t(`lab.states.${job.state}`, { defaultValue: job.state })}
           </span>
         }
         description={`${job.id} · ${t('common.sessionsCount', { count: job.sessionIds.length })}${job.message ? ' · ' + job.message : ''}`}
+        action={job.runner === 'bridge' && (job.state === 'waiting' || job.state === 'running') ? <Button size="xs" variant="outline" onClick={onCancel}><XCircle /> {t('common.cancel')}</Button> : undefined}
       />
       <CardBody className="space-y-4">
         <JobProgress job={job} />
@@ -387,11 +423,7 @@ function ActiveJob({ job, log }: { job: JobRecord; log: string[] }) {
           <div className="space-y-2.5">
             <div className="text-sm">{t('lab.runIn', { folder: workspace?.name ?? t('lab.yourWorkspace') })}</div>
             <Segmented value={agentCmd} onChange={setAgentCmd} options={cmds.map((c) => ({ value: c.agent, label: c.label }))} className="flex-wrap" />
-            <div className="ltr flex items-center gap-2 rounded-ui-sm border border-border bg-foreground px-3 py-2.5 text-background shadow-ui-sm">
-              <Terminal className="size-4 shrink-0 opacity-60" />
-              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs">{cmd.command}</code>
-              <CopyButton text={cmd.command} className="text-background/70 hover:bg-background/10 hover:text-background" />
-            </div>
+            <CommandLine command={cmd.command} />
             <p className="text-xs text-muted-foreground">
               {t('lab.pollHint')}{' '}
               <button className="font-medium text-foreground underline underline-offset-2" onClick={() => setPasteOpen(true)}>
@@ -445,7 +477,7 @@ function ActiveJob({ job, log }: { job: JobRecord; log: string[] }) {
             </>
           }
         >
-          <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={12} className="ltr w-full rounded-ui-sm border border-input bg-card p-2 font-mono text-xs" />
+          <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={12} className="ltr w-full rounded-ui-sm border border-input bg-card p-2 font-mono text-xs outline-none focus-visible:border-ring" />
         </DialogContent>
       </Dialog>
     </Card>

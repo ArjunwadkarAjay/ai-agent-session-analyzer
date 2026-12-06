@@ -9,7 +9,9 @@ import { Tip } from '@/components/ui/overlay';
 import { ScoreRing, scoreTone, useLabels } from '@/components/bits';
 import { Markdown } from '@/components/content';
 import { useStore } from '@/lib/store';
-import { judgeSession, summarizeSession, optimizeSession } from '@/lib/llm';
+import { useAiAvailability, useConnection } from '@/lib/connection';
+import { judgeSession, judgeSessionWithAgent, summarizeSession, optimizeSession, optimizeSessionWithAgent } from '@/lib/llm';
+import { redactSession } from '@asa/core';
 import { useFormat } from '@/i18n';
 
 function EvidenceLinks({ ids, onOpen }: { ids?: string[]; onOpen: (id: string) => void }) {
@@ -108,6 +110,8 @@ export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: 
   const L = useLabels();
   const nav = useNavigate();
   const apiKey = useStore((s) => s.apiKey);
+  const ai = useAiAvailability();
+  const agent = useConnection((s) => s.agent);
   const [busy, setBusy] = React.useState(false);
   const run = async () => {
     setBusy(true);
@@ -122,6 +126,25 @@ export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: 
     }
   };
   const evals = [...(session.evals ?? [])].reverse();
+  const runWithAgent = async () => {
+    if (!ai.bridgeReady) {
+      useConnection.getState().setEngine(ai.apiReady ? 'api' : 'bridge');
+      nav(`/lab?job=judge&ids=${encodeURIComponent(session.id)}`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const redact = useStore.getState().settings.redact;
+      const input = Object.values(redact).some(Boolean) ? redactSession(session, redact) : session;
+      const ev = await judgeSessionWithAgent(input, agent);
+      useStore.getState().addEval(session.id, ev);
+      toast.success(t('evals.verdictToast', { verdict: L.verdict(ev.verdict), score: ev.overall }));
+    } catch (e: any) {
+      toast.error(t('evals.failed'), { description: e.message });
+    } finally {
+      setBusy(false);
+    }
+  };
   const keyBtn = (
     <Button size="sm" onClick={run} loading={busy} disabled={!apiKey}>
       {!busy && <KeyRound />} {t('evals.withKey')}
@@ -130,7 +153,7 @@ export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: 
   return (
     <div className="scroll-thin h-full overflow-y-auto p-4 sm:p-6">
       <Header title={t('evals.title')} desc={t('evals.desc')}>
-        <Button variant="outline" size="sm" onClick={() => nav(`/lab?job=judge&ids=${encodeURIComponent(session.id)}`)}>
+        <Button variant="outline" size="sm" onClick={() => void runWithAgent()} loading={busy} disabled={busy}>
           <Terminal /> {t('evals.withAgent')}
         </Button>
         {apiKey ? keyBtn : <Tip content={t('evals.noKey')}><span>{keyBtn}</span></Tip>}
@@ -145,10 +168,10 @@ export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: 
         <EmptyState
           icon={<Gavel />}
           title={t('evals.emptyTitle')}
-          description={apiKey ? t('evals.emptyKey') : t('evals.emptyNoKey')}
+          description={ai.configured ? t('evals.readyNoResults', { defaultValue: 'AI is connected. Run an analysis to evaluate this session.' }) : apiKey ? t('evals.emptyKey') : t('evals.emptyNoKey')}
           action={
-            <Button size="sm" onClick={() => nav(`/lab?job=judge&ids=${encodeURIComponent(session.id)}`)}>
-              <Terminal /> {t('evals.openLab')}
+            <Button size="sm" onClick={() => void runWithAgent()} loading={busy} disabled={busy}>
+              <Terminal /> {ai.bridgeReady ? t('evals.withAgent') : t('evals.openLab')}
             </Button>
           }
         />
@@ -162,6 +185,8 @@ export function InsightsView({ session }: { session: Session }) {
   const f = useFormat();
   const nav = useNavigate();
   const apiKey = useStore((s) => s.apiKey);
+  const ai = useAiAvailability();
+  const agent = useConnection((s) => s.agent);
   const [busy, setBusy] = React.useState<string | null>(null);
   const run = async (kind: 'summary' | 'optimize') => {
     setBusy(kind);
@@ -175,10 +200,29 @@ export function InsightsView({ session }: { session: Session }) {
     }
   };
   const items = [...(session.insights ?? [])].reverse();
+  const runWithAgent = async () => {
+    if (!ai.bridgeReady) {
+      useConnection.getState().setEngine(ai.apiReady ? 'api' : 'bridge');
+      nav(`/lab?job=optimize&ids=${encodeURIComponent(session.id)}`);
+      return;
+    }
+    setBusy('agent');
+    try {
+      const redact = useStore.getState().settings.redact;
+      const input = Object.values(redact).some(Boolean) ? redactSession(session, redact) : session;
+      const r = await optimizeSessionWithAgent(input, agent);
+      useStore.getState().addInsight(session.id, { id: `ins_${Date.now()}`, createdAt: Date.now(), source: r.model, kind: 'Optimization', markdown: r.markdown });
+      toast.success(t('insights.saved', { defaultValue: 'Insight added to this session.' }));
+    } catch (e: any) {
+      toast.error(t('insights.failed'), { description: e.message });
+    } finally {
+      setBusy(null);
+    }
+  };
   return (
     <div className="scroll-thin h-full overflow-y-auto p-4 sm:p-6">
       <Header title={t('insights.title')} desc={t('insights.desc')}>
-        <Button variant="outline" size="sm" onClick={() => nav(`/lab?job=optimize&ids=${encodeURIComponent(session.id)}`)}>
+        <Button variant="outline" size="sm" onClick={() => void runWithAgent()} loading={busy === 'agent'} disabled={!!busy}>
           <Terminal /> {t('insights.viaAgent')}
         </Button>
         <Button variant="outline" size="sm" onClick={() => run('summary')} disabled={!apiKey || !!busy} loading={busy === 'summary'}>

@@ -192,7 +192,11 @@ export const useStore = create<State>((set, get) => ({
   },
 
   async addDirectorySource(agent) {
-    const handle = await pickDirectory(`asa-${agent}`);
+    // Reuse the last connected folder as the picker's starting location. This
+    // avoids making users navigate back through their session directory every
+    // time they reconnect a source.
+    const previous = [...get().sources].reverse().find((s) => s.kind === 'directory' && s.agent === agent && s.handle);
+    const handle = await pickDirectory(`asa-${agent}`, 'read', previous?.handle ?? null);
     if (!handle) return null;
     const existing = get().sources.find((s) => s.kind === 'directory' && s.agent === agent && s.name === handle.name);
     const src: SourceRecord = existing ?? { id: uid(), agent, kind: 'directory', name: handle.name, handle, addedAt: Date.now(), sessionCount: 0 };
