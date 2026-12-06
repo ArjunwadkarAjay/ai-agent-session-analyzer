@@ -107,6 +107,7 @@ function Header({ title, desc, children }: { title: string; desc: string; childr
 
 export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: string) => void }) {
   const { t } = useTranslation();
+  const L = useLabels();
   const nav = useNavigate();
   const apiKey = useStore((s) => s.apiKey);
   const ai = useAiAvailability();

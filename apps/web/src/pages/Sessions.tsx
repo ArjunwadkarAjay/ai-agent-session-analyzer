@@ -129,8 +129,9 @@ export default function SessionsPage() {
         }),
       );
     if (!sort.key) return list;
+    const sortKey = sort.key;
     const val = (r: (typeof list)[number]): number =>
-      ({ date: r.s.meta.startedAt ?? 0, duration: r.m.durationMs, tokens: r.m.totalTokens, cost: r.m.cost, score: r.m.scores.overall, tools: r.m.toolCalls })[sort.key];
+      ({ date: r.s.meta.startedAt ?? 0, duration: r.m.durationMs, tokens: r.m.totalTokens, cost: r.m.cost, score: r.m.scores.overall, tools: r.m.toolCalls })[sortKey];
     return list.sort((a, b) => (val(a) - val(b)) * sort.dir);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [all, q, project, sort, activeColumnFilters, agentFilter, importedOnly, importedIds, version]);
