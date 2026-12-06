@@ -101,6 +101,7 @@ export function contextText(c: AssistantContext | null): string {
 }
 
 function systemPrompt(lang: string): string {
+  const extra = useStore.getState().settings.systemPrompts.assistant;
   return [
     'You are the analysis assistant inside "AI Agent Session Analyzer", a tool for inspecting coding-agent session traces (Claude Code, Codex, OpenCode, Pi, Copilot).',
     'Help the user understand what happened in their sessions, why the scores are what they are, and how to make their agents faster, cheaper and more reliable (prompts, CLAUDE.md / AGENTS.md, tool config, skills).',
@@ -108,6 +109,7 @@ function systemPrompt(lang: string): string {
     'Score rules: reliability starts at 100 and loses points for failed tool calls, API errors, retry chains and loops; efficiency starts at 85, gains up to 15 for cache hits and loses points for loops, edit churn, very long tool chains and compactions; process starts at 30 and gains points for reading before editing, verifying after the last edit and keeping a plan; autonomy starts at 100 and loses points for user corrections, interruptions and denied permissions.',
     'Be concise: short paragraphs and bullet lists in Markdown. Do not modify files.',
     `Reply in the user's language (UI language: ${lang}).`,
+    extra ? `Additional user instructions:\n${extra}` : '',
   ].join('\n');
 }
 

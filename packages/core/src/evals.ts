@@ -133,15 +133,19 @@ Score each criterion from 1 (very poor) to 5 (excellent). Cite evidence using ev
 Label failure modes only when supported by evidence. Be concise and specific; suggestions must be actionable (prompt changes, CLAUDE.md/AGENTS.md rules, skills, tool configuration).
 Return ONLY a JSON object matching the provided JSON schema. No prose outside JSON.`;
 
-export function judgePrompt(s: Session, m = computeMetrics(s)): string {
+export interface EvalCriterionOverride { id: string; label: string; description: string }
+
+export function judgePrompt(s: Session, m = computeMetrics(s), customCriteria: EvalCriterionOverride[] = []): string {
+  const criteria = [...CRITERIA, ...customCriteria.filter((x) => x.id && x.label && x.description)];
+  const schema = { ...EVAL_JSON_SCHEMA, properties: { ...EVAL_JSON_SCHEMA.properties, criteria: { type: 'array', items: { type: 'object', required: ['id', 'score', 'rationale'], properties: { id: { type: 'string' }, score: { type: 'integer', minimum: 1, maximum: 5 }, rationale: { type: 'string' }, evidence: { type: 'array', items: { type: 'string' } } } } } } };
   return `## Criteria
-${CRITERIA.map((c) => `- ${c.id}: ${c.desc}`).join('\n')}
+${criteria.map((c) => `- ${c.id}: ${'desc' in c ? c.desc : c.description}`).join('\n')}
 
 ## Failure-mode labels (use only these)
 ${FAILURE_MODES.join(', ')}
 
 ## JSON schema
-${JSON.stringify(EVAL_JSON_SCHEMA)}
+${JSON.stringify(schema)}
 
 ## Session
 Agent: ${agentName(s.agent)}; models: ${m.models.join(', ') || 'unknown'}; project: ${s.meta.project ?? '-'}

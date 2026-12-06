@@ -39,6 +39,18 @@ export interface SourceRecord {
 
 export type LlmProvider = 'anthropic' | 'openai' | 'openrouter' | 'gemini';
 
+export type AnalysisTask = 'judge' | 'summary' | 'optimize' | 'recommend' | 'assistant';
+export interface CustomMetric {
+  id: string;
+  label: string;
+  description: string;
+}
+export interface CustomSkill {
+  name: string;
+  content: string;
+  updatedAt: number;
+}
+
 export interface Settings {
   weights: ScoreWeights;
   /** Your own price rows (regex → USD per 1M tokens). They win over the LiteLLM catalog. */
@@ -50,6 +62,9 @@ export interface Settings {
   bridgeUrl: string;
   redact: { secrets: boolean; emails: boolean; homePaths: boolean; thinking: boolean; toolOutputs: boolean };
   hideInjected: boolean;
+  systemPrompts: Record<AnalysisTask, string>;
+  customMetrics: CustomMetric[];
+  skills: CustomSkill[];
 }
 
 export const DEFAULT_MODELS: Record<LlmProvider, string> = {
@@ -69,6 +84,9 @@ const defaultSettings: Settings = {
   bridgeUrl: 'ws://127.0.0.1:47321',
   redact: { secrets: true, emails: false, homePaths: false, thinking: false, toolOutputs: false },
   hideInjected: true,
+  systemPrompts: { judge: '', summary: '', optimize: '', recommend: '', assistant: '' },
+  customMetrics: [],
+  skills: [],
 };
 
 export interface PriceInfo {
@@ -117,12 +135,13 @@ interface State {
   setCompare(ids: string[]): void;
   setAgentFilter(a: ParsableAgent[]): void;
   setWorkspace(h: FileSystemDirectoryHandle | null): void;
+  importBackup(data: unknown): Promise<{ sessions: number }>;
 }
 
 function loadSettings(): Settings {
   const stored = lsGet<Partial<Settings> & { prices?: unknown }>('asa-settings', {});
   delete stored.prices; // pre-LiteLLM price table; prices now come from LiteLLM
-  return { ...defaultSettings, ...stored, priceOverrides: stored.priceOverrides ?? [] };
+  return { ...defaultSettings, ...stored, priceOverrides: stored.priceOverrides ?? [], systemPrompts: { ...defaultSettings.systemPrompts, ...(stored.systemPrompts ?? {}) }, customMetrics: stored.customMetrics ?? [], skills: stored.skills ?? [] };
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -380,6 +399,22 @@ export const useStore = create<State>((set, get) => ({
   setWorkspace(h) {
     set({ workspace: h });
     void kvSet('workspace', h ?? undefined);
+  },
+
+  async importBackup(data) {
+    const value = data as any;
+    if (!value || value.format !== 'asa-local-backup' || !Array.isArray(value.sessions)) throw new Error('This is not a valid Agent Session Analyzer backup.');
+    const imported = value.sessions.filter((x: any) => x?.session?.id && x.session.events && x.session.meta);
+    await saveSessions(imported);
+    const settings = value.settings && typeof value.settings === 'object' ? { ...get().settings, ...value.settings, systemPrompts: { ...get().settings.systemPrompts, ...(value.settings.systemPrompts ?? {}) } } : get().settings;
+    lsSet('asa-settings', settings);
+    const importedSources = Array.isArray(value.sources) ? value.sources : get().sources;
+    if (Array.isArray(value.sources)) await kvSet('sources', value.sources);
+    const sessions = { ...get().sessions };
+    const sessionSource = { ...get().sessionSource };
+    for (const item of imported) { sessions[item.session.id] = item.session; sessionSource[item.session.id] = item.sourceId ?? 'import'; }
+    set({ settings, sessions, sessionSource, sources: importedSources, metricsVersion: get().metricsVersion + 1 });
+    return { sessions: imported.length };
   },
 }));
 

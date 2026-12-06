@@ -1,0 +1,45 @@
+name: Suggestion or feedback
+description: Share a smaller improvement, usability idea, or general feedback.
+title: "[Suggestion]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [issue policy](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/blob/main/ISSUE_POLICY.md) and search existing issues first. Use this form for focused suggestions or feedback. For a larger new capability, choose Feature request instead.
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would you improve?
+      description: Describe the experience today and the change you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Why would this help?
+      description: Tell us when you encounter this and who it would help.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which area does this relate to?
+      options:
+        - Web app or user experience
+        - Agent source or import
+        - Metrics or evaluation
+        - Assistant or skills
+        - Export or sharing
+        - Local bridge
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Optional examples or screenshots. Remove private session data and secrets before sharing.
+    validations:
+      required: false

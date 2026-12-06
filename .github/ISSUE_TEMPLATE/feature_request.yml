@@ -1,0 +1,56 @@
+name: Feature request
+description: Propose a capability or substantial enhancement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [issue policy](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/blob/main/ISSUE_POLICY.md) and search existing issues first. Share the problem and intended outcome so the community can discuss value and scope before substantial implementation work begins.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      description: Describe the use case and who would benefit.
+      placeholder: When I ..., it is difficult to ...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+      description: Describe the proposed behavior. Include examples or sketches if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or current workaround
+      description: What do you do today, and what other approaches have you considered?
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which area is this about?
+      options:
+        - Web app or user experience
+        - Agent source or import
+        - Metrics or evaluation
+        - Assistant or skills
+        - Export or sharing
+        - Local bridge
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: contribution
+    attributes:
+      label: Would you be interested in contributing this?
+      options:
+        - Yes, I can work on it independently.
+        - Yes, I would like guidance.
+        - Not at this time.
+    validations:
+      required: true

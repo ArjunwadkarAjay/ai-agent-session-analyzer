@@ -130,6 +130,8 @@ The non-English translations are a first pass and are open for review by native 
 
 ## Development
 
+Contributions are welcome. See the [contribution guide](CONTRIBUTING.md) for setup, checks, and pull request guidance, and the [issue policy](ISSUE_POLICY.md) for how to report bugs and discuss proposals. Use the [issue tracker](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/issues) to report bugs or propose improvements.
+
 ```bash
 pnpm test
 ```

@@ -1,14 +1,16 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { RotateCcw, Plus, Trash2, Sparkles, RefreshCw, ExternalLink, Search } from 'lucide-react';
-import { DEFAULT_WEIGHTS, LITELLM_PRICES_URL, resolvePrice, type Price } from '@asa/core';
+import { RotateCcw, Plus, Trash2, Sparkles, RefreshCw, ExternalLink, Search, Download, Upload, Cloud, Save, Eye, CheckCircle2, CircleSlash2, ChevronDown } from 'lucide-react';
+import { DEFAULT_WEIGHTS, CRITERIA, JUDGE_SYSTEM, SUMMARY_SYSTEM, OPTIMIZE_SYSTEM, RECOMMEND_SYSTEM, LITELLM_PRICES_URL, resolvePrice, type Price } from '@asa/core';
 import { useStore } from '@/lib/store';
 import { useFormat } from '@/i18n';
-import { Button, Card, CardBody, CardHeader, Input, PageHeader, Badge } from '@/components/ui/primitives';
+import { Button, Card, CardBody, CardHeader, Input, PageHeader, Badge, Textarea } from '@/components/ui/primitives';
 import { Slider, Switch, Segmented } from '@/components/ui/overlay';
 import { AppearanceControls } from '@/components/ThemeMenu';
 import { ScorePill, useLabels } from '@/components/bits';
+import { useConnection } from '@/lib/connection';
+import { bridge } from '@/lib/bridge';
 
 function Preview() {
   const { t } = useTranslation();
@@ -42,10 +44,15 @@ export default function SettingsPage() {
   const set = useStore.getState().setSettings;
   const w = settings.weights;
   const sum = w.reliability + w.efficiency + w.process + w.autonomy;
+  const [tab, setTab] = React.useState<'general' | 'ai' | 'data'>('general');
 
   return (
     <div className="max-w-4xl">
       <PageHeader title={t('settings.title')} description={t('settings.desc')} />
+      <div className="mb-5 flex gap-1 overflow-x-auto rounded-ui-sm border border-border bg-muted/50 p-1" role="tablist" aria-label="Settings sections">
+        {(['general', 'ai', 'data'] as const).map((x) => <button key={x} role="tab" aria-selected={tab === x} className={`whitespace-nowrap rounded-ui-sm px-4 py-2 text-sm transition-colors ${tab === x ? 'bg-card font-medium text-foreground shadow-ui-sm' : 'text-muted-foreground hover:bg-card/60 hover:text-foreground'}`} onClick={() => setTab(x)}>{x === 'general' ? 'General' : x === 'ai' ? 'AI controls' : 'Data & backup'}</button>)}
+      </div>
+      {tab === 'general' && <>
       <Card>
         <CardHeader title={t('appearance.title')} />
         <CardBody className="grid gap-6 md:grid-cols-2">
@@ -108,22 +115,111 @@ export default function SettingsPage() {
         </CardBody>
       </Card>
 
-      <Card className="mt-4 border-critical/30 bg-critical-bg/20">
-        <CardHeader title={t('sessions.clearAll')} description={t('sessions.clearConfirm')} />
-        <CardBody>
+      </>}
+      {tab === 'ai' && <AiControls />}
+      {tab === 'data' && <DataBackup />}
+    </div>
+  );
+}
+
+function AiControls() {
+  const { t } = useTranslation();
+  const settings = useStore((s) => s.settings);
+  const set = useStore.getState().setSettings;
+  const connection = useConnection();
+  const [skill, setSkill] = React.useState(settings.skills[0]?.content ?? '# asa-run-job\n\nAdd local agent instructions here.');
+  const [skillName, setSkillName] = React.useState(settings.skills[0]?.name ?? 'asa-run-job');
+  const [scope, setScope] = React.useState<'project' | 'global'>('project');
+  const [busy, setBusy] = React.useState(false);
+  const [showPromptDefaults, setShowPromptDefaults] = React.useState(false);
+  const [showMetricDefaults, setShowMetricDefaults] = React.useState(false);
+  const updatePrompt = (task: keyof typeof settings.systemPrompts, value: string) => set({ systemPrompts: { ...settings.systemPrompts, [task]: value } });
+  const saveSkill = () => { const name = skillName.trim() || 'custom-skill'; set({ skills: [...settings.skills.filter((s) => s.name !== name), { name, content: skill, updatedAt: Date.now() }] }); toast.success(`${name} saved locally`); };
+  const selectSkill = (name: string) => { const saved = settings.skills.find((s) => s.name === name); if (!saved) return; setSkillName(saved.name); setSkill(saved.content); };
+  const loadBridgeSkill = async () => { setBusy(true); try { const r = await bridge.readSkill(connection.agent, scope, skillName); setSkill(r.content); toast.success(`Loaded skill from ${r.path ?? 'bridge'}`); } catch (e: any) { toast.error(e.message); } finally { setBusy(false); } };
+  const syncBridgeSkill = async () => { setBusy(true); try { saveSkill(); const r = await bridge.writeSkill(connection.agent, scope, skill, skillName); await useConnection.getState().refreshSkills(); toast.success(`Synced to ${r.path}`); } catch (e: any) { toast.error(e.message); } finally { setBusy(false); } };
+  const defaults: Record<keyof typeof settings.systemPrompts, string> = { judge: JUDGE_SYSTEM, summary: SUMMARY_SYSTEM, optimize: OPTIMIZE_SYSTEM, recommend: RECOMMEND_SYSTEM, assistant: 'You are the analysis assistant inside AI Agent Session Analyzer. Explain session evidence clearly, cite event IDs, and do not modify files.' };
+  return <div className="space-y-3">
+    <SettingsAccordion title={t('settings.aiPrompts', { defaultValue: 'Per-task system prompts' })} description={t('settings.aiPromptsDesc', { defaultValue: 'These additions are sent with the task-specific system message for every new API or bridge run.' })} defaultOpen action={<label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground" onClick={(e) => e.stopPropagation()}><Eye className="size-3.5" /> {t('settings.showDefaults', { defaultValue: 'Show defaults' })} <Switch checked={showPromptDefaults} onCheckedChange={setShowPromptDefaults} /></label>}>
+      <CardBody className="grid gap-3 md:grid-cols-2">
+        {(['judge', 'summary', 'optimize', 'recommend', 'assistant'] as const).map((task) => <PromptEditor key={task} task={task} value={settings.systemPrompts[task]} defaultValue={defaults[task]} showDefault={showPromptDefaults} onChange={(value) => updatePrompt(task, value)} />)}
+      </CardBody>
+    </SettingsAccordion>
+    <SettingsAccordion title={t('settings.extraMetrics', { defaultValue: 'Extra evaluation metrics' })} description={t('settings.extraMetricsDesc', { defaultValue: 'Add criteria that the judge must score from 1–5. They are stored in the local cache and included in future evaluations.' })} action={<div className="flex items-center gap-3"><label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground" onClick={(e) => e.stopPropagation()}><Eye className="size-3.5" /> {t('settings.showDefaults', { defaultValue: 'Show defaults' })} <Switch checked={showMetricDefaults} onCheckedChange={setShowMetricDefaults} /></label><Button size="xs" onClick={() => set({ customMetrics: [...settings.customMetrics, { id: `custom_${Date.now()}`, label: '', description: '' }] })}><Plus /> {t('settings.addMetric', { defaultValue: 'Add metric' })}</Button></div>}>
+      <CardBody className="space-y-3">
+        {showMetricDefaults && <div className="rounded-ui-lg border border-dashed border-border-strong bg-muted/20 p-3"><div className="mb-2 flex items-center justify-between gap-2"><div><div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('settings.defaultMetrics', { defaultValue: 'Built-in evaluation metrics' })}</div><p className="mt-1 text-xs text-muted-foreground">{t('settings.defaultMetricsDesc', { defaultValue: 'These criteria are always included in evaluations and cannot be edited.' })}</p></div><Badge variant="outline">{CRITERIA.length} {t('settings.criteria', { defaultValue: 'criteria' })}</Badge></div><div className="grid gap-2 sm:grid-cols-2">{CRITERIA.map((metric) => <div key={metric.id} className="rounded-ui border border-border bg-card px-3 py-2.5"><div className="text-sm font-medium">{metric.label}</div><div className="mt-1 text-xs leading-relaxed text-muted-foreground">{metric.desc}</div></div>)}</div></div>}
+        <div className="flex items-center justify-between gap-2 pt-1"><div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('settings.customMetrics', { defaultValue: 'Your custom metrics' })}</div>{settings.customMetrics.length > 0 && <Badge variant="outline">{settings.customMetrics.length}</Badge>}</div>
+        {settings.customMetrics.length ? settings.customMetrics.map((m, i) => <MetricEditor key={m.id} index={i} metric={m} onChange={(next) => set({ customMetrics: settings.customMetrics.map((x, j) => j === i ? next : x) })} onRemove={() => set({ customMetrics: settings.customMetrics.filter((_, j) => j !== i) })} />) : <div className="rounded-ui border border-dashed border-border-strong p-5 text-center"><p className="text-sm font-medium">No extra metrics yet</p><p className="mt-1 text-xs text-muted-foreground">Add a criterion when the standard rubric does not capture what matters to your team.</p></div>}
+      </CardBody>
+    </SettingsAccordion>
+    <SettingsAccordion title={t('settings.skillsBridge', { defaultValue: 'Skills and local bridge' })} description={t('settings.skillsBridgeDesc', { defaultValue: 'Edit a cached skill, load the bridge copy, or write your changes back to the selected bridge scope.' })} action={<Badge variant={connection.status === 'connected' ? 'good' : 'outline'}>{connection.status === 'connected' ? <><CheckCircle2 /> {t('settings.bridgeConnected', { defaultValue: 'Bridge connected' })}</> : <><CircleSlash2 /> {t('settings.bridgeOffline', { defaultValue: 'Bridge offline' })}</>}</Badge>}>
+      <CardBody className="space-y-4"><div className="flex flex-wrap gap-2">{settings.skills.length > 0 && <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto rounded-ui-sm border border-border bg-muted/40 p-1">{settings.skills.map((saved) => <button key={saved.name} className={`whitespace-nowrap rounded-ui-sm px-2.5 py-1 text-xs ${saved.name === skillName ? 'bg-card font-medium shadow-ui-sm' : 'text-muted-foreground hover:text-foreground'}`} onClick={() => selectSkill(saved.name)}>{saved.name}</button>)}</div>}<select aria-label="Bridge scope" className="h-9 rounded-ui-sm border border-input bg-card px-2 text-sm" value={scope} onChange={(e) => setScope(e.target.value as any)}><option value="project">Project scope</option><option value="global">Global scope</option></select></div><div className="rounded-ui-lg border border-border bg-muted/25 p-3"><div className="mb-2 flex items-center justify-between gap-2"><label className="text-xs font-semibold" htmlFor="skill-name">Skill name</label><span className="text-[11px] text-muted-foreground">Markdown · SKILL.md</span></div><Input id="skill-name" className="ltr font-mono text-xs" value={skillName} onChange={(e) => setSkillName(e.target.value)} placeholder="my-skill" /></div><Textarea aria-label="Skill markdown" className="ltr min-h-64 resize-y border-border/70 bg-card font-mono text-xs leading-relaxed" value={skill} onChange={(e) => setSkill(e.target.value)} rows={12} /><div className="flex flex-wrap items-center gap-2"><Button size="sm" onClick={saveSkill}><Save /> Save locally</Button><Button size="sm" variant="outline" disabled={connection.status !== 'connected' || busy} loading={busy} onClick={() => void loadBridgeSkill()}><Cloud /> Load from bridge</Button><Button size="sm" variant="outline" disabled={connection.status !== 'connected' || busy} loading={busy} onClick={() => void syncBridgeSkill()}><Cloud /> Sync to bridge</Button>{connection.status !== 'connected' && <span className="text-xs text-muted-foreground">Connect the bridge to sync files.</span>}</div></CardBody>
+    </SettingsAccordion>
+  </div>;
+}
+
+function SettingsAccordion({ title, description, action, defaultOpen, children }: { title: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; defaultOpen?: boolean; children: React.ReactNode }) {
+  return <details className="group overflow-hidden rounded-ui-lg border border-border bg-card shadow-ui-sm" open={defaultOpen}>
+    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+      <span className="min-w-0 flex-1 text-start"><span className="block text-sm font-semibold leading-tight">{title}</span>{description && <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{description}</span>}</span>
+      {action && <span className="shrink-0" onClick={(e) => e.stopPropagation()}>{action}</span>}
+    </summary>
+    <div className="border-t border-border bg-background/35 pt-4">{children}</div>
+  </details>;
+}
+
+function MetricEditor({ index, metric, onChange, onRemove }: { index: number; metric: { id: string; label: string; description: string }; onChange: (metric: { id: string; label: string; description: string }) => void; onRemove: () => void }) {
+  const id = metric.label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || metric.id;
+  return <div className="rounded-ui-lg border border-border bg-muted/20 p-3"><div className="flex items-start gap-3"><span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">{index + 1}</span><div className="grid min-w-0 flex-1 gap-2"><Input value={metric.label} onChange={(e) => onChange({ ...metric, label: e.target.value, id })} placeholder="Metric name, e.g. Test coverage" aria-label="Metric name" /><Textarea value={metric.description} onChange={(e) => onChange({ ...metric, description: e.target.value })} placeholder="Describe what excellent performance means…" rows={2} aria-label="Metric description" /></div><Button size="icon-sm" variant="ghost" onClick={onRemove} aria-label="Remove metric"><Trash2 /></Button></div><div className="mt-2 ps-9 font-mono text-[10px] text-muted-foreground">id: {id}</div></div>;
+}
+
+function PromptEditor({ task, value, defaultValue, showDefault, onChange }: { task: string; value: string; defaultValue: string; showDefault: boolean; onChange: (value: string) => void }) {
+  const lines = value ? value.split('\n').length : 0;
+  return <div className="group rounded-ui-lg border border-border bg-muted/25 p-3 transition-colors focus-within:border-ring/60 focus-within:bg-card focus-within:shadow-ui-sm">
+    <div className="mb-2 flex items-center justify-between gap-2"><div><div className="text-sm font-semibold capitalize">{task}</div><div className="text-[11px] text-muted-foreground">Your additional instructions</div></div><span className="rounded-full border border-border bg-card px-2 py-0.5 font-mono text-[10px] text-muted-foreground">{lines} {lines === 1 ? 'line' : 'lines'}</span></div>
+    <Textarea value={value} onChange={(e) => onChange(e.target.value)} placeholder={`Add guidance for ${task}…`} rows={5} className="resize-y border-border/70 bg-card font-mono text-xs leading-relaxed shadow-none focus:border-ring/70" />
+    {showDefault && <div className="mt-2 rounded-ui border border-dashed border-border-strong/70 bg-background/70 p-2.5"><div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Built-in default</div><p className="max-h-28 overflow-y-auto whitespace-pre-wrap text-[11px] leading-relaxed text-muted-foreground">{defaultValue}</p></div>}
+  </div>;
+}
+
+function DataBackup() {
+  const { t } = useTranslation();
+  const sessions = useStore((s) => s.sessions);
+  const sessionSource = useStore((s) => s.sessionSource);
+  const sources = useStore((s) => s.sources);
+  const settings = useStore((s) => s.settings);
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  const exportData = () => { const payload = { format: 'asa-local-backup', version: 1, exportedAt: new Date().toISOString(), sessions: Object.values(sessions).map((session) => ({ session, sourceId: sessionSource[session.id] ?? 'import' })), sources: sources.map(({ handle, needsPermission, ...source }) => source), settings }; const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `asa-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url); toast.success(`Exported ${Object.keys(sessions).length} sessions`); };
+  const importData = async (file: File) => { try { const data = JSON.parse(await file.text()); const r = await useStore.getState().importBackup(data); toast.success(`Loaded ${r.sessions} sessions`); } catch (e: any) { toast.error(e.message); } finally { if (fileRef.current) fileRef.current.value = ''; } };
+  return <Card>
+    <CardHeader title="Sessions and local data" description="Export or restore sessions, evaluations, insights, sources, settings, prompts, metrics, and cached skills as one JSON file. API keys are never included." />
+    <CardBody className="space-y-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={exportData}><Download /> Export local data</Button>
+        <Button variant="outline" onClick={() => fileRef.current?.click()}><Upload /> Load local data</Button>
+        <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void importData(f); }} />
+        <p className="basis-full text-xs text-muted-foreground">{Object.keys(sessions).length} sessions currently cached locally.</p>
+      </div>
+      <div className="rounded-ui-sm border border-critical/25 bg-critical-bg/35 p-3.5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="text-sm font-semibold">{t('sessions.clearAll')}</div>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t('sessions.clearConfirm')}</p>
+          </div>
           <Button
             variant="destructive"
             size="sm"
-            onClick={() => {
-              if (confirm(t('sessions.clearConfirm'))) void useStore.getState().clearAll();
-            }}
+          onClick={() => {
+            if (confirm(t('sessions.clearConfirm'))) void useStore.getState().clearAll();
+          }}
           >
             <Trash2 /> {t('sessions.clearAll')}
           </Button>
-        </CardBody>
-      </Card>
-    </div>
-  );
+        </div>
+      </div>
+    </CardBody>
+  </Card>;
 }
 
 function PricingCard() {

@@ -287,6 +287,28 @@ wss.on('connection', (ws, req) => {
       return;
     }
 
+    if (msg.type === 'skill-read' || msg.type === 'skill-write') {
+      const dirs = SKILL_DIRS[msg.agent];
+      if (!dirs || !['project', 'global'].includes(msg.scope)) return send({ type: 'error', id: msg.id, message: 'Unknown skill target.' });
+      const skillName = String(msg.name ?? 'asa-run-job');
+      if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,96}$/.test(skillName) || skillName === '.' || skillName === '..') return send({ type: 'error', id: msg.id, message: 'Invalid skill name.' });
+      const candidates = (dirs[msg.scope] ?? []).map((rel) => msg.scope === 'global' ? path.join(HOME, rel) : path.join(CWD, rel));
+      const base = candidates.find((p) => fs.existsSync(path.join(p, skillName, 'SKILL.md'))) ?? candidates[0];
+      const skillPath = path.join(base, skillName, 'SKILL.md');
+      try {
+        if (msg.type === 'skill-read') {
+          if (!fs.existsSync(skillPath)) return send({ type: 'error', id: msg.id, message: `No asa-run-job skill found in the ${msg.scope} location.` });
+          send({ type: 'done', id: msg.id, path: skillPath, content: fs.readFileSync(skillPath, 'utf8') });
+        } else {
+          if (typeof msg.content !== 'string' || msg.content.length > 1024 * 1024) return send({ type: 'error', id: msg.id, message: 'Skill content is empty or too large.' });
+          fs.mkdirSync(path.dirname(skillPath), { recursive: true });
+          fs.writeFileSync(skillPath, msg.content, 'utf8');
+          send({ type: 'done', id: msg.id, path: skillPath });
+        }
+      } catch (e) { send({ type: 'error', id: msg.id, message: e.message }); }
+      return;
+    }
+
     if (msg.type === 'job-status') {
       const jobId = String(msg.jobId ?? '').replace(/:\d+$/, '');
       const run = jobRuns.get(jobId);

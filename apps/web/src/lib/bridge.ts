@@ -145,6 +145,14 @@ export class BridgeClient {
     return r.skills;
   }
 
+  async readSkill(agent: string, scope: 'project' | 'global' = 'project', name = 'asa-run-job'): Promise<{ path?: string; content: string }> {
+    return this.request({ type: 'skill-read', agent, scope, name });
+  }
+
+  async writeSkill(agent: string, scope: 'project' | 'global', content: string, name = 'asa-run-job'): Promise<{ path: string }> {
+    return this.request({ type: 'skill-write', agent, scope, content, name });
+  }
+
   cancel(id: string) {
     this.ws?.send(JSON.stringify({ type: 'cancel', id }));
   }

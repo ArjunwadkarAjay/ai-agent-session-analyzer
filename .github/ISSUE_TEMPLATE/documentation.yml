@@ -1,0 +1,30 @@
+name: Documentation
+description: Report unclear, incomplete, or incorrect documentation.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [issue policy](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/blob/main/ISSUE_POLICY.md) and search existing issues first.
+  - type: input
+    id: location
+    attributes:
+      label: Page or file
+      description: Link the page or provide the repository path, if known.
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What needs improvement?
+      description: Explain what is unclear or incorrect and what a reader needs to know.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested correction
+      description: Share a proposed wording or fix if you have one.
+    validations:
+      required: false

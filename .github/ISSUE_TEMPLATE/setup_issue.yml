@@ -1,0 +1,47 @@
+name: Installation or setup
+description: Report a problem installing, starting, or connecting the app or bridge.
+title: "[Setup]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [issue policy](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/blob/main/ISSUE_POLICY.md) and search existing issues first. Remove credentials, tokens, private paths, and session content from any logs you share.
+  - type: textarea
+    id: system
+    attributes:
+      label: Environment
+      description: Include the relevant operating system and runtime versions.
+      value: |
+        - OS and version:
+        - Node.js version:
+        - pnpm version:
+        - Browser and version (if relevant):
+        - App version or commit:
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands and steps
+      description: List the exact commands or steps that led to the problem.
+      placeholder: |
+        1. Run ...
+        2. Open ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include the complete error message and explain what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Additional logs or context
+      description: Paste only relevant, redacted output. Do not include API keys, credentials, private prompts, or raw session data.
+    validations:
+      required: false

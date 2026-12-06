@@ -123,42 +123,48 @@ export function judgeLabel(model: string) {
 }
 
 export async function judgeSession(s: Session, onText?: (text: string) => void): Promise<EvalResult> {
-  const { text, model } = await complete(JUDGE_SYSTEM, judgePrompt(s, getMetrics(s)), { json: true, onText });
+  const custom = useStore.getState().settings.customMetrics;
+  const system = JUDGE_SYSTEM + (useStore.getState().settings.systemPrompts.judge ? `\n\nAdditional evaluator instructions:\n${useStore.getState().settings.systemPrompts.judge}` : '');
+  const { text, model } = await complete(system, judgePrompt(s, getMetrics(s), custom), { json: true, onText });
   return normalizeEval(extractJson(text), judgeLabel(model));
 }
 
 /** Run the same judge rubric through the connected local agent bridge. */
 export async function judgeSessionWithAgent(s: Session, agent: string, onUpdate?: (u: any) => void): Promise<EvalResult> {
   if (!bridge.connected) throw new Error('The local agent bridge is not connected.');
-  const r = await bridge.run(agent, `${JUDGE_SYSTEM}\n\nDo not modify any files; answer directly with JSON only.\n\n${judgePrompt(s, getMetrics(s))}`, onUpdate);
+  const settings = useStore.getState().settings;
+  const r = await bridge.run(agent, `${JUDGE_SYSTEM}\n\n${settings.systemPrompts.judge}\n\nDo not modify any files; answer directly with JSON only.\n\n${judgePrompt(s, getMetrics(s), settings.customMetrics)}`, onUpdate);
   return normalizeEval(extractJson(r.text), `${agent} (bridge)`);
 }
 
 export async function summarizeSession(s: Session, onText?: (text: string) => void): Promise<{ markdown: string; model: string }> {
-  const { text, model } = await complete(SUMMARY_SYSTEM, summaryPrompt(s), { onText });
+  const extra = useStore.getState().settings.systemPrompts.summary;
+  const { text, model } = await complete(SUMMARY_SYSTEM + (extra ? `\n\nAdditional instructions:\n${extra}` : ''), summaryPrompt(s), { onText });
   return { markdown: text, model };
 }
 
 export async function summarizeSessionWithAgent(s: Session, agent: string, onUpdate?: (u: any) => void): Promise<{ markdown: string; model: string }> {
   if (!bridge.connected) throw new Error('The local agent bridge is not connected.');
-  const r = await bridge.run(agent, `${SUMMARY_SYSTEM}\n\nDo not modify any files; answer directly.\n\n${summaryPrompt(s)}`, onUpdate);
+  const r = await bridge.run(agent, `${SUMMARY_SYSTEM}\n\n${useStore.getState().settings.systemPrompts.summary}\n\nDo not modify any files; answer directly.\n\n${summaryPrompt(s)}`, onUpdate);
   return { markdown: r.text, model: `${agent} (bridge)` };
 }
 
 export async function optimizeSession(s: Session, onText?: (text: string) => void): Promise<{ markdown: string; model: string }> {
-  const { text, model } = await complete(OPTIMIZE_SYSTEM, optimizePrompt(s, getMetrics(s)), { onText });
+  const extra = useStore.getState().settings.systemPrompts.optimize;
+  const { text, model } = await complete(OPTIMIZE_SYSTEM + (extra ? `\n\nAdditional instructions:\n${extra}` : ''), optimizePrompt(s, getMetrics(s)), { onText });
   return { markdown: text, model };
 }
 
 export async function optimizeSessionWithAgent(s: Session, agent: string, onUpdate?: (u: any) => void): Promise<{ markdown: string; model: string }> {
   if (!bridge.connected) throw new Error('The local agent bridge is not connected.');
-  const r = await bridge.run(agent, `${OPTIMIZE_SYSTEM}\n\nDo not modify any files; answer directly.\n\n${optimizePrompt(s, getMetrics(s))}`, onUpdate);
+  const r = await bridge.run(agent, `${OPTIMIZE_SYSTEM}\n\n${useStore.getState().settings.systemPrompts.optimize}\n\nDo not modify any files; answer directly.\n\n${optimizePrompt(s, getMetrics(s))}`, onUpdate);
   return { markdown: r.text, model: `${agent} (bridge)` };
 }
 
 export async function recommendSkills(sessions: Session[], onText?: (text: string) => void): Promise<{ skills: RecommendedSkill[]; notes?: string; model: string }> {
   const metrics = new Map(sessions.map((s) => [s.id, getMetrics(s)]));
   const agg = aggregate(sessions, metrics);
-  const { text, model } = await complete(RECOMMEND_SYSTEM, recommendPrompt(sessions, agg), { json: true, onText });
+  const extra = useStore.getState().settings.systemPrompts.recommend;
+  const { text, model } = await complete(RECOMMEND_SYSTEM + (extra ? `\n\nAdditional instructions:\n${extra}` : ''), recommendPrompt(sessions, agg), { json: true, onText });
   return { ...normalizeRecommendations(extractJson(text)), model };
 }
