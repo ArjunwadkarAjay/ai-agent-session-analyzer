@@ -61,7 +61,8 @@ test('get started → import sessions → inspect a session → export HTML/PDF 
   await page.keyboard.press('Escape');
 
   page.once('dialog', (d) => d.accept());
-  await page.goto('/#/sessions');
+  await page.goto('/#/settings');
+  await page.getByRole('tab', { name: 'Data & backup' }).click();
   await page.getByRole('button', { name: /Clear all local data/ }).click();
   await page.goto('/#/import');
   await page.locator('input[type=file]').setInputFiles({ name: 'shared.html', mimeType: 'text/html', buffer: Buffer.from(html) });
