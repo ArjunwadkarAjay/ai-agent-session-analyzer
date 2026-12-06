@@ -247,7 +247,7 @@ function recorder(agentId) {
 // Batch runs are owned by the bridge, not by a browser tab. Keep their
 // controller and result after a WebSocket disconnect so a page reload can
 // reconnect and recover the result instead of cancelling the ACP process.
-const jobRuns = new Map(); // job id → { state, ac, text?, stopReason?, error? }
+const jobRuns = new Map(); // job id → { state, ac, text?, liveOutput?, activity?, stopReason?, error? }
 const wss = new WebSocketServer({ host: '127.0.0.1', port: PORT, maxPayload: 64 * 1024 * 1024 });
 wss.on('connection', (ws, req) => {
   const origin = req.headers.origin ?? '';
@@ -291,7 +291,7 @@ wss.on('connection', (ws, req) => {
       const jobId = String(msg.jobId ?? '').replace(/:\d+$/, '');
       const run = jobRuns.get(jobId);
       if (!run) return send({ type: 'error', id: msg.id, message: 'Job is not known to this bridge.' });
-      send({ type: 'done', id: msg.id, jobId, state: run.state, text: run.text, stopReason: run.stopReason, message: run.error });
+      send({ type: 'done', id: msg.id, jobId, state: run.state, text: run.text, liveOutput: run.liveOutput, activity: run.activity, stopReason: run.stopReason, message: run.error });
       return;
     }
 
@@ -300,7 +300,7 @@ wss.on('connection', (ws, req) => {
       if (!agent) return send({ type: 'error', id: msg.id, message: `Unknown agent ${msg.agent}` });
       const ac = new AbortController();
       const jobId = String(msg.id).replace(/:\d+$/, '');
-      const run = { state: 'running', ac };
+      const run = { state: 'running', ac, liveOutput: '', activity: [] };
       jobRuns.set(jobId, run);
       const rec = recorder(agent.id);
       const startedAt = Date.now();
@@ -311,6 +311,9 @@ wss.on('connection', (ws, req) => {
           signal: ac.signal,
           onUpdate: (u) => {
             logUpdate(agent, msg.id, u);
+            if (u?.sessionUpdate === 'agent_message_chunk' && u.content?.type === 'text') run.liveOutput += u.content.text ?? '';
+            if (u?.sessionUpdate === 'agent_thought_chunk' && u.content?.type === 'text') run.activity = [...run.activity, `Thinking: ${u.content.text}`].slice(-80);
+            if (u?.sessionUpdate === 'tool_call' || u?.sessionUpdate === 'tool_call_update') run.activity = [...run.activity, `${u.sessionUpdate === 'tool_call' ? 'Tool' : 'Tool update'}: ${u.title ?? u.toolCall?.title ?? u.kind ?? 'working'}`].slice(-80);
             send({ type: 'update', id: msg.id, update: u });
           },
           onMessage: (dir, m) => rec?.write(JSON.stringify({ ts: new Date().toISOString(), dir, message: m }) + '\n'),

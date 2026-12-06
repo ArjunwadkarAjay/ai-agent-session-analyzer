@@ -63,9 +63,30 @@ describe('aggregate & evals', () => {
     const { sessions } = await parseAgentFiles('codex', loadDir('codex'));
     expect(judgePrompt(sessions[0])).toContain('[#');
   });
+  it('normalizes a single-session asa result envelope', () => {
+    const e = normalizeEval({
+      schema: 'asa.result/1',
+      results: {
+        session_1: {
+          overall: 75,
+          verdict: 'success',
+          summary: 'Completed',
+          criteria: [{ id: 'correctness', score: 4, rationale: 'Verified' }],
+          failureModes: [],
+        },
+      },
+    }, 'test');
+    expect(e.overall).toBe(75);
+    expect(e.verdict).toBe('success');
+    expect(e.criteria).toHaveLength(1);
+  });
   it('parses recommendation arrays as well as recommendation envelopes', () => {
     const raw = extractJson('```json\n[{"name":"run-tests","description":"Run tests","why":"Repeated","skillMd":"---\\nname: run-tests\\n---"}]\n```');
     expect(normalizeRecommendations(raw).skills[0].name).toBe('run-tests');
+  });
+  it('skips an earlier non-JSON fenced block when extracting ACP output', () => {
+    const raw = extractJson('I will inspect the sessions first.\n```text\nstatus: complete\n```\n```json\n{"skills":[],"notes":"done"}\n```');
+    expect(raw).toEqual({ skills: [], notes: 'done' });
   });
   it('applyWal is a no-op without a wal and flips journal mode', () => {
     const db = new Uint8Array(4096);

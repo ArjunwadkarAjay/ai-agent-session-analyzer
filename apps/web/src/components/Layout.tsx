@@ -29,8 +29,8 @@ const GROUPS: { key: string; items: NavItem[] }[] = [
   {
     key: 'nav.analyze',
     items: [
-      { to: '/lab', key: 'nav.lab', icon: FlaskConical, shortcut: 'l' },
-      { to: '/jobs', key: 'nav.jobs', icon: ListChecks },
+      { to: '/jobs', key: 'nav.lab', icon: FlaskConical, shortcut: 'l' },
+      { to: '/lab', key: 'nav.jobs', icon: Settings },
       { to: '/methodology', key: 'nav.methodology', icon: BookOpenText },
     ],
   },

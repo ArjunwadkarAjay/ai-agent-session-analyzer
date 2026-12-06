@@ -155,7 +155,7 @@ export default function SessionDetailPage() {
                 <DropdownMenuItem onSelect={() => useStore.getState().toggleCompare(session.id)}>
                   <GitCompare /> {inCompare ? t('detail.removeCompare') : t('detail.addCompare')}
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => nav(`/lab?job=judge&ids=${encodeURIComponent(session.id)}`)}>
+                <DropdownMenuItem onSelect={() => nav('/jobs')}>
                   <Terminal /> {t('detail.analyze')}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => download(`${fileSafe(session.title)}.asa.json`, JSON.stringify({ schema: SESSION_SCHEMA, sessions: [session] }, null, 1), 'application/json')}>

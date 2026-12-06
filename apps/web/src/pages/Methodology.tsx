@@ -86,8 +86,8 @@ export default function MethodologyPage() {
   const guide = [
     { icon: ArrowDownWideNarrow, title: t('methodology.g1'), d: t('methodology.g1d'), to: '/sessions' },
     { icon: Gauge, title: t('methodology.g2'), d: t('methodology.g2d') },
-    { icon: SearchCheck, title: t('methodology.g3'), d: t('methodology.g3d'), to: '/lab' },
-    { icon: Wand2, title: t('methodology.g4'), d: t('methodology.g4d'), to: '/lab?job=recommend-skills' },
+    { icon: SearchCheck, title: t('methodology.g3'), d: t('methodology.g3d'), to: '/jobs' },
+    { icon: Wand2, title: t('methodology.g4'), d: t('methodology.g4d'), to: '/jobs' },
   ];
   const bands = [
     { range: '75–100', label: t('methodology.bandGood'), v: 90 },

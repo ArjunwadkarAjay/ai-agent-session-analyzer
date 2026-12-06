@@ -57,7 +57,7 @@ export default function DashboardPage() {
         title={t('dashboard.title')}
         description={t('dashboard.desc', { sessions: agg.sessions, agents: Object.keys(agg.byAgent).length })}
         actions={
-          <Button onClick={() => nav('/lab?job=recommend-skills')}>
+          <Button onClick={() => nav('/jobs')}>
             <Lightbulb /> {t('dashboard.recommend')}
           </Button>
         }
@@ -215,7 +215,7 @@ export default function DashboardPage() {
             title={t('dashboard.candidates')}
             description={t('dashboard.candidatesDesc')}
             action={
-              <Button size="xs" variant="outline" onClick={() => nav('/lab?job=recommend-skills')}>
+              <Button size="xs" variant="outline" onClick={() => nav('/jobs')}>
                 <Terminal /> {t('dashboard.refine')}
               </Button>
             }

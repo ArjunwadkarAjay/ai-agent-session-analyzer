@@ -216,6 +216,7 @@ export function ApiKeyForm() {
           <option value="anthropic">Anthropic</option>
           <option value="openai">OpenAI</option>
           <option value="openrouter">OpenRouter</option>
+          <option value="gemini">Google Gemini</option>
         </NativeSelect>
         <Input value={settings.model} onChange={(e) => useStore.getState().setSettings({ model: e.target.value })} className="ltr h-9 font-mono text-xs" aria-label={t('lab.model')} />
       </div>

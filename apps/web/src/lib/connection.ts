@@ -81,7 +81,12 @@ export const useConnection = create<ConnState>((set, get) => ({
       const info = bridge.info;
       const current = get().agent;
       const agent = agents.find((a) => a.id === current && a.available) ? current : (agents.find((a) => a.available)?.id ?? current);
-      set({ status: 'connected', agents, agent, cwd: info?.cwd, home: info?.home, version: info?.version, skills: info?.skills, error: undefined });
+      // A successful bridge connection is the user's explicit choice of the
+      // local engine. Keep the run controls in sync even when this connection
+      // was restored from the pairing token on app startup (that path used to
+      // leave the persisted default engine set to `api`).
+      lsSet('asa-engine', 'bridge');
+      set({ engine: 'bridge', status: 'connected', agents, agent, cwd: info?.cwd, home: info?.home, version: info?.version, skills: info?.skills, error: undefined });
       bridge.onClose = () => {
         if (manualClose) return;
         set({ status: 'error', error: 'The bridge disconnected. Reconnecting…' });

@@ -149,7 +149,11 @@ async function streamApi(system: string, history: History, onText: (t: string) =
       throw e;
     }
   }
-  const url = settings.provider === 'openai' ? 'https://api.openai.com/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+  const url = settings.provider === 'openai'
+    ? 'https://api.openai.com/v1/chat/completions'
+    : settings.provider === 'gemini'
+      ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+      : 'https://openrouter.ai/api/v1/chat/completions';
   const res = await fetch(url, {
     method: 'POST',
     signal,

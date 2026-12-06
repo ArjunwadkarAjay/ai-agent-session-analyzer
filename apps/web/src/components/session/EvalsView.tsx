@@ -10,8 +10,8 @@ import { ScoreRing, scoreTone, useLabels } from '@/components/bits';
 import { Markdown } from '@/components/content';
 import { useStore } from '@/lib/store';
 import { useAiAvailability, useConnection } from '@/lib/connection';
-import { judgeSession, judgeSessionWithAgent, summarizeSession, optimizeSession, optimizeSessionWithAgent } from '@/lib/llm';
-import { redactSession } from '@asa/core';
+import { judgeSession, summarizeSession, optimizeSession } from '@/lib/llm';
+import { enqueueAgentJob } from '@/lib/jobs';
 import { useFormat } from '@/i18n';
 
 function EvidenceLinks({ ids, onOpen }: { ids?: string[]; onOpen: (id: string) => void }) {
@@ -107,7 +107,6 @@ function Header({ title, desc, children }: { title: string; desc: string; childr
 
 export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: string) => void }) {
   const { t } = useTranslation();
-  const L = useLabels();
   const nav = useNavigate();
   const apiKey = useStore((s) => s.apiKey);
   const ai = useAiAvailability();
@@ -129,16 +128,14 @@ export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: 
   const runWithAgent = async () => {
     if (!ai.bridgeReady) {
       useConnection.getState().setEngine(ai.apiReady ? 'api' : 'bridge');
-      nav(`/lab?job=judge&ids=${encodeURIComponent(session.id)}`);
+      nav(`/jobs`);
       return;
     }
     setBusy(true);
     try {
       const redact = useStore.getState().settings.redact;
-      const input = Object.values(redact).some(Boolean) ? redactSession(session, redact) : session;
-      const ev = await judgeSessionWithAgent(input, agent);
-      useStore.getState().addEval(session.id, ev);
-      toast.success(t('evals.verdictToast', { verdict: L.verdict(ev.verdict), score: ev.overall }));
+      const job = await enqueueAgentJob('judge', session, agent, redact);
+      if (job.state === 'done') toast.success(t('lab.complete'));
     } catch (e: any) {
       toast.error(t('evals.failed'), { description: e.message });
     } finally {
@@ -203,16 +200,14 @@ export function InsightsView({ session }: { session: Session }) {
   const runWithAgent = async () => {
     if (!ai.bridgeReady) {
       useConnection.getState().setEngine(ai.apiReady ? 'api' : 'bridge');
-      nav(`/lab?job=optimize&ids=${encodeURIComponent(session.id)}`);
+      nav(`/jobs`);
       return;
     }
     setBusy('agent');
     try {
       const redact = useStore.getState().settings.redact;
-      const input = Object.values(redact).some(Boolean) ? redactSession(session, redact) : session;
-      const r = await optimizeSessionWithAgent(input, agent);
-      useStore.getState().addInsight(session.id, { id: `ins_${Date.now()}`, createdAt: Date.now(), source: r.model, kind: 'Optimization', markdown: r.markdown });
-      toast.success(t('insights.saved', { defaultValue: 'Insight added to this session.' }));
+      const job = await enqueueAgentJob('optimize', session, agent, redact);
+      if (job.state === 'done') toast.success(t('lab.complete'));
     } catch (e: any) {
       toast.error(t('insights.failed'), { description: e.message });
     } finally {

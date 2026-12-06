@@ -179,6 +179,12 @@ Find repeated workflows, recurring corrections, repeated failures and project co
 Return ONLY JSON: {"skills":[{"name":"kebab-case","description":"when to use (<=200 chars)","why":"evidence across sessions","sessions":["session ids"],"skillMd":"full SKILL.md content"}],"notes":"markdown with other optimisation advice"}.
 Recommend 3-8 high-value skills; do not recommend generic skills the agent already handles well.`;
 
+/** Extra framing used when a local ACP agent is asked to answer inline. */
+export const RECOMMEND_ACP_OUTPUT = `This is an inline ACP request. Do not create or modify files and do not describe your work.
+Reply with exactly one valid JSON object (no Markdown fences, no prose, no status messages) in this shape:
+{"skills":[{"name":"kebab-case","description":"when to use (<=200 chars)","why":"evidence across sessions","sessions":["session ids"],"skillMd":"complete SKILL.md content"}],"notes":"markdown with other optimisation advice"}
+The response must start with { and end with }. If there are no defensible recommendations, return {"skills":[],"notes":"..."}.`;
+
 export function recommendPrompt(sessions: Session[], agg: Aggregate, perSession = 12_000): string {
   const parts = sessions.slice(0, 40).map((s) => `### Session ${s.id} – ${s.title} (${agentName(s.agent)}, project ${s.meta.project ?? '-'})\n${transcriptForLlm(s, perSession)}`);
   return `## Heuristic patterns mined across ${agg.sessions} sessions
@@ -190,33 +196,37 @@ ${parts.join('\n\n')}`;
 
 /** Parse a JSON value out of an LLM response (tolerates fences and surrounding prose). */
 export function extractJson(text: string): any {
-  const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-  const candidate = fence ? fence[1] : text;
-  const starts = [...candidate].flatMap((ch, i) => (ch === '{' || ch === '[' ? [i] : []));
-  for (const start of starts) {
-    // Find the matching closing delimiter while respecting quoted strings. This
-    // avoids truncating skillMd content containing braces or brackets, and lets
-    // us skip markdown links that happen to precede the JSON response.
-    const open = candidate[start];
-    const close = open === '{' ? '}' : ']';
-    let depth = 0;
-    let quoted = false;
-    let escaped = false;
-    for (let i = start; i < candidate.length; i++) {
-      const ch = candidate[i];
-      if (quoted) {
-        if (escaped) escaped = false;
-        else if (ch === '\\') escaped = true;
-        else if (ch === '"') quoted = false;
-        continue;
-      }
-      if (ch === '"') quoted = true;
-      else if (ch === open) depth++;
-      else if (ch === close && --depth === 0) {
-        try {
-          return JSON.parse(candidate.slice(start, i + 1));
-        } catch {
-          break;
+  // Try every fenced block as well as the complete response. Agents sometimes
+  // emit a non-JSON example/status block before the actual JSON answer.
+  const candidates = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((m) => m[1]);
+  candidates.push(text);
+  for (const candidate of candidates) {
+    const starts = [...candidate].flatMap((ch, i) => (ch === '{' || ch === '[' ? [i] : []));
+    for (const start of starts) {
+      // Find the matching closing delimiter while respecting quoted strings. This
+      // avoids truncating skillMd content containing braces or brackets, and lets
+      // us skip markdown links that happen to precede the JSON response.
+      const open = candidate[start];
+      const close = open === '{' ? '}' : ']';
+      let depth = 0;
+      let quoted = false;
+      let escaped = false;
+      for (let i = start; i < candidate.length; i++) {
+        const ch = candidate[i];
+        if (quoted) {
+          if (escaped) escaped = false;
+          else if (ch === '\\') escaped = true;
+          else if (ch === '"') quoted = false;
+          continue;
+        }
+        if (ch === '"') quoted = true;
+        else if (ch === open) depth++;
+        else if (ch === close && --depth === 0) {
+          try {
+            return JSON.parse(candidate.slice(start, i + 1));
+          } catch {
+            break;
+          }
         }
       }
     }
@@ -226,31 +236,49 @@ export function extractJson(text: string): any {
 
 export function normalizeEval(raw: any, judge: string): EvalResult {
   if (!raw || typeof raw !== 'object') throw new Error('Eval result is not an object');
-  const criteria = (Array.isArray(raw.criteria) ? raw.criteria : []).map((c: any) => ({
+  // ACP agents can return a per-session evaluation directly or the complete
+  // asa.result envelope. Unwrap the common envelope shapes before normalizing.
+  let value = raw;
+  for (let depth = 0; depth < 3 && !Array.isArray(value.criteria); depth++) {
+    const nested = value.result ?? value.evaluation ?? value.eval ?? value.output ?? value.data;
+    if (nested && typeof nested === 'object') {
+      value = nested;
+      continue;
+    }
+    if (value.results && typeof value.results === 'object') {
+      const first = Object.values(value.results).find((candidate: any) => candidate && typeof candidate === 'object');
+      if (first) {
+        value = first;
+        continue;
+      }
+    }
+    break;
+  }
+  const criteria = (Array.isArray(value.criteria) ? value.criteria : []).map((c: any) => ({
     id: String(c.id ?? c.name ?? 'criterion'),
     score: Math.max(1, Math.min(5, Math.round(Number(c.score) || 1))),
     rationale: String(c.rationale ?? c.reason ?? ''),
     evidence: Array.isArray(c.evidence) ? c.evidence.map(String) : undefined,
   }));
-  let overall = Number(raw.overall);
+  let overall = Number(value.overall ?? value.score);
   if (!isFinite(overall)) overall = criteria.length ? (criteria.reduce((s: number, c: any) => s + c.score, 0) / criteria.length - 1) * 25 : 0;
   else if (overall > 0 && overall <= 5 && criteria.length) overall = (overall - 1) * 25; // judge answered on the 1-5 scale
-  const verdict = ['success', 'partial', 'failure', 'unknown'].includes(raw.verdict) ? raw.verdict : 'unknown';
+  const verdict = ['success', 'partial', 'failure', 'unknown'].includes(value.verdict) ? value.verdict : 'unknown';
   return {
     id: `eval_${Date.now().toString(36)}`,
     createdAt: Date.now(),
     judge,
     overall: Math.max(0, Math.min(100, Math.round(overall))),
     verdict,
-    summary: String(raw.summary ?? ''),
+    summary: String(value.summary ?? value.rationale ?? ''),
     criteria,
-    failureModes: (Array.isArray(raw.failureModes) ? raw.failureModes : []).map((f: any) => ({
+    failureModes: (Array.isArray(value.failureModes) ? value.failureModes : []).map((f: any) => ({
       label: String(f.label ?? f),
       severity: ['low', 'medium', 'high'].includes(f.severity) ? f.severity : 'medium',
       evidence: Array.isArray(f.evidence) ? f.evidence.map(String) : undefined,
       note: f.note ? String(f.note) : undefined,
     })),
-    suggestions: Array.isArray(raw.suggestions) ? raw.suggestions.map(String) : undefined,
+    suggestions: Array.isArray(value.suggestions) ? value.suggestions.map(String) : undefined,
   };
 }
 

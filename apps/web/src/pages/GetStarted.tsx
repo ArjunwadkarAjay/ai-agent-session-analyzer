@@ -10,7 +10,7 @@ export default function GetStartedPage() {
   const steps = [
     { icon: FolderOpen, title: t('start.step1'), desc: t('start.step1Desc'), to: '/sources' },
     { icon: ListTree, title: t('start.step2'), desc: t('start.step2Desc'), to: '/sessions' },
-    { icon: FlaskConical, title: t('start.step3'), desc: t('start.step3Desc'), to: '/lab' },
+    { icon: FlaskConical, title: t('start.step3'), desc: t('start.step3Desc'), to: '/jobs' },
   ];
   return (
     <div className="mx-auto max-w-4xl py-6 sm:py-12">

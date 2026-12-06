@@ -23,7 +23,7 @@ import { bridge } from './bridge';
  * Direct-from-browser LLM calls with the user's own key ("bring your own key").
  * The key never leaves the browser except to the provider's API.
  */
-export async function complete(system: string, user: string, opts: { json?: boolean } = {}): Promise<{ text: string; model: string }> {
+export async function complete(system: string, user: string, opts: { json?: boolean; onText?: (text: string) => void } = {}): Promise<{ text: string; model: string }> {
   const { apiKey, settings } = useStore.getState();
   if (!apiKey) throw new Error('No API key configured. Add one in Agent Lab → Connection, or use the file bridge / local bridge.');
   const provider: LlmProvider = settings.provider;
@@ -42,6 +42,7 @@ export async function complete(system: string, user: string, opts: { json?: bool
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
       } as any);
+      stream.on('text', (text: string) => opts.onText?.(text));
       const msg: any = await stream.finalMessage();
       if (msg.stop_reason === 'refusal') throw new Error(`The model declined this request${msg.stop_details?.category ? ` (${msg.stop_details.category})` : ''}.`);
       const text = (msg.content as any[])
@@ -57,8 +58,12 @@ export async function complete(system: string, user: string, opts: { json?: bool
     }
   }
 
-  // OpenAI-compatible chat completions (OpenAI, OpenRouter)
-  const url = provider === 'openai' ? 'https://api.openai.com/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
+  // OpenAI-compatible chat completions (OpenAI, OpenRouter, Google Gemini)
+  const url = provider === 'openai'
+    ? 'https://api.openai.com/v1/chat/completions'
+    : provider === 'gemini'
+      ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+      : 'https://openrouter.ai/api/v1/chat/completions';
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}`, ...(provider === 'openrouter' ? { 'X-Title': 'Agent Session Analyzer' } : {}) },
@@ -69,11 +74,47 @@ export async function complete(system: string, user: string, opts: { json?: bool
         { role: 'user', content: user },
       ],
       ...(opts.json ? { response_format: { type: 'json_object' } } : {}),
+      stream: true,
     }),
   });
   if (!res.ok) throw new Error(`${provider} API error ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const data = await res.json();
-  return { text: data.choices?.[0]?.message?.content ?? '', model: data.model ?? model };
+  if (!res.body) {
+    const data = await res.json();
+    const text = data.choices?.[0]?.message?.content ?? '';
+    opts.onText?.(text);
+    return { text, model: data.model ?? model };
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let text = '';
+  let responseModel = model;
+  const consume = (line: string) => {
+    if (!line.startsWith('data:')) return;
+    const raw = line.slice(5).trim();
+    if (!raw || raw === '[DONE]') return;
+    try {
+      const chunk = JSON.parse(raw);
+      responseModel = chunk.model ?? responseModel;
+      const delta = chunk.choices?.[0]?.delta?.content;
+      if (typeof delta === 'string') {
+        text += delta;
+        opts.onText?.(delta);
+      }
+    } catch {
+      // Ignore incomplete/non-JSON SSE lines; the provider will send the next chunk.
+    }
+  };
+  while (true) {
+    const { value, done } = await reader.read();
+    buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop() ?? '';
+    lines.forEach(consume);
+    if (done) break;
+  }
+  consume(buffer);
+  return { text, model: responseModel };
 }
 
 export function judgeLabel(model: string) {
@@ -81,8 +122,8 @@ export function judgeLabel(model: string) {
   return `${provider}:${model}`;
 }
 
-export async function judgeSession(s: Session): Promise<EvalResult> {
-  const { text, model } = await complete(JUDGE_SYSTEM, judgePrompt(s, getMetrics(s)), { json: true });
+export async function judgeSession(s: Session, onText?: (text: string) => void): Promise<EvalResult> {
+  const { text, model } = await complete(JUDGE_SYSTEM, judgePrompt(s, getMetrics(s)), { json: true, onText });
   return normalizeEval(extractJson(text), judgeLabel(model));
 }
 
@@ -93,8 +134,8 @@ export async function judgeSessionWithAgent(s: Session, agent: string, onUpdate?
   return normalizeEval(extractJson(r.text), `${agent} (bridge)`);
 }
 
-export async function summarizeSession(s: Session): Promise<{ markdown: string; model: string }> {
-  const { text, model } = await complete(SUMMARY_SYSTEM, summaryPrompt(s));
+export async function summarizeSession(s: Session, onText?: (text: string) => void): Promise<{ markdown: string; model: string }> {
+  const { text, model } = await complete(SUMMARY_SYSTEM, summaryPrompt(s), { onText });
   return { markdown: text, model };
 }
 
@@ -104,8 +145,8 @@ export async function summarizeSessionWithAgent(s: Session, agent: string, onUpd
   return { markdown: r.text, model: `${agent} (bridge)` };
 }
 
-export async function optimizeSession(s: Session): Promise<{ markdown: string; model: string }> {
-  const { text, model } = await complete(OPTIMIZE_SYSTEM, optimizePrompt(s, getMetrics(s)));
+export async function optimizeSession(s: Session, onText?: (text: string) => void): Promise<{ markdown: string; model: string }> {
+  const { text, model } = await complete(OPTIMIZE_SYSTEM, optimizePrompt(s, getMetrics(s)), { onText });
   return { markdown: text, model };
 }
 
@@ -115,9 +156,9 @@ export async function optimizeSessionWithAgent(s: Session, agent: string, onUpda
   return { markdown: r.text, model: `${agent} (bridge)` };
 }
 
-export async function recommendSkills(sessions: Session[]): Promise<{ skills: RecommendedSkill[]; notes?: string; model: string }> {
+export async function recommendSkills(sessions: Session[], onText?: (text: string) => void): Promise<{ skills: RecommendedSkill[]; notes?: string; model: string }> {
   const metrics = new Map(sessions.map((s) => [s.id, getMetrics(s)]));
   const agg = aggregate(sessions, metrics);
-  const { text, model } = await complete(RECOMMEND_SYSTEM, recommendPrompt(sessions, agg), { json: true });
+  const { text, model } = await complete(RECOMMEND_SYSTEM, recommendPrompt(sessions, agg), { json: true, onText });
   return { ...normalizeRecommendations(extractJson(text)), model };
 }

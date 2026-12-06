@@ -8,6 +8,7 @@ import {
   OPTIMIZE_SYSTEM,
   optimizePrompt,
   RECOMMEND_SYSTEM,
+  RECOMMEND_ACP_OUTPUT,
   recommendPrompt,
   EVAL_JSON_SCHEMA,
   aggregate,
@@ -40,6 +41,10 @@ export interface JobRecord {
   agent?: string;
   skills?: RecommendedSkill[];
   notes?: string;
+  /** ACP output captured while the selected job is running. */
+  liveOutput?: string;
+  /** Human-readable ACP activity (thinking/tool calls) for progress visibility. */
+  activity?: string[];
 }
 
 export const JOB_LABEL: Record<JobType, string> = {
@@ -235,27 +240,45 @@ async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session
     await saveJob(cancelled);
     return cancelled;
   }
-  const running = { ...job, state: 'running' as const, agent, message: 'Agent working' };
+  const running = { ...job, state: 'running' as const, agent, message: 'Agent working', liveOutput: '', activity: [] as string[] };
   await saveJob(running);
+  let persistChain: Promise<void> = Promise.resolve();
   try {
     if (!bridge.connected) throw new Error('The bridge disconnected before the job started.');
     const input = sessions.map((s) => (Object.values(redact).some(Boolean) ? redactSession(s, redact) : s));
     const prompts = promptsFor(job.type, input);
     const results: Record<string, any> = {};
     let recResult: any;
+    let liveOutput = '';
+    let activity: string[] = [];
+    let lastPersist = 0;
     for (let i = 0; i < prompts.length; i++) {
       const p = prompts[i];
       await saveJob({ ...running, message: `Agent working (${i + 1}/${prompts.length})` });
-      const fullPrompt = `${systemFor(job.type)}\n\nDo not modify any files; answer directly.\n\n${p.text}`;
+      const outputInstructions = job.type === 'recommend-skills' ? RECOMMEND_ACP_OUTPUT : 'Do not modify any files; answer directly.';
+      const fullPrompt = `${systemFor(job.type)}\n\n${outputInstructions}\n\n${p.text}`;
       const requestId = `${job.id}:${i}`;
       bridgeRequestIds.set(job.id, requestId);
-      const r = await bridge.run(agent, fullPrompt, undefined, requestId);
+      const r = await bridge.run(agent, fullPrompt, (u) => {
+        const kind = u?.sessionUpdate;
+        if (kind === 'agent_message_chunk' && u.content?.type === 'text') liveOutput += u.content.text ?? '';
+        if (kind === 'agent_thought_chunk' && u.content?.type === 'text') activity = [...activity, `Thinking: ${u.content.text}`].slice(-80);
+        if (kind === 'tool_call' || kind === 'tool_call_update') activity = [...activity, `${kind === 'tool_call' ? 'Tool' : 'Tool update'}: ${u.title ?? u.toolCall?.title ?? u.kind ?? 'working'}`].slice(-80);
+        const now = Date.now();
+        if (now - lastPersist > 250) {
+          lastPersist = now;
+          const snapshot = { ...running, message: `Agent working (${i + 1}/${prompts.length})`, liveOutput, activity };
+          persistChain = persistChain.then(() => saveJob(snapshot));
+        }
+      }, requestId);
       bridgeRequestIds.delete(job.id);
       if (job.type === 'recommend-skills') recResult = extractJson(r.text);
       else results[p.sessionId!] = job.type === 'judge' ? extractJson(r.text) : { markdown: r.text };
     }
-    return await applyResult({ ...running, message: undefined }, { agent: `${agent} (bridge)`, results, result: recResult });
+    await persistChain;
+    return await applyResult({ ...running, message: undefined, liveOutput, activity }, { agent: `${agent} (bridge)`, results, result: recResult });
   } catch (e: any) {
+    await persistChain;
     bridgeRequestIds.delete(job.id);
     if (cancelledBridgeJobs.delete(job.id)) {
       const cancelled = { ...running, state: 'cancelled' as const, finishedAt: Date.now(), message: 'Cancelled' };
@@ -277,6 +300,19 @@ export function enqueueBridgeJob(job: JobRecord, agent: string, sessions: Sessio
   return task;
 }
 
+/** Create and queue a bridge job for actions started from a session view. */
+export function enqueueAgentJob(type: JobType, session: Session, agent: string, redact: RedactOptions): Promise<JobRecord> {
+  const job: JobRecord = {
+    id: newJobId(type),
+    type,
+    createdAt: Date.now(),
+    sessionIds: [session.id],
+    runner: 'bridge',
+    state: 'waiting',
+  };
+  return enqueueBridgeJob(job, agent, [session], redact);
+}
+
 export async function cancelBridgeJob(id: string): Promise<JobRecord | null> {
   const jobs = await loadJobs();
   const job = jobs.find((j) => j.id === id);
@@ -295,11 +331,11 @@ export async function cancelBridgeJob(id: string): Promise<JobRecord | null> {
 export async function pollBridgeJob(job: JobRecord): Promise<JobRecord> {
   try {
     const status = await bridge.request({ type: 'job-status', jobId: job.id });
-    if (status.state === 'running') return { ...job, state: 'running', message: 'Agent working' };
-    if (status.state === 'error') return { ...job, state: 'error', finishedAt: Date.now(), message: status.message ?? 'Agent job failed' };
+    if (status.state === 'running') return { ...job, state: 'running', message: 'Agent working', liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity };
+    if (status.state === 'error') return { ...job, state: 'error', finishedAt: Date.now(), message: status.message ?? 'Agent job failed', liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity };
     if (status.state === 'done' && typeof status.text === 'string') {
       const result = extractJson(status.text);
-      return await applyResult({ ...job, state: 'running' }, { agent: `${job.agent ?? 'agent'} (bridge)`, result });
+      return await applyResult({ ...job, state: 'running', liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity }, { agent: `${job.agent ?? 'agent'} (bridge)`, result });
     }
   } catch {
     // The bridge may still be reconnecting, or the job may not have started.

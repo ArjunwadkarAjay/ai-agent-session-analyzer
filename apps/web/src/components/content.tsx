@@ -2,7 +2,7 @@ import * as React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { diffLines } from 'diff';
-import { Copy, Check, WrapText } from 'lucide-react';
+import { Copy, Check, WrapText, WandSparkles } from 'lucide-react';
 import type { FileDiff } from '@asa/core';
 import { cn, copyText } from '@/lib/utils';
 import { Tip } from './ui/overlay';
@@ -64,7 +64,10 @@ function highlightJson(json: string): React.ReactNode[] {
 export function CodeBlock({ value, language, className, maxHeight = 420, title, wrapDefault = true }: { value: unknown; language?: 'json' | 'text' | 'shell'; className?: string; maxHeight?: number; title?: React.ReactNode; wrapDefault?: boolean }) {
   const [wrap, setWrap] = React.useState(wrapDefault);
   const [full, setFull] = React.useState(false);
-  const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2) ?? '';
+  const [formatted, setFormatted] = React.useState(true);
+  const rawText = typeof value === 'string' ? value : JSON.stringify(value, null, 2) ?? '';
+  const prettyText = language === 'json' && typeof value === 'string' ? formatJson(rawText) : rawText;
+  const text = language === 'json' && formatted ? prettyText : rawText;
   const isJson = language === 'json' || (language == null && typeof value !== 'string');
   const LIMIT = 60_000;
   const shown = full ? text : text.slice(0, LIMIT);
@@ -73,6 +76,11 @@ export function CodeBlock({ value, language, className, maxHeight = 420, title, 
       <div className="flex items-center justify-between gap-2 border-b border-border/70 px-2.5 py-1">
         <span className="truncate text-[11px] font-medium text-muted-foreground">{title ?? (isJson ? 'JSON' : 'text')}</span>
         <div className="flex items-center gap-0.5">
+          {isJson && <Tip content="Prettify JSON">
+            <button type="button" onClick={() => setFormatted(true)} className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted" aria-label="Prettify JSON">
+              <WandSparkles className="size-3.5" />
+            </button>
+          </Tip>}
           <Tip content={wrap ? 'No wrap' : 'Wrap lines'}>
             <button type="button" onClick={() => setWrap(!wrap)} className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted" aria-label="toggle wrap">
               <WrapText className="size-3.5" />
@@ -91,6 +99,23 @@ export function CodeBlock({ value, language, className, maxHeight = 420, title, 
       </pre>
     </div>
   );
+}
+
+function formatJson(value: string) {
+  const candidates = [value.trim()];
+  const fenced = value.match(/```(?:json)?\s*([\s\S]*?)```/i)?.[1];
+  if (fenced) candidates.push(fenced.trim());
+  const start = value.search(/[\[{]/);
+  const end = Math.max(value.lastIndexOf('}'), value.lastIndexOf(']'));
+  if (start >= 0 && end > start) candidates.push(value.slice(start, end + 1));
+  for (const candidate of candidates) {
+    try {
+      return JSON.stringify(JSON.parse(candidate), null, 2);
+    } catch {
+      // Keep trying common model-output wrappers before falling back to raw text.
+    }
+  }
+  return value;
 }
 
 export function DiffView({ diff }: { diff: FileDiff }) {

@@ -37,7 +37,7 @@ export interface SourceRecord {
   needsPermission?: boolean;
 }
 
-export type LlmProvider = 'anthropic' | 'openai' | 'openrouter';
+export type LlmProvider = 'anthropic' | 'openai' | 'openrouter' | 'gemini';
 
 export interface Settings {
   weights: ScoreWeights;
@@ -56,6 +56,7 @@ export const DEFAULT_MODELS: Record<LlmProvider, string> = {
   anthropic: 'claude-opus-5-5',
   openai: 'gpt-5.1',
   openrouter: 'anthropic/claude-sonnet-5.5',
+  gemini: 'gemini-4-hydrogen',
 };
 
 const defaultSettings: Settings = {

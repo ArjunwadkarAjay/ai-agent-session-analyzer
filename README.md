@@ -18,7 +18,7 @@ Inspect AI coding-agent session traces in a web UI, ask an in-app AI assistant a
 | **Compare** | Put 2–4 sessions side by side: a delta table, a radar chart of the score profile, and aligned tool-call sequences. |
 | **Dashboard** | Cross-session trends, tool-kind mix, error-prone tools, repeated workflows and heuristic skill candidates. |
 | **LLM-as-a-judge** | A 7-criterion rubric plus a failure-mode taxonomy based on TRAIL, SWE-Compass and SWE-EVO. Every rationale cites event ids, and you can click them to jump to the evidence. |
-| **AI assistant** | An MLflow-style chat panel on the right (⌘J). It sees the session, selection or dashboard on screen, streams answers, and cites events; click a citation to jump to that span. It answers with your API key (Anthropic, OpenAI, OpenRouter) or with your own coding agent through the local bridge. |
+| **AI assistant** | An MLflow-style chat panel on the right (⌘J). It sees the session, selection or dashboard on screen, streams answers, and cites events; click a citation to jump to that span. It answers with your API key (Anthropic, OpenAI, OpenRouter or Google Gemini) or with your own coding agent through the local bridge. |
 | **Agent Lab** | Batch analyses in three steps: install the analysis skills with `npx skills`, connect an analyst (local agent or API key), then run judge, summarize, optimize or recommend-skills over many sessions. A file hand-off mode is available for setups without the bridge. |
 | **Export & share** | Self-contained **HTML** report (re-importable), **PDF**, lossless **JSON**, and **OTLP** (GenAI semantic conventions, for Phoenix, MLflow or Langfuse), with optional redaction. A **QR code** carries a quick *summary* by e-mail. Clicking it shares the full HTML file through the OS share sheet. |
 | **Import** | Drop exported `.html`, `.asa.json` or OTLP files, or raw agent logs, to view them. |
@@ -92,7 +92,7 @@ Options: `--cwd <dir>`, `--port <n>`, `--app <url>` (when you host the app elsew
 
 ### 3. Or use an API key
 
-Paste an Anthropic, OpenAI or OpenRouter key in the assistant panel or in Agent Lab. The key is sent only to that provider. It is kept in memory, or in IndexedDB if you opt in.
+Paste an Anthropic, OpenAI, OpenRouter or Google AI Studio Gemini key in the assistant panel or in Agent Lab. The key is sent only to that provider. It is kept in memory, or in IndexedDB if you opt in. For Gemini, choose `Google Gemini`, use a model such as `gemini-4-hydrogen`, and paste a key created in [Google AI Studio](https://aistudio.google.com/apikey).
 
 **No bridge?** Agent Lab's *Advanced* section writes jobs to `.asa/jobs/<id>/` in a folder you pick, and shows a command to run your agent there (for example `claude -p "/asa-run-job <id>"`). The app picks up `output/result.json` automatically.
 
