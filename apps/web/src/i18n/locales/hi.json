@@ -400,7 +400,8 @@
       "instruction_following": "निर्देशों का पालन",
       "tool_use": "टूल उपयोग",
       "safety": "सुरक्षा",
-      "communication": "संवाद"
+      "communication": "संवाद",
+      "developer_proficiency": "डेवलपर की दक्षता"
     },
     "severity": {
       "low": "कम",

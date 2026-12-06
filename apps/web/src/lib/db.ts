@@ -10,12 +10,43 @@ export interface StoredSession {
   sourceId: string;
 }
 
+export interface IndexedDbBackup {
+  sessions: [string, StoredSession][];
+  kv: [string, unknown][];
+}
+
 export async function loadAllSessions(): Promise<StoredSession[]> {
   try {
     return (await entries<string, StoredSession>(sessionsStore)).map(([, v]) => v);
   } catch {
     return [];
   }
+}
+
+/** Portable snapshot of both application IndexedDB object stores. */
+export async function exportIndexedDb(): Promise<IndexedDbBackup> {
+  const storedSessions = await entries<string, StoredSession>(sessionsStore);
+  const storedKv = await entries<string, unknown>(kvStore);
+  return {
+    sessions: storedSessions,
+    // API keys and directory handles are deliberately not portable backup data.
+    kv: storedKv.filter(([key]) => key !== 'apiKey' && key !== 'workspace'),
+  };
+}
+
+/** Replace the portable portions of IndexedDB with a backup snapshot. */
+export async function importIndexedDb(data: unknown) {
+  const value = data as Partial<IndexedDbBackup> | null;
+  if (!value || !Array.isArray(value.sessions) || !Array.isArray(value.kv)) return;
+  const [apiKey, workspace] = await Promise.all([kvGet<string>('apiKey'), kvGet<FileSystemDirectoryHandle>('workspace')]);
+  await clear(sessionsStore);
+  await clear(kvStore);
+  const sessions = value.sessions.filter(([key, item]) => typeof key === 'string' && item?.session?.id && item.session.events && item.session.meta);
+  const kv = value.kv.filter(([key]) => typeof key === 'string' && key !== 'apiKey' && key !== 'workspace');
+  if (sessions.length) await setMany(sessions, sessionsStore);
+  if (kv.length) await setMany(kv, kvStore);
+  if (apiKey) await kvSet('apiKey', apiKey);
+  if (workspace) await kvSet('workspace', workspace);
 }
 
 export async function saveSessions(items: StoredSession[]) {
@@ -59,6 +90,14 @@ export async function kvDel(key: string) {
     await del(key, kvStore);
   } catch {
     /* ignore */
+  }
+}
+
+export async function kvEntries<T>(prefix = ''): Promise<[string, T][]> {
+  try {
+    return (await entries<string, T>(kvStore)).filter(([key]) => key.startsWith(prefix));
+  } catch {
+    return [];
   }
 }
 

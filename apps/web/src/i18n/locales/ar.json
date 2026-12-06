@@ -416,7 +416,8 @@
       "instruction_following": "اتباع التعليمات",
       "tool_use": "استخدام الأدوات",
       "safety": "الأمان",
-      "communication": "التواصل"
+      "communication": "التواصل",
+      "developer_proficiency": "كفاءة المطوّر"
     },
     "severity": {
       "low": "منخفضة",

@@ -400,7 +400,8 @@
       "instruction_following": "指令遵循",
       "tool_use": "工具使用",
       "safety": "安全性",
-      "communication": "沟通"
+      "communication": "沟通",
+      "developer_proficiency": "开发者熟练度"
     },
     "severity": {
       "low": "低",

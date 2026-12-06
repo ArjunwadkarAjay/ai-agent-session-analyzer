@@ -400,7 +400,8 @@
       "instruction_following": "নির্দেশনা মানা",
       "tool_use": "টুল ব্যবহার",
       "safety": "নিরাপত্তা",
-      "communication": "যোগাযোগ"
+      "communication": "যোগাযোগ",
+      "developer_proficiency": "ডেভেলপারের দক্ষতা"
     },
     "severity": {
       "low": "কম",

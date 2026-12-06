@@ -400,7 +400,8 @@
       "instruction_following": "Befolgung von Anweisungen",
       "tool_use": "Tool-Nutzung",
       "safety": "Sicherheit",
-      "communication": "Kommunikation"
+      "communication": "Kommunikation",
+      "developer_proficiency": "Kompetenz des Entwicklers"
     },
     "severity": {
       "low": "niedrig",

@@ -6,7 +6,7 @@ import { transcriptForLlm, aggregate, redactSession, type Session } from '@asa/c
 import { useStore, getMetrics } from './store';
 import { useConnection } from './connection';
 import { bridge } from './bridge';
-import { kvGet, kvSet, lsGet, lsSet } from './db';
+import { kvDel, kvEntries, kvGet, kvSet, lsGet, lsSet } from './db';
 
 /**
  * In-app AI assistant (MLflow-style side panel). Pages publish what is on screen as the
@@ -29,6 +29,12 @@ export interface ChatMessage {
 interface Thread {
   key: string;
   messages: ChatMessage[];
+}
+
+export interface AssistantBackup {
+  threads: Record<string, ChatMessage[]>;
+  open: boolean;
+  width: number;
 }
 
 interface AssistantState {
@@ -233,6 +239,31 @@ function persist(t: Thread) {
     `chat:${t.key}`,
     t.messages.filter((m) => m.status !== 'streaming').slice(-60),
   );
+}
+
+export async function exportAssistantData(): Promise<AssistantBackup> {
+  const rows = await kvEntries<ChatMessage[]>('chat:');
+  return {
+    threads: Object.fromEntries(rows),
+    open: lsGet('asa-assistant-open', false),
+    width: lsGet('asa-assistant-width', 400),
+  };
+}
+
+export async function importAssistantData(data: unknown) {
+  const value = data as Partial<AssistantBackup> | null;
+  if (!value || !value.threads || typeof value.threads !== 'object') return;
+  const existing = await kvEntries<ChatMessage[]>('chat:');
+  const nextKeys = new Set(Object.keys(value.threads));
+  for (const [key] of existing) if (!nextKeys.has(key)) await kvDel(key);
+  for (const [key, messages] of Object.entries(value.threads)) {
+    if (Array.isArray(messages)) await kvSet(key, messages);
+  }
+  if (typeof value.open === 'boolean') lsSet('asa-assistant-open', value.open);
+  if (typeof value.width === 'number') lsSet('asa-assistant-width', value.width);
+  const current = useAssistant.getState().thread;
+  const messages = current.key && value.threads[current.key];
+  if (messages) useAssistant.setState({ thread: { key: current.key, messages } });
 }
 
 export const useAssistant = create<AssistantState>((set, get) => {

@@ -400,7 +400,8 @@
       "instruction_following": "지시 준수",
       "tool_use": "도구 사용",
       "safety": "안전",
-      "communication": "커뮤니케이션"
+      "communication": "커뮤니케이션",
+      "developer_proficiency": "개발자 숙련도"
     },
     "severity": {
       "low": "낮음",

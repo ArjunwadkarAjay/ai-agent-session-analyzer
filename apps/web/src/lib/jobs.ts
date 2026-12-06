@@ -178,6 +178,10 @@ export async function saveJob(job: JobRecord) {
   await kvSet('jobs', jobs.slice(0, 50));
 }
 
+export async function restoreJobs(jobs: JobRecord[]) {
+  await kvSet('jobs', jobs.slice(0, 50));
+}
+
 /** Retry a previously recorded job with its original sessions. */
 export async function retryJob(job: JobRecord, sessions: Session[], agent: string, redact: RedactOptions): Promise<JobRecord> {
   if (!sessions.length) throw new Error('The sessions for this job are no longer loaded.');

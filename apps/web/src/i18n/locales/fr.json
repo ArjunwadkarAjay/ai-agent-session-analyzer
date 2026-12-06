@@ -400,7 +400,8 @@
       "instruction_following": "Respect des consignes",
       "tool_use": "Usage des outils",
       "safety": "Sécurité",
-      "communication": "Communication"
+      "communication": "Communication",
+      "developer_proficiency": "Maîtrise du développeur"
     },
     "severity": {
       "low": "faible",

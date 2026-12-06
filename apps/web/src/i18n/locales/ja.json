@@ -400,7 +400,8 @@
       "instruction_following": "指示への準拠",
       "tool_use": "ツールの使い方",
       "safety": "安全性",
-      "communication": "コミュニケーション"
+      "communication": "コミュニケーション",
+      "developer_proficiency": "開発者の習熟度"
     },
     "severity": {
       "low": "低",

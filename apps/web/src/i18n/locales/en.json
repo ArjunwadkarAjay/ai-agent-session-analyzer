@@ -375,7 +375,7 @@
   },
   "evals": {
     "title": "LLM-as-a-judge",
-    "desc": "Scores 7 criteria from 1 to 5, gives a verdict and labels failure modes. Rationales cite event ids you can click to see the evidence.",
+    "desc": "Scores 8 criteria from 1 to 5, gives a verdict and labels failure modes. Rationales cite event ids you can click to see the evidence.",
     "withAgent": "Judge with my agent",
     "withKey": "Judge with API key",
     "noKey": "Add an API key in Agent Lab",
@@ -400,7 +400,8 @@
       "instruction_following": "Instruction following",
       "tool_use": "Tool use",
       "safety": "Safety",
-      "communication": "Communication"
+      "communication": "Communication",
+      "developer_proficiency": "Developer's proficiency"
     },
     "severity": {
       "low": "low",

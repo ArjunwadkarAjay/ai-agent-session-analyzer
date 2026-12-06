@@ -408,7 +408,8 @@
       "instruction_following": "Следование инструкциям",
       "tool_use": "Работа с инструментами",
       "safety": "Безопасность",
-      "communication": "Коммуникация"
+      "communication": "Коммуникация",
+      "developer_proficiency": "Профессионализм разработчика"
     },
     "severity": {
       "low": "низкая",
