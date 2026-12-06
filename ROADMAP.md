@@ -39,6 +39,10 @@ The project already has installable analysis skills, session import and analysis
 - Make report sharing explicit and privacy-aware. Redact sensitive details, disclose what a link contains, and provide appropriate access, retention, and deletion controls before hosting reports.
 - Keep a downloadable or locally viewable report option for people who do not want to publish trace-derived information.
 
+### 5. Strengthen end-to-end coverage
+
+- Add more end-to-end tests for complete browser flows, including import, analysis, improvement, export, and report review.
+
 ## Principles and constraints
 
 - **A2A for agent interoperability:** use Agent Cards for capability discovery and A2A task/message/artifact flows for agent interactions. Do not invent a project-specific discovery protocol where A2A fits.
