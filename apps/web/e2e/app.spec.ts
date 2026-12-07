@@ -113,7 +113,8 @@ test('Agent Lab: npx skills command follows agent and scope; project scope warns
   await expect(cmd).toHaveText('npx skills add ArjunwadkarAjay/ai-agent-session-analyzer -a claude-code -a codex -y');
   await expect(page.getByTestId('project-scope-warning')).toContainText('same folder');
   await page.getByRole('radio', { name: 'Local agent' }).click();
-  await expect(page.getByTestId('bridge-command')).toHaveText('npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer');
+  const bridgeAppUrl = new URL('/#/lab', page.url()).toString();
+  await expect(page.getByTestId('bridge-command')).toHaveText(`npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer --app ${bridgeAppUrl}`);
 });
 
 test('assistant panel answers about the open session and citations jump to the span', async ({ page }) => {
