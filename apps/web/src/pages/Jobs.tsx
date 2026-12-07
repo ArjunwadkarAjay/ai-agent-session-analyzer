@@ -15,6 +15,7 @@ import { useConnection } from '@/lib/connection';
 import { judgeSession, summarizeSession, optimizeSession, recommendSkills } from '@/lib/llm';
 import { useFormat } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { shortcutLabel } from '@/lib/shortcuts';
 
 type JobFilterColumn = 'started' | 'duration' | 'tools' | 'tokens' | 'cost' | 'score';
 type JobFilterOperator = 'gte' | 'lte' | 'eq' | 'gt' | 'lt';
@@ -217,7 +218,7 @@ export default function JobsPage() {
 
   return (
     <div className="max-w-4xl space-y-5">
-      <PageHeader title={t('nav.lab')} description={t('lab.desc')} actions={<Link to="/lab"><Button size="sm" variant="outline">{t('nav.jobs')}</Button></Link>} />
+      <PageHeader title={t('nav.lab')} description={t('lab.desc').replace('⌘J', shortcutLabel('j'))} actions={<Link to="/lab"><Button size="sm" variant="outline">{t('nav.jobs')}</Button></Link>} />
 
       <Card>
         <CardHeader title={t('lab.s3')} description={t('lab.s3Desc')} />

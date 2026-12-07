@@ -5,6 +5,7 @@ import { Card, PageHeader } from '@/components/ui/primitives';
 import { SkillsInstall, EnginePicker } from '@/components/connect';
 import { useConnection } from '@/lib/connection';
 import { useStore } from '@/lib/store';
+import { shortcutLabel } from '@/lib/shortcuts';
 
 function SetupSection({
   title,
@@ -42,7 +43,7 @@ export default function LabPage() {
 
   return (
     <div className="max-w-4xl space-y-5">
-      <PageHeader title={t('nav.jobs')} description={t('lab.desc')} />
+      <PageHeader title={t('nav.jobs')} description={t('lab.desc').replace('⌘J', shortcutLabel('j'))} />
 
       <Card className="p-4 sm:p-5">
         <SetupSection title={t('lab.s1')} description={t('lab.s1Desc')}>

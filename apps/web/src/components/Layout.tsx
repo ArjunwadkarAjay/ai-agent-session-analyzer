@@ -15,6 +15,7 @@ import { AgentIcon } from './bits';
 import { ThemeMenu } from './ThemeMenu';
 import { AssistantPanel } from './assistant/AssistantPanel';
 import { useAssistant } from '@/lib/assistant';
+import { shortcutLabel, shortcutModifier } from '@/lib/shortcuts';
 
 type NavItem = { to: string; key: string; icon: React.ComponentType<{ className?: string }>; end?: boolean; shortcut?: string };
 const GROUPS: { key: string; items: NavItem[] }[] = [
@@ -244,9 +245,10 @@ function CommandPalette({ open, setOpen, onHelp }: { open: boolean; setOpen: (v:
 
 function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const { t } = useTranslation();
+  const modifier = shortcutModifier();
   const rows: [React.ReactNode, string][] = [
-    [<><Kbd>⌘</Kbd><Kbd>K</Kbd></>, t('shortcuts.palette')],
-    [<><Kbd>⌘</Kbd><Kbd>J</Kbd></>, t('shortcuts.assistant')],
+    [<><Kbd>{modifier}</Kbd><Kbd>K</Kbd></>, t('shortcuts.palette')],
+    [<><Kbd>{modifier}</Kbd><Kbd>J</Kbd></>, t('shortcuts.assistant')],
     [<><Kbd>g</Kbd><Kbd>s</Kbd></>, t('shortcuts.goSessions')],
     [<><Kbd>g</Kbd><Kbd>d</Kbd></>, t('shortcuts.goDashboard')],
     [<><Kbd>g</Kbd><Kbd>c</Kbd></>, t('shortcuts.goCompare')],
@@ -308,7 +310,7 @@ function AssistantButton() {
   const { t } = useTranslation();
   const open = useAssistant((s) => s.open);
   return (
-    <Tip content={<span className="flex items-center gap-1.5">{t('assistant.title')} <Kbd>⌘J</Kbd></span>}>
+    <Tip content={<span className="flex items-center gap-1.5">{t('assistant.title')} <Kbd>{shortcutLabel('j')}</Kbd></span>}>
       <Button variant={open ? 'default' : 'outline'} size="sm" onClick={() => useAssistant.getState().toggle()} aria-pressed={open} aria-label={t('assistant.title')} className="gap-1.5">
         <Sparkles /> <span className="hidden md:inline">{t('assistant.short')}</span>
       </Button>
@@ -412,7 +414,7 @@ export function Layout() {
             <button onClick={() => setCmd(true)} className="flex h-8 w-40 cursor-pointer items-center gap-2 rounded-ui-sm border border-border bg-card px-2.5 text-[13px] text-muted-foreground shadow-ui-sm transition-colors hover:border-border-strong sm:w-64">
               <Search className="size-3.5" />
               <span className="flex-1 truncate text-start">{t('nav.search')}</span>
-              <Kbd className="hidden sm:inline-flex">⌘K</Kbd>
+              <Kbd className="hidden sm:inline-flex">{shortcutLabel('k')}</Kbd>
             </button>
             <Tip content={t('nav.shortcuts')}>
               <Button variant="ghost" size="icon-sm" onClick={() => setHelp(true)} aria-label={t('nav.shortcuts')} className="hidden sm:inline-flex">

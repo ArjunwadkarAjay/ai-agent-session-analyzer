@@ -12,6 +12,7 @@ import { Button, Kbd } from '@/components/ui/primitives';
 import { Tip } from '@/components/ui/overlay';
 import { EnginePicker } from '@/components/connect';
 import { cn } from '@/lib/utils';
+import { shortcutLabel } from '@/lib/shortcuts';
 
 /** Turn [#event-id] citations into links the Markdown renderer keeps (relative hash URLs survive sanitising). */
 const linkCitations = (md: string) => md.replace(/\[#([A-Za-z0-9_.:\-]+)\](?!\()/g, (_m, id) => `[#${id}](#cite-${encodeURIComponent(id)})`);
@@ -315,7 +316,7 @@ export function AssistantPanel() {
           )}
         </div>
         <p className="mt-1.5 flex items-center gap-1 text-[10px] text-muted-foreground">
-          <Kbd>⌘J</Kbd> {t('assistant.hint')}
+          <Kbd>{shortcutLabel('j')}</Kbd> {t('assistant.hint')}
         </p>
       </div>
     </aside>
