@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import i18n from 'i18next';
 import {
   JUDGE_SYSTEM,
   judgePrompt,
@@ -25,7 +26,7 @@ import { bridge } from './bridge';
  */
 export async function complete(system: string, user: string, opts: { json?: boolean; onText?: (text: string) => void } = {}): Promise<{ text: string; model: string }> {
   const { apiKey, settings } = useStore.getState();
-  if (!apiKey) throw new Error('No API key configured. Add one in Agent Lab → Connection, or use the file bridge / local bridge.');
+  if (!apiKey) throw new Error(i18n.t('errors.noApiKey'));
   const provider: LlmProvider = settings.provider;
   const model = settings.model;
 
@@ -51,9 +52,9 @@ export async function complete(system: string, user: string, opts: { json?: bool
         .join('\n');
       return { text, model: msg.model ?? model };
     } catch (e) {
-      if (e instanceof Anthropic.AuthenticationError) throw new Error('Anthropic rejected the API key (401).');
-      if (e instanceof Anthropic.RateLimitError) throw new Error('Rate limited by Anthropic (429). Try again shortly.');
-      if (e instanceof Anthropic.APIError) throw new Error(`Anthropic API error ${e.status}: ${e.message}`);
+      if (e instanceof Anthropic.AuthenticationError) throw new Error(i18n.t('errors.badKey'));
+      if (e instanceof Anthropic.RateLimitError) throw new Error(i18n.t('errors.rateLimited'));
+      if (e instanceof Anthropic.APIError) throw new Error(i18n.t('errors.apiError', { provider: 'Anthropic', status: e.status, message: e.message }));
       throw e;
     }
   }
@@ -77,7 +78,7 @@ export async function complete(system: string, user: string, opts: { json?: bool
       stream: true,
     }),
   });
-  if (!res.ok) throw new Error(`${provider} API error ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) throw new Error(i18n.t('errors.apiError', { provider, status: res.status, message: (await res.text()).slice(0, 300) }));
   if (!res.body) {
     const data = await res.json();
     const text = data.choices?.[0]?.message?.content ?? '';
@@ -131,7 +132,7 @@ export async function judgeSession(s: Session, onText?: (text: string) => void):
 
 /** Run the same judge rubric through the connected local agent bridge. */
 export async function judgeSessionWithAgent(s: Session, agent: string, onUpdate?: (u: any) => void): Promise<EvalResult> {
-  if (!bridge.connected) throw new Error('The local agent bridge is not connected.');
+  if (!bridge.connected) throw new Error(i18n.t('errors.bridgeNotConnected'));
   const settings = useStore.getState().settings;
   const r = await bridge.run(agent, `${JUDGE_SYSTEM}\n\n${settings.systemPrompts.judge}\n\nDo not modify any files; answer directly with JSON only.\n\n${judgePrompt(s, getMetrics(s), settings.customMetrics)}`, onUpdate);
   return normalizeEval(extractJson(r.text), `${agent} (bridge)`);
@@ -144,7 +145,7 @@ export async function summarizeSession(s: Session, onText?: (text: string) => vo
 }
 
 export async function summarizeSessionWithAgent(s: Session, agent: string, onUpdate?: (u: any) => void): Promise<{ markdown: string; model: string }> {
-  if (!bridge.connected) throw new Error('The local agent bridge is not connected.');
+  if (!bridge.connected) throw new Error(i18n.t('errors.bridgeNotConnected'));
   const r = await bridge.run(agent, `${SUMMARY_SYSTEM}\n\n${useStore.getState().settings.systemPrompts.summary}\n\nDo not modify any files; answer directly.\n\n${summaryPrompt(s)}`, onUpdate);
   return { markdown: r.text, model: `${agent} (bridge)` };
 }
@@ -156,7 +157,7 @@ export async function optimizeSession(s: Session, onText?: (text: string) => voi
 }
 
 export async function optimizeSessionWithAgent(s: Session, agent: string, onUpdate?: (u: any) => void): Promise<{ markdown: string; model: string }> {
-  if (!bridge.connected) throw new Error('The local agent bridge is not connected.');
+  if (!bridge.connected) throw new Error(i18n.t('errors.bridgeNotConnected'));
   const r = await bridge.run(agent, `${OPTIMIZE_SYSTEM}\n\n${useStore.getState().settings.systemPrompts.optimize}\n\nDo not modify any files; answer directly.\n\n${optimizePrompt(s, getMetrics(s))}`, onUpdate);
   return { markdown: r.text, model: `${agent} (bridge)` };
 }

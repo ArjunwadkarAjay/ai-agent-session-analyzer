@@ -156,7 +156,7 @@ export function TraceView({ session, root, selectedId, onSelect }: { session: Se
             </Tip>
           </div>
           {presentKinds.length > 1 && (
-            <div className="flex flex-wrap gap-1" role="group" aria-label="Tool kinds">
+            <div className="flex flex-wrap gap-1" role="group" aria-label={t('a11y.toolKinds')}>
               {presentKinds.map((k) => {
                 const on = kinds.has(k);
                 return (
@@ -180,7 +180,7 @@ export function TraceView({ session, root, selectedId, onSelect }: { session: Se
             </div>
           )}
         </div>
-        <div ref={parentRef} tabIndex={0} onKeyDown={onKey} className="scroll-thin min-h-0 flex-1 overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40" role="tree" aria-label="Span tree">
+        <div ref={parentRef} tabIndex={0} onKeyDown={onKey} className="scroll-thin min-h-0 flex-1 overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40" role="tree" aria-label={t('a11y.spanTree')}>
           <div style={{ height: virt.getTotalSize(), position: 'relative' }}>
             {virt.getVirtualItems().map((vi) => {
               const s = rows[vi.index];
@@ -205,7 +205,7 @@ export function TraceView({ session, root, selectedId, onSelect }: { session: Se
                       e.stopPropagation();
                       toggle(s.id);
                     }}
-                    aria-label="toggle"
+                    aria-label={t('a11y.toggle')}
                     tabIndex={-1}
                   >
                     {collapsed.has(s.id) ? <ChevronRight className="size-3.5 rtl:rotate-180" /> : <ChevronDown className="size-3.5" />}

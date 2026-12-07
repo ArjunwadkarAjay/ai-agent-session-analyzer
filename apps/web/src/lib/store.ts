@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import i18n from 'i18next';
 import { useMemo } from 'react';
 import {
   computeMetrics,
@@ -236,10 +237,10 @@ export const useStore = create<State>((set, get) => ({
       set({ sources: get().sources.map((s) => (s.id === sourceId ? { ...s, needsPermission: true } : s)) });
       return;
     }
-    set({ busy: { sourceId, message: `Scanning ${src.name}…` } });
+    set({ busy: { sourceId, message: i18n.t('busy.scanning', { name: src.name }) } });
     try {
-      const files = await walkDirectory(src.handle, src.agent, (p) => set({ busy: { sourceId, message: `Scanning ${src.name}… ${p.files} files` } }));
-      set({ busy: { sourceId, message: `Parsing ${files.length} files…` } });
+      const files = await walkDirectory(src.handle, src.agent, (p) => set({ busy: { sourceId, message: i18n.t('busy.scanningFiles', { name: src.name, count: p.files }) } }));
+      set({ busy: { sourceId, message: i18n.t('busy.parsing', { count: files.length }) } });
       const { sessions, warnings } = await parseAgentFiles(src.agent, files, { loadSqlJs });
       // replace this source's sessions
       const old = Object.entries(get().sessionSource)
@@ -285,7 +286,7 @@ export const useStore = create<State>((set, get) => ({
   },
 
   async addFiles(agent, files, name) {
-    set({ busy: { message: `Parsing ${files.length} files…` } });
+    set({ busy: { message: i18n.t('busy.parsing', { count: files.length }) } });
     try {
       const { sessions, warnings } = await parseAgentFiles(agent, files, { loadSqlJs });
       await get().addSessions(sessions, { id: uid(), agent, kind: 'files', name, warnings, lastScan: Date.now() });
@@ -298,7 +299,7 @@ export const useStore = create<State>((set, get) => ({
   async importFiles(files) {
     const errors: string[] = [];
     const all: Session[] = [];
-    set({ busy: { message: `Importing ${files.length} file(s)…` } });
+    set({ busy: { message: i18n.t('busy.importing', { count: files.length }) } });
     try {
       // group opencode db + wal
       const db = files.filter((f) => /opencode\.db(-wal)?$/.test(f.path));
@@ -403,7 +404,7 @@ export const useStore = create<State>((set, get) => ({
 
   async importBackup(data) {
     const value = data as any;
-    if (!value || value.format !== 'asa-local-backup' || !Array.isArray(value.sessions)) throw new Error('This is not a valid Agent Session Analyzer backup.');
+    if (!value || value.format !== 'asa-local-backup' || !Array.isArray(value.sessions)) throw new Error(i18n.t('errors.badBackup'));
     const imported = value.sessions.filter((x: any) => x?.session?.id && x.session.events && x.session.meta);
     await saveSessions(imported);
     const settings = value.settings && typeof value.settings === 'object' ? { ...get().settings, ...value.settings, systemPrompts: { ...get().settings.systemPrompts, ...(value.settings.systemPrompts ?? {}) } } : get().settings;

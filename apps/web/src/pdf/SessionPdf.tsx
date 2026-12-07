@@ -1,5 +1,5 @@
 import { Document, Page, Text, View, StyleSheet, pdf } from '@react-pdf/renderer';
-import { agentName, fmtCost, fmtDuration, fmtTokens, fmtPct, stringify, truncate, CRITERIA, type Session, type SessionEvent, type SessionMetrics } from '@asa/core';
+import { agentName, fmtCost, fmtDuration, fmtTokens, fmtPct, stringify, truncate, CRITERIA, HTML_LABELS, type HtmlLabels, type Session, type SessionEvent, type SessionMetrics } from '@asa/core';
 
 const s = StyleSheet.create({
   page: { padding: 36, fontSize: 9.5, fontFamily: 'Helvetica', color: '#0f1729', lineHeight: 1.4 },
@@ -89,17 +89,17 @@ function Events({ events, depth = 0 }: { events: SessionEvent[]; depth?: number 
   );
 }
 
-function Report({ session, m }: { session: Session; m: SessionMetrics }) {
+function Report({ session, m, L }: { session: Session; m: SessionMetrics; L: HtmlLabels }) {
   const ev = session.evals?.[session.evals.length - 1];
   const tiles: [string, string][] = [
-    ['Quality score', `${m.scores.overall}/100`],
-    ['Duration', fmtDuration(m.durationMs)],
-    ['Tokens', fmtTokens(m.totalTokens)],
-    ['Cost', fmtCost(m.cost)],
-    ['Tool calls', `${m.toolCalls} (${m.toolErrors} failed)`],
-    ['Prompts', String(m.userPrompts)],
-    ['Files edited', String(m.filesEdited.length)],
-    ['Cache hit', fmtPct(m.cacheHitRatio)],
+    [L.quality, `${m.scores.overall}/100`],
+    [L.duration, fmtDuration(m.durationMs)],
+    [L.tokens, fmtTokens(m.totalTokens)],
+    [L.cost, fmtCost(m.cost)],
+    [L.toolCalls, `${m.toolCalls} (${m.toolErrors} ${L.failed})`],
+    [L.prompts, String(m.userPrompts)],
+    [L.filesEdited, String(m.filesEdited.length)],
+    [L.cacheHit, fmtPct(m.cacheHitRatio)],
   ];
   return (
     <Document title={session.title} author="AI Agent Session Analyzer" subject="Coding agent session report">
@@ -119,10 +119,10 @@ function Report({ session, m }: { session: Session; m: SessionMetrics }) {
             </View>
           ))}
         </View>
-        <Text style={s.h2}>Quality breakdown</Text>
+        <Text style={s.h2}>{L.breakdown}</Text>
         {(['reliability', 'efficiency', 'process', 'autonomy'] as const).map((k) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-            <Text style={{ width: 70, textTransform: 'capitalize' }}>{k}</Text>
+            <Text style={{ width: 70 }}>{L[k]}</Text>
             <View style={s.barBg}>
               <View style={[s.bar, { width: `${m.scores[k]}%` }]} />
             </View>
@@ -132,7 +132,7 @@ function Report({ session, m }: { session: Session; m: SessionMetrics }) {
         {ev && (
           <>
             <Text style={s.h2}>
-              LLM judge · {ev.judge} · {ev.verdict} {ev.overall}/100
+              {L.judge} · {ev.judge} · {ev.verdict} {ev.overall}/100
             </Text>
             <Text style={{ marginBottom: 6 }}>{clean(ev.summary, 1500)}</Text>
             {ev.criteria.map((c) => (
@@ -141,7 +141,7 @@ function Report({ session, m }: { session: Session; m: SessionMetrics }) {
                 {clean(c.rationale, 400)}
               </Text>
             ))}
-            {ev.failureModes.length > 0 && <Text style={{ marginTop: 4 }}>Failure modes: {ev.failureModes.map((f) => `${f.label} (${f.severity})`).join(', ')}</Text>}
+            {ev.failureModes.length > 0 && <Text style={{ marginTop: 4 }}>{L.failureModes}: {ev.failureModes.map((f) => `${f.label} (${f.severity})`).join(', ')}</Text>}
           </>
         )}
         {(session.insights ?? []).map((i) => (
@@ -150,7 +150,7 @@ function Report({ session, m }: { session: Session; m: SessionMetrics }) {
             <Text>{clean(i.markdown.replace(/[#*`]/g, ''), 5000)}</Text>
           </View>
         ))}
-        <Text style={s.h2}>Conversation & tool calls</Text>
+        <Text style={s.h2}>{L.conversation}</Text>
         <Events events={session.events} />
         <View style={s.footer} fixed>
           <Text>AI Agent Session Analyzer</Text>
@@ -161,6 +161,11 @@ function Report({ session, m }: { session: Session; m: SessionMetrics }) {
   );
 }
 
-export async function renderSessionPdf(session: Session, m: SessionMetrics): Promise<Blob> {
-  return pdf(<Report session={session} m={m} />).toBlob();
+/** Built-in PDF fonts only cover Latin-1, so translated labels are used only when they fit; otherwise English. */
+const renderable = (v: unknown) => typeof v === 'string' && /^[\x20-\x7e\xa0-\xff]*$/.test(v);
+
+export async function renderSessionPdf(session: Session, m: SessionMetrics, labels?: Partial<HtmlLabels>): Promise<Blob> {
+  const L = { ...HTML_LABELS } as HtmlLabels;
+  if (labels && Object.values(labels).every(renderable)) Object.assign(L, labels);
+  return pdf(<Report session={session} m={m} L={L} />).toBlob();
 }

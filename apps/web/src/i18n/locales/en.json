@@ -5,7 +5,9 @@
     "loading": "Loading…",
     "localOnly": "Local only",
     "localOnlyTitle": "Your data stays on this device",
-    "localOnlyBody": "Session files are read in your browser and kept in IndexedDB. There is no server: nothing is uploaded unless you choose an API key or share an export."
+    "localOnlyBody": "Session files are read in your browser and kept in IndexedDB. There is no server: nothing is uploaded unless you choose an API key or share an export.",
+    "browserGuidanceTitle": "For the best experience, use the desktop version in Chrome.",
+    "browserGuidanceBody": "Desktop is recommended for session analysis and connecting an AI agent. On mobile, use the app mainly to view exported files."
   },
   "nav": {
     "explore": "Explore",
@@ -16,7 +18,6 @@
     "dashboard": "Dashboard",
     "compare": "Compare",
     "lab": "Agent Lab",
-    "jobs": "AI Setup",
     "methodology": "Methodology",
     "sources": "Data sources",
     "import": "Import & share",
@@ -25,7 +26,8 @@
     "expand": "Expand sidebar",
     "openMenu": "Open menu",
     "search": "Search sessions…",
-    "shortcuts": "Keyboard shortcuts"
+    "shortcuts": "Keyboard shortcuts",
+    "jobs": "AI Setup"
   },
   "palette": {
     "placeholder": "Search sessions, pages and actions…",
@@ -199,7 +201,11 @@
     "clearConfirm": "Remove all sessions from this browser? Files on disk are not touched.",
     "costReported": "Reported by the agent",
     "compareHint": "Select 2–4 sessions to compare",
-    "costEstimated": "Estimated from token counts × LiteLLM list prices (Settings → Pricing)"
+    "costEstimated": "Estimated from token counts × LiteLLM list prices (Settings → Pricing)",
+    "sortAsc": "Sort ascending next",
+    "sortClear": "Clear sort",
+    "sortDesc": "Sort descending",
+    "importedTag": "Imported"
   },
   "detail": {
     "notFound": "Session not found",
@@ -407,7 +413,8 @@
       "low": "low",
       "medium": "medium",
       "high": "high"
-    }
+    },
+    "readyNoResults": "AI is connected. Run an analysis to evaluate this session."
   },
   "insights": {
     "title": "AI insights",
@@ -420,7 +427,8 @@
     "failed": "Request failed",
     "kinds": {
       "Summary": "Summary",
-      "Optimization": "Optimization"
+      "Optimization": "Optimization",
+      "Assistant": "Assistant"
     }
   },
   "export": {
@@ -595,7 +603,8 @@
       "waiting": "waiting for your agent",
       "running": "running",
       "done": "done",
-      "error": "error"
+      "error": "error",
+      "cancelled": "cancelled"
     },
     "progressWritten": "Job written",
     "progressRunning": "Agent working",
@@ -758,7 +767,87 @@
     "noModels": "Load some sessions to see the prices for the models they used.",
     "overrides": "Your overrides",
     "overridesDesc": "Optional. Rows here win over LiteLLM, for example for negotiated prices or private models. The pattern is a regex matched against the model id.",
-    "pricesSaved": "Overrides saved"
+    "pricesSaved": "Overrides saved",
+    "tabsLabel": "Settings sections",
+    "toast": {
+      "skillSaved": "{{name}} saved locally",
+      "promptsSaved": "Prompt settings saved locally",
+      "metricsSaved": "Evaluation metrics saved locally",
+      "promptsSynced": "Prompt settings synced for the next bridge run",
+      "metricsSynced": "Evaluation metrics synced for the next bridge run",
+      "skillLoaded": "Loaded skill from {{path}}",
+      "skillSynced": "Synced to {{path}}"
+    },
+    "aiPrompts": "Per-task system prompts",
+    "aiPromptsDesc": "These additions are sent with the task-specific system message for every new API or bridge run.",
+    "extraMetrics": "Extra evaluation metrics",
+    "extraMetricsDesc": "Add criteria that the judge must score from 1–5. They are stored in the local cache and included in future evaluations.",
+    "addMetric": "Add metric",
+    "defaultMetrics": "Built-in evaluation metrics",
+    "defaultMetricsDesc": "These criteria are always included in evaluations and cannot be edited.",
+    "criteriaCount": "{{count}} criteria",
+    "customMetrics": "Your custom metrics",
+    "noMetrics": "No extra metrics yet",
+    "noMetricsBody": "Add a criterion when the standard rubric does not capture what matters to your team.",
+    "skillsBridge": "Skills and local bridge",
+    "skillsBridgeDesc": "Edit a cached skill, load the bridge copy, or write your changes back to the selected bridge scope.",
+    "bridgeConnected": "Bridge connected",
+    "bridgeOffline": "Bridge offline",
+    "skill": {
+      "name": "Skill name",
+      "scope": "Scope",
+      "scopeLabel": "Bridge scope",
+      "project": "Project scope",
+      "global": "Global scope",
+      "unsynced": "Changes are saved in this browser until synced.",
+      "instructions": "Instructions",
+      "markdown": "Skill markdown",
+      "saveLocal": "Save locally",
+      "loadTitle": "Read the skill from the bridge",
+      "load": "Load from bridge",
+      "syncTitle": "Write the skill to the bridge",
+      "sync": "Sync to bridge",
+      "showDefault": "Show default",
+      "connectFirst": "Connect the bridge to load or sync files."
+    },
+    "syncTitle": "Include these settings in bridge runs",
+    "syncDisabled": "Connect the bridge to enable sync",
+    "sync": "Sync",
+    "defaults": "Defaults",
+    "metric": {
+      "namePlaceholder": "Metric name, e.g. Test coverage",
+      "name": "Metric name",
+      "descPlaceholder": "Describe what excellent performance means…",
+      "desc": "Metric description",
+      "remove": "Remove metric"
+    },
+    "prompt": {
+      "yours": "Your additional instructions",
+      "lines": "Lines: {{count}}",
+      "placeholder": "Add guidance for {{task}}…"
+    },
+    "data": {
+      "exported": "Exported {{sessions}} sessions, {{jobs}} jobs and app settings",
+      "restored": "Restored {{sessions}} sessions, {{jobs}} jobs and app settings",
+      "title": "Sessions and local data",
+      "desc": "Export or restore the complete portable app state: sessions, jobs, AI setup, settings, assistant history, appearance and local preferences. API keys, bridge tokens and browser folder handles are never included.",
+      "export": "Export local data",
+      "import": "Load local data",
+      "cached": "Sessions cached locally: {{count}}"
+    },
+    "builtinDefault": "Built-in default",
+    "tabs": {
+      "general": "General",
+      "ai": "AI controls",
+      "data": "Data & backup"
+    },
+    "tasks": {
+      "judge": "Judge",
+      "summary": "Summary",
+      "optimize": "Optimize",
+      "recommend": "Recommend skills",
+      "assistant": "Assistant"
+    }
   },
   "exportHtml": {
     "quality": "Quality score",
@@ -827,7 +916,11 @@
     "projectTitle": "Run everything from the same folder",
     "projectBody": "Run this command inside your project folder. Then start your agent and the bridge from that same folder (or a subfolder). Started anywhere else, the agent will not see these skills.",
     "bridgeSees": "From the bridge's folder:",
-    "recheck": "Check again"
+    "recheck": "Check again",
+    "aiConnected": "AI connected",
+    "noAi": "No AI connected",
+    "openLab": "Click to open Agent Lab.",
+    "configureAi": "Configure an AI provider or local agent"
   },
   "assistant": {
     "title": "Assistant",
@@ -865,5 +958,127 @@
     "qCost": "Where is most of my cost going, and how can I cut it?",
     "qGeneral1": "How is the quality score calculated?",
     "qGeneral2": "How do I make my coding agent use fewer tokens?"
+  },
+  "filters": {
+    "button": "Filter",
+    "open": "Open filters",
+    "title": "Filters",
+    "desc": "Add one or more rules. All rules must match.",
+    "clearAll": "Clear all",
+    "column": "Filter column",
+    "operator": "Filter operator",
+    "value": "Filter value",
+    "valuePlaceholder": "Value",
+    "remove": "Remove filter",
+    "add": "Add filter",
+    "columns": {
+      "started": "Started",
+      "duration": "Duration (seconds)",
+      "tools": "Tools",
+      "tokens": "Tokens",
+      "cost": "Cost",
+      "score": "Score"
+    },
+    "ops": {
+      "gte": "At least",
+      "lte": "At most",
+      "eq": "Equals",
+      "gt": "Greater than",
+      "lt": "Less than"
+    },
+    "project": "Project filter",
+    "allProjects": "All projects",
+    "clear": "Clear",
+    "agents": "Agents"
+  },
+  "jobs": {
+    "showActivity": "Show ACP/API activity",
+    "acpActivity": "ACP activity",
+    "activity": "Activity",
+    "modelOutput": "Model output · JSON",
+    "starting": "The agent is starting. ACP output will appear here as soon as it sends an update.",
+    "noSkills": "No skill drafts were returned.",
+    "recommended": "Recommended skills",
+    "recommendedDesc": "Review the generated SKILL.md before downloading it.",
+    "skillFallback": "Generated reusable workflow skill.",
+    "why": "Why:",
+    "notes": "Additional notes",
+    "preview": "Skill preview",
+    "previewDesc": "Review the generated skill and its YAML frontmatter before downloading it.",
+    "downloadSkill": "Download SKILL.md",
+    "frontmatter": "Frontmatter",
+    "noFrontmatter": "This draft has no YAML frontmatter.",
+    "instructions": "Instructions",
+    "noInstructions": "No instructions were included.",
+    "status": {
+      "imported": "{{count}} result(s) imported",
+      "cancelledBeforeStart": "Cancelled before starting",
+      "cancelled": "Cancelled",
+      "cancelling": "Cancelling…",
+      "queued": "Queued",
+      "working": "Agent working",
+      "workingStep": "Agent working ({{step}}/{{total}})",
+      "generating": "Generating with API",
+      "apiStarted": "API request started",
+      "receiving": "Receiving model output…",
+      "apiDone": "API response received"
+    },
+    "thinking": "Thinking"
+  },
+  "a11y": {
+    "mainNav": "Main",
+    "commandPalette": "Command palette",
+    "breadcrumb": "Breadcrumb",
+    "legend": "Legend",
+    "toolKinds": "Tool kinds",
+    "spanTree": "Span tree",
+    "toggle": "Expand or collapse",
+    "dialog": "Dialog",
+    "value": "Value",
+    "status": {
+      "completed": "completed",
+      "failed": "failed",
+      "denied": "denied",
+      "inProgress": "in progress",
+      "pending": "pending"
+    },
+    "judgeScore": "Judge score"
+  },
+  "content": {
+    "prettify": "Prettify JSON",
+    "noWrap": "No wrap",
+    "wrap": "Wrap lines",
+    "toggleWrap": "Toggle line wrap",
+    "showMore": "Show {{count}}k more characters"
+  },
+  "errors": {
+    "bridgeNoAnswer": "The bridge did not answer. Is it running? Start it with the command shown above.",
+    "bridgeUnreachable": "Cannot reach {{url}}. Start the bridge with the command shown above, then try again.",
+    "bridgeOrigin": "The bridge refused this page's origin ({{origin}}). Restart it with --origin {{origin}}",
+    "bridgeDisconnected": "Bridge disconnected",
+    "bridgeToken": "The bridge rejected the pairing token",
+    "bridgeNotConnected": "The local bridge is not connected.",
+    "pasteToken": "Paste the pairing token printed by the bridge, or open the pairing link it prints.",
+    "reconnecting": "The bridge disconnected. Reconnecting…",
+    "restartBridge": "The bridge disconnected. Start it again, then reconnect.",
+    "noApiKey": "No API key configured. Add one in Agent Lab, or connect the local bridge.",
+    "noApiKeyChat": "Add an API key (or connect the local bridge) to chat.",
+    "refused": "The model declined this request.",
+    "badKey": "Anthropic rejected the API key (401).",
+    "rateLimited": "Rate limited by Anthropic (429). Try again shortly.",
+    "apiError": "{{provider}} API error {{status}}: {{message}}",
+    "badBackup": "This is not a valid Agent Session Analyzer backup.",
+    "parseResult": "Could not parse result.json: {{message}}",
+    "noResults": "The result file had no results for the job sessions.",
+    "sessionsGone": "The sessions for this job are no longer loaded.",
+    "needWorkspace": "Choose a workspace in Agent Lab to retry this file job.",
+    "bridgeLostBeforeStart": "The bridge disconnected before the job started.",
+    "jobFailed": "Agent job failed"
+  },
+  "busy": {
+    "scanning": "Scanning {{name}}…",
+    "scanningFiles": "Scanning {{name}}… {{count}} files",
+    "parsing": "Parsing {{count}} files…",
+    "importing": "Importing {{count}} file(s)…"
   }
 }

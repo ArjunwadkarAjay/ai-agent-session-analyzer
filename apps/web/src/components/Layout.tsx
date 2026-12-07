@@ -15,6 +15,7 @@ import { AgentIcon } from './bits';
 import { ThemeMenu } from './ThemeMenu';
 import { AssistantPanel } from './assistant/AssistantPanel';
 import { useAssistant } from '@/lib/assistant';
+import { shortcutLabel, shortcutModifier } from '@/lib/shortcuts';
 
 type NavItem = { to: string; key: string; icon: React.ComponentType<{ className?: string }>; end?: boolean; shortcut?: string };
 const GROUPS: { key: string; items: NavItem[] }[] = [
@@ -57,8 +58,8 @@ function BrowserGuidance() {
     <div className="mx-auto mb-5 flex max-w-7xl items-start gap-3 rounded-ui border border-info/25 bg-info-bg px-3.5 py-3 text-sm shadow-ui-sm" role="status">
       <Info className="mt-0.5 size-4 shrink-0 text-info" />
       <p className="min-w-0 flex-1 leading-relaxed text-foreground/80">
-        <span className="font-medium text-foreground">{t('app.browserGuidanceTitle', { defaultValue: 'For the best experience, use the desktop version in Chrome.' })}</span>{' '}
-        {t('app.browserGuidanceBody', { defaultValue: 'Desktop is recommended for session analysis and connecting an AI agent. On mobile, use the app mainly to view exported files.' })}
+        <span className="font-medium text-foreground">{t('app.browserGuidanceTitle')}</span>{' '}
+        {t('app.browserGuidanceBody')}
       </p>
       <button type="button" onClick={close} className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-ui-sm text-muted-foreground hover:bg-info/10 hover:text-foreground" aria-label={t('common.close', { defaultValue: 'Dismiss' })}>
         <X className="size-4" />
@@ -121,7 +122,7 @@ function Sidebar({ collapsed, onNavigate, onToggle }: { collapsed: boolean; onNa
     );
   };
   return (
-    <nav className="flex h-full flex-col p-3" aria-label="Main">
+    <nav className="flex h-full flex-col p-3" aria-label={t('a11y.mainNav')}>
       <div className={cn('mb-5 flex items-center gap-2.5 px-1 pt-1', collapsed && 'justify-center px-0')}>
         <Link to="/" className="flex size-8 shrink-0 items-center justify-center rounded-ui-sm bg-primary text-primary-foreground shadow-ui-sm transition-colors" aria-label={t('app.name')}>
           <Activity className="size-4" />
@@ -181,7 +182,7 @@ function CommandPalette({ open, setOpen, onHelp }: { open: boolean; setOpen: (v:
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[70] flex items-start justify-center bg-[var(--overlay)] px-4 pt-[12vh] animate-fade-in" onClick={() => setOpen(false)}>
-      <Command className="w-full max-w-xl overflow-hidden rounded-ui-lg border border-border bg-card shadow-ui-lg" onClick={(e) => e.stopPropagation()} label="Command palette" loop>
+      <Command className="w-full max-w-xl overflow-hidden rounded-ui-lg border border-border bg-card shadow-ui-lg" onClick={(e) => e.stopPropagation()} label={t('a11y.commandPalette')} loop>
         <div className="flex items-center gap-2 border-b border-border px-3.5">
           <Search className="size-4 text-muted-foreground" />
           <Command.Input autoFocus placeholder={t('palette.placeholder')} className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
@@ -244,9 +245,10 @@ function CommandPalette({ open, setOpen, onHelp }: { open: boolean; setOpen: (v:
 
 function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const { t } = useTranslation();
+  const modifier = shortcutModifier();
   const rows: [React.ReactNode, string][] = [
-    [<><Kbd>⌘</Kbd><Kbd>K</Kbd></>, t('shortcuts.palette')],
-    [<><Kbd>⌘</Kbd><Kbd>J</Kbd></>, t('shortcuts.assistant')],
+    [<><Kbd>{modifier}</Kbd><Kbd>K</Kbd></>, t('shortcuts.palette')],
+    [<><Kbd>{modifier}</Kbd><Kbd>J</Kbd></>, t('shortcuts.assistant')],
     [<><Kbd>g</Kbd><Kbd>s</Kbd></>, t('shortcuts.goSessions')],
     [<><Kbd>g</Kbd><Kbd>d</Kbd></>, t('shortcuts.goDashboard')],
     [<><Kbd>g</Kbd><Kbd>c</Kbd></>, t('shortcuts.goCompare')],
@@ -285,7 +287,7 @@ function Breadcrumbs() {
   } else if (item) crumbs.push({ label: t(item.key) });
   else crumbs.push({ label: t('nav.start') });
   return (
-    <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1 text-[13px] md:flex">
+    <nav aria-label={t('a11y.breadcrumb')} className="hidden min-w-0 items-center gap-1 text-[13px] md:flex">
       {crumbs.map((c, i) => (
         <React.Fragment key={i}>
           {i > 0 && <ChevronRight className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" />}
@@ -308,7 +310,7 @@ function AssistantButton() {
   const { t } = useTranslation();
   const open = useAssistant((s) => s.open);
   return (
-    <Tip content={<span className="flex items-center gap-1.5">{t('assistant.title')} <Kbd>⌘J</Kbd></span>}>
+    <Tip content={<span className="flex items-center gap-1.5">{t('assistant.title')} <Kbd>{shortcutLabel('j')}</Kbd></span>}>
       <Button variant={open ? 'default' : 'outline'} size="sm" onClick={() => useAssistant.getState().toggle()} aria-pressed={open} aria-label={t('assistant.title')} className="gap-1.5">
         <Sparkles /> <span className="hidden md:inline">{t('assistant.short')}</span>
       </Button>
@@ -321,9 +323,9 @@ function AiStatus() {
   const nav = useNavigate();
   const { bridgeReady, apiReady, configured } = useAiAvailability();
   const bridgeAgent = useConnection((s) => s.agent);
-  const label = configured ? t('connect.aiConnected', { defaultValue: 'AI connected' }) : t('connect.noAi', { defaultValue: 'No AI connected' });
+  const label = configured ? t('connect.aiConnected') : t('connect.noAi');
   const provider = bridgeReady ? bridgeAgent : apiReady ? 'API' : '';
-  const tooltip = configured ? `${label} · ${provider}. ${t('connect.openLab', { defaultValue: 'Click to open Agent Lab.' })}` : t('connect.configureAi', { defaultValue: 'Configure an AI provider or local agent' });
+  const tooltip = configured ? `${label} · ${provider}. ${t('connect.openLab')}` : t('connect.configureAi');
   const open = () => {
     const conn = useConnection.getState();
     conn.setEngine(bridgeReady ? 'bridge' : 'api');
@@ -412,7 +414,7 @@ export function Layout() {
             <button onClick={() => setCmd(true)} className="flex h-8 w-40 cursor-pointer items-center gap-2 rounded-ui-sm border border-border bg-card px-2.5 text-[13px] text-muted-foreground shadow-ui-sm transition-colors hover:border-border-strong sm:w-64">
               <Search className="size-3.5" />
               <span className="flex-1 truncate text-start">{t('nav.search')}</span>
-              <Kbd className="hidden sm:inline-flex">⌘K</Kbd>
+              <Kbd className="hidden sm:inline-flex">{shortcutLabel('k')}</Kbd>
             </button>
             <Tip content={t('nav.shortcuts')}>
               <Button variant="ghost" size="icon-sm" onClick={() => setHelp(true)} aria-label={t('nav.shortcuts')} className="hidden sm:inline-flex">

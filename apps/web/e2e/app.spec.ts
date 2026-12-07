@@ -113,7 +113,8 @@ test('Agent Lab: npx skills command follows agent and scope; project scope warns
   await expect(cmd).toHaveText('npx skills add ArjunwadkarAjay/ai-agent-session-analyzer -a claude-code -a codex -y');
   await expect(page.getByTestId('project-scope-warning')).toContainText('same folder');
   await page.getByRole('radio', { name: 'Local agent' }).click();
-  await expect(page.getByTestId('bridge-command')).toHaveText('npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer');
+  const bridgeAppUrl = new URL('/#/lab', page.url()).toString();
+  await expect(page.getByTestId('bridge-command')).toHaveText(`npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer --app ${bridgeAppUrl}`);
 });
 
 test('assistant panel answers about the open session and citations jump to the span', async ({ page }) => {
@@ -204,14 +205,21 @@ test('language switching: Arabic is RTL, Japanese is translated, choice persists
   await page.getByTestId('language-select').selectOption('ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'الجلسات', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'الرئيسية' }).getByRole('link', { name: 'الجلسات', exact: true })).toBeVisible();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.getByRole('button', { name: 'المظهر واللغة' }).click();
   await page.getByTestId('language-select').selectOption('ja');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'セッション', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'メイン' }).getByRole('link', { name: 'セッション', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await importFixtures(page);
   await expect(page.getByRole('heading', { level: 1, name: 'セッション' })).toBeVisible();
+  // Settings is fully translated, including the AI controls tab
+  await page.goto('/#/settings');
+  await page.getByRole('tab', { name: 'AI 設定' }).click();
+  await expect(page.getByText('タスク別のシステムプロンプト')).toBeVisible();
+  await expect(page.getByText('Per-task system prompts')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'データとバックアップ' }).click();
+  await expect(page.getByRole('button', { name: 'ローカルデータをエクスポート' })).toBeVisible();
 });

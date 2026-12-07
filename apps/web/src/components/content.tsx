@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { diffLines } from 'diff';
@@ -62,6 +63,7 @@ function highlightJson(json: string): React.ReactNode[] {
 }
 
 export function CodeBlock({ value, language, className, maxHeight = 420, title, wrapDefault = true }: { value: unknown; language?: 'json' | 'text' | 'shell'; className?: string; maxHeight?: number; title?: React.ReactNode; wrapDefault?: boolean }) {
+  const { t } = useTranslation();
   const [wrap, setWrap] = React.useState(wrapDefault);
   const [full, setFull] = React.useState(false);
   const [formatted, setFormatted] = React.useState(true);
@@ -76,13 +78,13 @@ export function CodeBlock({ value, language, className, maxHeight = 420, title, 
       <div className="flex items-center justify-between gap-2 border-b border-border/70 px-2.5 py-1">
         <span className="truncate text-[11px] font-medium text-muted-foreground">{title ?? (isJson ? 'JSON' : 'text')}</span>
         <div className="flex items-center gap-0.5">
-          {isJson && <Tip content="Prettify JSON">
-            <button type="button" onClick={() => setFormatted(true)} className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted" aria-label="Prettify JSON">
+          {isJson && <Tip content={t('content.prettify')}>
+            <button type="button" onClick={() => setFormatted(true)} className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted" aria-label={t('content.prettify')}>
               <WandSparkles className="size-3.5" />
             </button>
           </Tip>}
-          <Tip content={wrap ? 'No wrap' : 'Wrap lines'}>
-            <button type="button" onClick={() => setWrap(!wrap)} className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted" aria-label="toggle wrap">
+          <Tip content={wrap ? t('content.noWrap') : t('content.wrap')}>
+            <button type="button" onClick={() => setWrap(!wrap)} className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted" aria-label={t('content.toggleWrap')}>
               <WrapText className="size-3.5" />
             </button>
           </Tip>
@@ -93,7 +95,7 @@ export function CodeBlock({ value, language, className, maxHeight = 420, title, 
         {isJson ? highlightJson(shown) : shown}
         {!full && text.length > LIMIT && (
           <button type="button" onClick={() => setFull(true)} className="mt-2 block cursor-pointer text-xs text-primary hover:underline">
-            Show {((text.length - LIMIT) / 1000).toFixed(0)}k more characters
+            {t('content.showMore', { count: Math.round((text.length - LIMIT) / 1000) })}
           </button>
         )}
       </pre>

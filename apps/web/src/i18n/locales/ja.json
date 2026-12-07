@@ -5,7 +5,9 @@
     "loading": "読み込み中…",
     "localOnly": "ローカルのみ",
     "localOnlyTitle": "データはこのデバイスから出ません",
-    "localOnlyBody": "セッションファイルはブラウザー内で読み込まれ、IndexedDB に保存されます。サーバーはありません。API キーを使うかエクスポートを共有しない限り、何もアップロードされません。"
+    "localOnlyBody": "セッションファイルはブラウザー内で読み込まれ、IndexedDB に保存されます。サーバーはありません。API キーを使うかエクスポートを共有しない限り、何もアップロードされません。",
+    "browserGuidanceTitle": "快適に使うには、Chrome のデスクトップ版をご利用ください。",
+    "browserGuidanceBody": "セッション分析や AI エージェントの接続にはデスクトップを推奨します。モバイルでは主にエクスポートしたファイルの閲覧にお使いください。"
   },
   "nav": {
     "explore": "探索",
@@ -16,7 +18,6 @@
     "dashboard": "ダッシュボード",
     "compare": "比較",
     "lab": "エージェントラボ",
-    "jobs": "AI Setup",
     "methodology": "評価手法",
     "sources": "データソース",
     "import": "インポートと共有",
@@ -25,7 +26,8 @@
     "expand": "サイドバーを展開",
     "openMenu": "メニューを開く",
     "search": "セッションを検索…",
-    "shortcuts": "キーボードショートカット"
+    "shortcuts": "キーボードショートカット",
+    "jobs": "AI セットアップ"
   },
   "palette": {
     "placeholder": "セッション、ページ、操作を検索…",
@@ -199,7 +201,11 @@
     "clearConfirm": "このブラウザーからすべてのセッションを削除しますか？ディスク上のファイルは変更されません。",
     "costReported": "エージェントの報告値",
     "compareHint": "比較するセッションを 2〜4 件選択",
-    "costEstimated": "トークン数 × LiteLLM の定価で推定（設定 → 料金）"
+    "costEstimated": "トークン数 × LiteLLM の定価で推定（設定 → 料金）",
+    "sortAsc": "次は昇順で並べ替え",
+    "sortClear": "並べ替えを解除",
+    "sortDesc": "降順で並べ替え",
+    "importedTag": "インポート済み"
   },
   "detail": {
     "notFound": "セッションが見つかりません",
@@ -407,7 +413,8 @@
       "low": "低",
       "medium": "中",
       "high": "高"
-    }
+    },
+    "readyNoResults": "AI に接続済みです。分析を実行してこのセッションを評価しましょう。"
   },
   "insights": {
     "title": "AI インサイト",
@@ -420,7 +427,8 @@
     "failed": "リクエストに失敗しました",
     "kinds": {
       "Summary": "要約",
-      "Optimization": "最適化"
+      "Optimization": "最適化",
+      "Assistant": "アシスタント"
     }
   },
   "export": {
@@ -595,7 +603,8 @@
       "waiting": "エージェントを待機中",
       "running": "実行中",
       "done": "完了",
-      "error": "エラー"
+      "error": "エラー",
+      "cancelled": "キャンセル済み"
     },
     "progressWritten": "ジョブを書き込み済み",
     "progressRunning": "エージェントが作業中",
@@ -758,7 +767,87 @@
     "noModels": "セッションを読み込むと、使われたモデルの価格が表示されます。",
     "overrides": "上書き設定",
     "overridesDesc": "任意。ここに書いた行は LiteLLM より優先されます（交渉価格やプライベートモデルなど）。パターンはモデル ID に照合する正規表現です。",
-    "pricesSaved": "上書きを保存しました"
+    "pricesSaved": "上書きを保存しました",
+    "tabsLabel": "設定セクション",
+    "toast": {
+      "skillSaved": "{{name}} をローカルに保存しました",
+      "promptsSaved": "プロンプト設定をローカルに保存しました",
+      "metricsSaved": "評価指標をローカルに保存しました",
+      "promptsSynced": "プロンプト設定を次回のブリッジ実行用に同期しました",
+      "metricsSynced": "評価指標を次回のブリッジ実行用に同期しました",
+      "skillLoaded": "{{path}} からスキルを読み込みました",
+      "skillSynced": "{{path}} に同期しました"
+    },
+    "aiPrompts": "タスク別のシステムプロンプト",
+    "aiPromptsDesc": "API やブリッジで新しく実行するたびに、タスクごとのシステムメッセージと一緒に送られる追加指示です。",
+    "extraMetrics": "追加の評価指標",
+    "extraMetricsDesc": "ジャッジが 1〜5 で採点する基準を追加します。ローカルキャッシュに保存され、今後の評価に含まれます。",
+    "addMetric": "指標を追加",
+    "defaultMetrics": "組み込みの評価指標",
+    "defaultMetricsDesc": "これらの基準は常に評価に含まれ、編集できません。",
+    "criteriaCount": "{{count}} 件の基準",
+    "customMetrics": "カスタム指標",
+    "noMetrics": "追加の指標はまだありません",
+    "noMetricsBody": "標準のルーブリックでチームが重視する点を測れない場合は、基準を追加してください。",
+    "skillsBridge": "スキルとローカルブリッジ",
+    "skillsBridgeDesc": "キャッシュしたスキルを編集したり、ブリッジ側のコピーを読み込んだり、選んだブリッジ範囲に変更を書き戻したりできます。",
+    "bridgeConnected": "ブリッジ接続済み",
+    "bridgeOffline": "ブリッジ未接続",
+    "skill": {
+      "name": "スキル名",
+      "scope": "範囲",
+      "scopeLabel": "ブリッジの範囲",
+      "project": "プロジェクト範囲",
+      "global": "グローバル範囲",
+      "unsynced": "変更は同期するまでこのブラウザーに保存されます。",
+      "instructions": "指示",
+      "markdown": "スキルの Markdown",
+      "saveLocal": "ローカルに保存",
+      "loadTitle": "ブリッジからスキルを読み込む",
+      "load": "ブリッジから読み込む",
+      "syncTitle": "スキルをブリッジに書き込む",
+      "sync": "ブリッジに同期",
+      "showDefault": "デフォルトを表示",
+      "connectFirst": "ファイルの読み込みや同期にはブリッジを接続してください。"
+    },
+    "syncTitle": "この設定をブリッジ実行に含める",
+    "syncDisabled": "同期するにはブリッジを接続してください",
+    "sync": "同期",
+    "defaults": "デフォルト",
+    "metric": {
+      "namePlaceholder": "指標名（例：テストカバレッジ）",
+      "name": "指標名",
+      "descPlaceholder": "優れた成果とはどういうものかを記述…",
+      "desc": "指標の説明",
+      "remove": "指標を削除"
+    },
+    "prompt": {
+      "yours": "追加の指示",
+      "lines": "行数：{{count}}",
+      "placeholder": "{{task}}の指示を追加…"
+    },
+    "data": {
+      "exported": "{{sessions}} 件のセッション、{{jobs}} 件のジョブ、アプリ設定をエクスポートしました",
+      "restored": "{{sessions}} 件のセッション、{{jobs}} 件のジョブ、アプリ設定を復元しました",
+      "title": "セッションとローカルデータ",
+      "desc": "アプリの状態一式（セッション、ジョブ、AI 設定、各種設定、アシスタント履歴、外観、ローカル設定）をエクスポート・復元します。API キー、ブリッジのトークン、ブラウザーのフォルダーアクセス権は含まれません。",
+      "export": "ローカルデータをエクスポート",
+      "import": "ローカルデータを読み込む",
+      "cached": "ローカルにキャッシュ中のセッション：{{count}}"
+    },
+    "builtinDefault": "組み込みのデフォルト",
+    "tabs": {
+      "general": "一般",
+      "ai": "AI 設定",
+      "data": "データとバックアップ"
+    },
+    "tasks": {
+      "judge": "ジャッジ",
+      "summary": "要約",
+      "optimize": "最適化",
+      "recommend": "スキル推奨",
+      "assistant": "アシスタント"
+    }
   },
   "exportHtml": {
     "quality": "品質スコア",
@@ -827,7 +916,11 @@
     "projectTitle": "すべて同じフォルダーから実行",
     "projectBody": "このコマンドはプロジェクトフォルダー内で実行し、エージェントとブリッジも同じフォルダー（またはサブフォルダー）から起動してください。別の場所から起動すると、エージェントはこれらのスキルを認識しません。",
     "bridgeSees": "ブリッジのフォルダーから見ると：",
-    "recheck": "再確認"
+    "recheck": "再確認",
+    "aiConnected": "AI 接続済み",
+    "noAi": "AI 未接続",
+    "openLab": "クリックして Agent Lab を開く",
+    "configureAi": "AI プロバイダーまたはローカルエージェントを設定"
   },
   "assistant": {
     "title": "アシスタント",
@@ -865,5 +958,127 @@
     "qCost": "コストの大半は何に使われていて、どう減らせる？",
     "qGeneral1": "品質スコアはどう計算される？",
     "qGeneral2": "コーディングエージェントのトークン使用量を減らすには？"
+  },
+  "filters": {
+    "button": "フィルター",
+    "open": "フィルターを開く",
+    "title": "フィルター",
+    "desc": "ルールを 1 つ以上追加します。すべてのルールに一致する必要があります。",
+    "clearAll": "すべてクリア",
+    "column": "フィルター列",
+    "operator": "フィルター演算子",
+    "value": "フィルター値",
+    "valuePlaceholder": "値",
+    "remove": "フィルターを削除",
+    "add": "フィルターを追加",
+    "columns": {
+      "started": "開始",
+      "duration": "所要時間（秒）",
+      "tools": "ツール",
+      "tokens": "トークン",
+      "cost": "コスト",
+      "score": "スコア"
+    },
+    "ops": {
+      "gte": "以上",
+      "lte": "以下",
+      "eq": "等しい",
+      "gt": "より大きい",
+      "lt": "より小さい"
+    },
+    "project": "プロジェクトで絞り込み",
+    "allProjects": "すべてのプロジェクト",
+    "clear": "クリア",
+    "agents": "エージェント"
+  },
+  "jobs": {
+    "showActivity": "ACP/API のアクティビティを表示",
+    "acpActivity": "ACP アクティビティ",
+    "activity": "アクティビティ",
+    "modelOutput": "モデル出力 · JSON",
+    "starting": "エージェントを起動中です。更新が届きしだい ACP 出力がここに表示されます。",
+    "noSkills": "スキル案は返されませんでした。",
+    "recommended": "推奨スキル",
+    "recommendedDesc": "ダウンロードする前に、生成された SKILL.md を確認してください。",
+    "skillFallback": "生成された再利用可能なワークフロースキル。",
+    "why": "理由：",
+    "notes": "補足",
+    "preview": "スキルのプレビュー",
+    "previewDesc": "ダウンロードする前に、生成されたスキルと YAML フロントマターを確認してください。",
+    "downloadSkill": "SKILL.md をダウンロード",
+    "frontmatter": "フロントマター",
+    "noFrontmatter": "この案には YAML フロントマターがありません。",
+    "instructions": "指示",
+    "noInstructions": "指示は含まれていません。",
+    "status": {
+      "imported": "{{count}} 件の結果を取り込みました",
+      "cancelledBeforeStart": "開始前にキャンセル",
+      "cancelled": "キャンセル済み",
+      "cancelling": "キャンセル中…",
+      "queued": "待機中",
+      "working": "エージェント作業中",
+      "workingStep": "エージェント作業中（{{step}}/{{total}}）",
+      "generating": "API で生成中",
+      "apiStarted": "API リクエストを開始",
+      "receiving": "モデル出力を受信中…",
+      "apiDone": "API の応答を受信"
+    },
+    "thinking": "思考中"
+  },
+  "a11y": {
+    "mainNav": "メイン",
+    "commandPalette": "コマンドパレット",
+    "breadcrumb": "パンくずリスト",
+    "legend": "凡例",
+    "toolKinds": "ツールの種類",
+    "spanTree": "スパンツリー",
+    "toggle": "展開・折りたたみ",
+    "dialog": "ダイアログ",
+    "value": "値",
+    "status": {
+      "completed": "完了",
+      "failed": "失敗",
+      "denied": "拒否",
+      "inProgress": "実行中",
+      "pending": "保留中"
+    },
+    "judgeScore": "ジャッジのスコア"
+  },
+  "content": {
+    "prettify": "JSON を整形",
+    "noWrap": "折り返さない",
+    "wrap": "行を折り返す",
+    "toggleWrap": "行の折り返しを切り替え",
+    "showMore": "さらに {{count}}k 文字を表示"
+  },
+  "errors": {
+    "bridgeNoAnswer": "ブリッジが応答しません。起動していますか？上のコマンドで起動してください。",
+    "bridgeUnreachable": "{{url}} に接続できません。上のコマンドでブリッジを起動してから、もう一度お試しください。",
+    "bridgeOrigin": "ブリッジがこのページのオリジン（{{origin}}）を拒否しました。--origin {{origin}} を付けて再起動してください",
+    "bridgeDisconnected": "ブリッジが切断されました",
+    "bridgeToken": "ブリッジがペアリングトークンを拒否しました",
+    "bridgeNotConnected": "ローカルブリッジが接続されていません。",
+    "pasteToken": "ブリッジが表示したペアリングトークンを貼り付けるか、表示されたペアリングリンクを開いてください。",
+    "reconnecting": "ブリッジが切断されました。再接続しています…",
+    "restartBridge": "ブリッジが切断されました。再起動してから接続し直してください。",
+    "noApiKey": "API キーが設定されていません。Agent Lab で追加するか、ローカルブリッジを接続してください。",
+    "noApiKeyChat": "チャットするには API キーを追加（またはローカルブリッジを接続）してください。",
+    "refused": "モデルがこのリクエストを拒否しました。",
+    "badKey": "Anthropic が API キーを拒否しました（401）。",
+    "rateLimited": "Anthropic のレート制限です（429）。少し待ってから再試行してください。",
+    "apiError": "{{provider}} API エラー {{status}}：{{message}}",
+    "badBackup": "有効な Agent Session Analyzer のバックアップではありません。",
+    "parseResult": "result.json を解析できませんでした：{{message}}",
+    "noResults": "結果ファイルにこのジョブのセッションの結果がありませんでした。",
+    "sessionsGone": "このジョブのセッションはもう読み込まれていません。",
+    "needWorkspace": "このファイルジョブを再実行するには、Agent Lab でワークスペースを選んでください。",
+    "bridgeLostBeforeStart": "ジョブの開始前にブリッジが切断されました。",
+    "jobFailed": "エージェントのジョブが失敗しました"
+  },
+  "busy": {
+    "scanning": "{{name}} をスキャン中…",
+    "scanningFiles": "{{name}} をスキャン中… {{count}} ファイル",
+    "parsing": "{{count}} ファイルを解析中…",
+    "importing": "{{count}} ファイルを取り込み中…"
   }
 }

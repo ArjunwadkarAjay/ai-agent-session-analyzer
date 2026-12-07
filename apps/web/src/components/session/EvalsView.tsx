@@ -43,7 +43,7 @@ export function EvalCard({ ev, onOpen }: { ev: EvalResult; onOpen: (id: string) 
         action={
           <div className="flex items-center gap-2">
             <Badge variant={ev.verdict === 'success' ? 'good' : ev.verdict === 'failure' ? 'critical' : 'warning'}>{L.verdict(ev.verdict)}</Badge>
-            <ScoreRing value={ev.overall} size={40} label="judge" />
+            <ScoreRing value={ev.overall} size={40} label={t('a11y.judgeScore')} />
           </div>
         }
       />
@@ -166,7 +166,7 @@ export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: 
         <EmptyState
           icon={<Gavel />}
           title={t('evals.emptyTitle')}
-          description={ai.configured ? t('evals.readyNoResults', { defaultValue: 'AI is connected. Run an analysis to evaluate this session.' }) : apiKey ? t('evals.emptyKey') : t('evals.emptyNoKey')}
+          description={ai.configured ? t('evals.readyNoResults') : apiKey ? t('evals.emptyKey') : t('evals.emptyNoKey')}
           action={
             <Button size="sm" onClick={() => void runWithAgent()} loading={busy} disabled={busy}>
               <Terminal /> {ai.bridgeReady ? t('evals.withAgent') : t('evals.openLab')}

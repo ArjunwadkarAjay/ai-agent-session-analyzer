@@ -125,7 +125,7 @@ type History = { role: 'user' | 'assistant'; content: string }[];
 
 async function streamApi(system: string, history: History, onText: (t: string) => void, signal: AbortSignal): Promise<string> {
   const { apiKey, settings } = useStore.getState();
-  if (!apiKey) throw new Error('Add an API key (or connect the local bridge) to chat.');
+  if (!apiKey) throw new Error(i18n.t('errors.noApiKeyChat'));
   let full = '';
   if (settings.provider === 'anthropic') {
     const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
@@ -147,13 +147,13 @@ async function streamApi(system: string, history: History, onText: (t: string) =
         onText(full);
       });
       const msg: any = await stream.finalMessage();
-      if (msg.stop_reason === 'refusal') throw new Error('The model declined this request.');
+      if (msg.stop_reason === 'refusal') throw new Error(i18n.t('errors.refused'));
       return full;
     } catch (e) {
       if (signal.aborted) return full;
-      if (e instanceof Anthropic.AuthenticationError) throw new Error('Anthropic rejected the API key (401).');
-      if (e instanceof Anthropic.RateLimitError) throw new Error('Rate limited by Anthropic (429). Try again shortly.');
-      if (e instanceof Anthropic.APIError) throw new Error(`Anthropic API error ${e.status}: ${e.message}`);
+      if (e instanceof Anthropic.AuthenticationError) throw new Error(i18n.t('errors.badKey'));
+      if (e instanceof Anthropic.RateLimitError) throw new Error(i18n.t('errors.rateLimited'));
+      if (e instanceof Anthropic.APIError) throw new Error(i18n.t('errors.apiError', { provider: 'Anthropic', status: e.status, message: e.message }));
       throw e;
     }
   }
@@ -168,7 +168,7 @@ async function streamApi(system: string, history: History, onText: (t: string) =
     headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}`, ...(settings.provider === 'openrouter' ? { 'X-Title': 'Agent Session Analyzer' } : {}) },
     body: JSON.stringify({ model: settings.model, stream: true, messages: [{ role: 'system', content: system }, ...history] }),
   });
-  if (!res.ok || !res.body) throw new Error(`${settings.provider} API error ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok || !res.body) throw new Error(i18n.t('errors.apiError', { provider: settings.provider, status: res.status, message: (await res.text()).slice(0, 300) }));
   const reader = res.body.getReader();
   const dec = new TextDecoder();
   let buf = '';
@@ -204,7 +204,7 @@ async function streamApi(system: string, history: History, onText: (t: string) =
 
 async function streamBridge(key: string, firstTurn: string, text: string, onText: (t: string) => void, onActivity: (a: string) => void): Promise<string> {
   const conn = useConnection.getState();
-  if (conn.status !== 'connected') throw new Error('The local bridge is not connected.');
+  if (conn.status !== 'connected') throw new Error(i18n.t('errors.bridgeNotConnected'));
   let first = false;
   if (!bridgeChat || bridgeChat.key !== key || bridgeChat.agent !== conn.agent) {
     if (bridgeChat) bridge.chatClose(bridgeChat.chatId);

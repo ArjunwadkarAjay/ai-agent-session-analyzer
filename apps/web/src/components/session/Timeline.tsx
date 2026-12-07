@@ -72,7 +72,7 @@ export function Timeline({ root, onSelect, selectedId }: { root: Span; onSelect:
         <label className="flex cursor-pointer items-center gap-2">
           <Switch checked={compress} onCheckedChange={setCompress} /> {t('timeline.compress', { s: GAP_CAP / 1000 })}
         </label>
-        <div className="flex flex-wrap items-center gap-3 text-muted-foreground" aria-label="Legend">
+        <div className="flex flex-wrap items-center gap-3 text-muted-foreground" aria-label={t('a11y.legend')}>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-3 rounded-sm" style={{ background: 'var(--chart-1)' }} /> {t('trace.modelCall')}
           </span>

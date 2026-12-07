@@ -17,7 +17,7 @@ import { runPrompt, AcpChat } from '../lib/acp.mjs';
 
 const VERSION = '0.2.0';
 const PROTOCOL = 2;
-const DEFAULT_APP = 'https://arjunwadkarajay.github.io/ai-agent-session-analyzer/';
+const DEFAULT_APP = 'https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab';
 const SKILLS_REPO = 'ArjunwadkarAjay/ai-agent-session-analyzer';
 
 const args = process.argv.slice(2);
@@ -459,9 +459,17 @@ function openBrowser(url) {
 
 const tilde = (p) => (p && p.startsWith(HOME) ? '~' + p.slice(HOME.length) : p);
 
+function pairingUrl(app, bridgeUrl, token) {
+  const hashAt = app.indexOf('#');
+  const base = (hashAt >= 0 ? app.slice(0, hashAt) : app).replace(/\/?$/, '/');
+  const hash = hashAt >= 0 ? app.slice(hashAt) : '#/';
+  const separator = hash.includes('?') ? '&' : '?';
+  return `${base}${hash}${separator}bridge=${encodeURIComponent(bridgeUrl)}&token=${encodeURIComponent(token)}`;
+}
+
 wss.on('listening', () => {
   const url = `ws://127.0.0.1:${PORT}`;
-  const pair = `${APP.replace(/#.*$/, '').replace(/\/?$/, '/')}#/?bridge=${encodeURIComponent(url)}&token=${encodeURIComponent(TOKEN)}`;
+  const pair = pairingUrl(APP, url, TOKEN);
   console.log(`\nagent-session-analyzer-bridge ${VERSION} listening on ${url}`);
   console.log(`Agents run in: ${CWD}\n`);
   console.log('Open this link to pair the app (it connects automatically):');

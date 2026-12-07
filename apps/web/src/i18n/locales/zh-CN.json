@@ -5,7 +5,9 @@
     "loading": "加载中…",
     "localOnly": "仅限本地",
     "localOnlyTitle": "你的数据保留在本设备上",
-    "localOnlyBody": "会话文件在浏览器中读取并保存在 IndexedDB 中。没有服务器：除非你使用 API 密钥或分享导出文件，否则不会上传任何内容。"
+    "localOnlyBody": "会话文件在浏览器中读取并保存在 IndexedDB 中。没有服务器：除非你使用 API 密钥或分享导出文件，否则不会上传任何内容。",
+    "browserGuidanceTitle": "为获得最佳体验，请在 Chrome 中使用桌面版。",
+    "browserGuidanceBody": "建议在桌面端进行会话分析和连接 AI 代理。在手机上，主要用本应用查看导出的文件。"
   },
   "nav": {
     "explore": "浏览",
@@ -16,7 +18,6 @@
     "dashboard": "仪表盘",
     "compare": "对比",
     "lab": "智能体实验室",
-    "jobs": "AI Setup",
     "methodology": "方法论",
     "sources": "数据源",
     "import": "导入与分享",
@@ -25,7 +26,8 @@
     "expand": "展开侧边栏",
     "openMenu": "打开菜单",
     "search": "搜索会话…",
-    "shortcuts": "键盘快捷键"
+    "shortcuts": "键盘快捷键",
+    "jobs": "AI 设置"
   },
   "palette": {
     "placeholder": "搜索会话、页面和操作…",
@@ -199,7 +201,11 @@
     "clearConfirm": "从此浏览器中移除所有会话？磁盘上的文件不受影响。",
     "costReported": "由智能体报告",
     "compareHint": "选择 2–4 个会话进行对比",
-    "costEstimated": "按 token 数 × LiteLLM 标价估算（设置 → 定价）"
+    "costEstimated": "按 token 数 × LiteLLM 标价估算（设置 → 定价）",
+    "sortAsc": "下次按升序排序",
+    "sortClear": "取消排序",
+    "sortDesc": "按降序排序",
+    "importedTag": "已导入"
   },
   "detail": {
     "notFound": "未找到会话",
@@ -407,7 +413,8 @@
       "low": "低",
       "medium": "中",
       "high": "高"
-    }
+    },
+    "readyNoResults": "AI 已连接。运行分析来评估此会话。"
   },
   "insights": {
     "title": "AI 洞察",
@@ -420,7 +427,8 @@
     "failed": "请求失败",
     "kinds": {
       "Summary": "摘要",
-      "Optimization": "优化"
+      "Optimization": "优化",
+      "Assistant": "助手"
     }
   },
   "export": {
@@ -595,7 +603,8 @@
       "waiting": "等待你的智能体",
       "running": "运行中",
       "done": "已完成",
-      "error": "错误"
+      "error": "错误",
+      "cancelled": "已取消"
     },
     "progressWritten": "任务已写入",
     "progressRunning": "智能体处理中",
@@ -758,7 +767,87 @@
     "noModels": "加载一些会话即可查看其所用模型的价格。",
     "overrides": "你的覆盖值",
     "overridesDesc": "可选。这里的行优先于 LiteLLM，例如用于协商价格或私有模型。模式是与模型 ID 匹配的正则表达式。",
-    "pricesSaved": "覆盖值已保存"
+    "pricesSaved": "覆盖值已保存",
+    "tabsLabel": "设置分区",
+    "toast": {
+      "skillSaved": "{{name}} 已保存到本地",
+      "promptsSaved": "提示词设置已保存到本地",
+      "metricsSaved": "评估指标已保存到本地",
+      "promptsSynced": "提示词设置已同步，将用于下一次 bridge 运行",
+      "metricsSynced": "评估指标已同步，将用于下一次 bridge 运行",
+      "skillLoaded": "已从 {{path}} 加载技能",
+      "skillSynced": "已同步到 {{path}}"
+    },
+    "aiPrompts": "各任务的系统提示词",
+    "aiPromptsDesc": "每次新的 API 或 bridge 运行时，这些补充内容会随该任务的系统消息一起发送。",
+    "extraMetrics": "额外评估指标",
+    "extraMetricsDesc": "添加评审必须按 1–5 打分的标准。它们保存在本地缓存中，并会用于之后的评估。",
+    "addMetric": "添加指标",
+    "defaultMetrics": "内置评估指标",
+    "defaultMetricsDesc": "这些标准始终包含在评估中，无法编辑。",
+    "criteriaCount": "{{count}} 项标准",
+    "customMetrics": "你的自定义指标",
+    "noMetrics": "还没有额外指标",
+    "noMetricsBody": "当标准评分细则没有覆盖你团队关心的内容时，添加一项标准。",
+    "skillsBridge": "技能与本地 bridge",
+    "skillsBridgeDesc": "编辑缓存的技能、加载 bridge 中的副本，或把修改写回所选的 bridge 范围。",
+    "bridgeConnected": "Bridge 已连接",
+    "bridgeOffline": "Bridge 离线",
+    "skill": {
+      "name": "技能名称",
+      "scope": "范围",
+      "scopeLabel": "Bridge 范围",
+      "project": "项目范围",
+      "global": "全局范围",
+      "unsynced": "同步前，修改会保存在此浏览器中。",
+      "instructions": "说明",
+      "markdown": "技能 Markdown",
+      "saveLocal": "保存到本地",
+      "loadTitle": "从 bridge 读取技能",
+      "load": "从 bridge 加载",
+      "syncTitle": "把技能写入 bridge",
+      "sync": "同步到 bridge",
+      "showDefault": "显示默认值",
+      "connectFirst": "连接 bridge 后才能加载或同步文件。"
+    },
+    "syncTitle": "在 bridge 运行中包含这些设置",
+    "syncDisabled": "连接 bridge 以启用同步",
+    "sync": "同步",
+    "defaults": "默认值",
+    "metric": {
+      "namePlaceholder": "指标名称，例如：测试覆盖率",
+      "name": "指标名称",
+      "descPlaceholder": "描述优秀表现是什么样的…",
+      "desc": "指标说明",
+      "remove": "删除指标"
+    },
+    "prompt": {
+      "yours": "你的补充说明",
+      "lines": "行数：{{count}}",
+      "placeholder": "为“{{task}}”添加指引…"
+    },
+    "data": {
+      "exported": "已导出 {{sessions}} 个会话、{{jobs}} 个任务和应用设置",
+      "restored": "已恢复 {{sessions}} 个会话、{{jobs}} 个任务和应用设置",
+      "title": "会话与本地数据",
+      "desc": "导出或恢复完整、可迁移的应用状态：会话、任务、AI 配置、设置、助手历史、外观和本地偏好。API 密钥、bridge 令牌和浏览器文件夹授权永远不会包含在内。",
+      "export": "导出本地数据",
+      "import": "加载本地数据",
+      "cached": "本地缓存的会话：{{count}}"
+    },
+    "builtinDefault": "内置默认值",
+    "tabs": {
+      "general": "常规",
+      "ai": "AI 控制",
+      "data": "数据与备份"
+    },
+    "tasks": {
+      "judge": "评审",
+      "summary": "总结",
+      "optimize": "优化",
+      "recommend": "推荐技能",
+      "assistant": "助手"
+    }
   },
   "exportHtml": {
     "quality": "质量分数",
@@ -827,7 +916,11 @@
     "projectTitle": "所有内容都从同一文件夹运行",
     "projectBody": "在项目文件夹中运行此命令。然后从同一文件夹（或其子文件夹）启动代理和 bridge。从其他位置启动时，代理将看不到这些技能。",
     "bridgeSees": "从 bridge 所在文件夹看：",
-    "recheck": "重新检查"
+    "recheck": "重新检查",
+    "aiConnected": "AI 已连接",
+    "noAi": "未连接 AI",
+    "openLab": "点击打开 Agent Lab。",
+    "configureAi": "配置 AI 提供商或本地代理"
   },
   "assistant": {
     "title": "助手",
@@ -865,5 +958,127 @@
     "qCost": "我的成本主要花在哪里，如何降低？",
     "qGeneral1": "质量分数是怎么计算的？",
     "qGeneral2": "如何让我的编程代理少用 token？"
+  },
+  "filters": {
+    "button": "筛选",
+    "open": "打开筛选",
+    "title": "筛选条件",
+    "desc": "添加一条或多条规则，需全部满足。",
+    "clearAll": "全部清除",
+    "column": "筛选列",
+    "operator": "筛选运算符",
+    "value": "筛选值",
+    "valuePlaceholder": "值",
+    "remove": "删除筛选",
+    "add": "添加筛选",
+    "columns": {
+      "started": "开始时间",
+      "duration": "时长（秒）",
+      "tools": "工具",
+      "tokens": "Token",
+      "cost": "成本",
+      "score": "分数"
+    },
+    "ops": {
+      "gte": "至少",
+      "lte": "至多",
+      "eq": "等于",
+      "gt": "大于",
+      "lt": "小于"
+    },
+    "project": "项目筛选",
+    "allProjects": "全部项目",
+    "clear": "清除",
+    "agents": "代理"
+  },
+  "jobs": {
+    "showActivity": "显示 ACP/API 活动",
+    "acpActivity": "ACP 活动",
+    "activity": "活动",
+    "modelOutput": "模型输出 · JSON",
+    "starting": "代理正在启动。一收到更新，ACP 输出就会显示在这里。",
+    "noSkills": "没有返回技能草稿。",
+    "recommended": "推荐的技能",
+    "recommendedDesc": "下载前请检查生成的 SKILL.md。",
+    "skillFallback": "生成的可复用工作流技能。",
+    "why": "原因：",
+    "notes": "补充说明",
+    "preview": "技能预览",
+    "previewDesc": "下载前请检查生成的技能及其 YAML 前言。",
+    "downloadSkill": "下载 SKILL.md",
+    "frontmatter": "YAML 前言",
+    "noFrontmatter": "此草稿没有 YAML 前言。",
+    "instructions": "说明",
+    "noInstructions": "未包含任何说明。",
+    "status": {
+      "imported": "已导入 {{count}} 个结果",
+      "cancelledBeforeStart": "开始前已取消",
+      "cancelled": "已取消",
+      "cancelling": "正在取消…",
+      "queued": "排队中",
+      "working": "代理工作中",
+      "workingStep": "代理工作中（{{step}}/{{total}}）",
+      "generating": "正在通过 API 生成",
+      "apiStarted": "已发起 API 请求",
+      "receiving": "正在接收模型输出…",
+      "apiDone": "已收到 API 响应"
+    },
+    "thinking": "思考中"
+  },
+  "a11y": {
+    "mainNav": "主导航",
+    "commandPalette": "命令面板",
+    "breadcrumb": "面包屑导航",
+    "legend": "图例",
+    "toolKinds": "工具类型",
+    "spanTree": "Span 树",
+    "toggle": "展开或折叠",
+    "dialog": "对话框",
+    "value": "值",
+    "status": {
+      "completed": "已完成",
+      "failed": "失败",
+      "denied": "已拒绝",
+      "inProgress": "进行中",
+      "pending": "等待中"
+    },
+    "judgeScore": "评审分数"
+  },
+  "content": {
+    "prettify": "格式化 JSON",
+    "noWrap": "不换行",
+    "wrap": "自动换行",
+    "toggleWrap": "切换自动换行",
+    "showMore": "再显示 {{count}}k 个字符"
+  },
+  "errors": {
+    "bridgeNoAnswer": "Bridge 没有响应。它在运行吗？请用上面的命令启动。",
+    "bridgeUnreachable": "无法访问 {{url}}。请用上面的命令启动 bridge，然后重试。",
+    "bridgeOrigin": "Bridge 拒绝了此页面的来源（{{origin}}）。请用 --origin {{origin}} 重新启动它",
+    "bridgeDisconnected": "Bridge 已断开",
+    "bridgeToken": "Bridge 拒绝了配对令牌",
+    "bridgeNotConnected": "本地 bridge 未连接。",
+    "pasteToken": "粘贴 bridge 打印的配对令牌，或打开它打印的配对链接。",
+    "reconnecting": "Bridge 已断开，正在重新连接…",
+    "restartBridge": "Bridge 已断开。请重新启动它，然后重新连接。",
+    "noApiKey": "未配置 API 密钥。请在 Agent Lab 中添加，或连接本地 bridge。",
+    "noApiKeyChat": "添加 API 密钥（或连接本地 bridge）即可聊天。",
+    "refused": "模型拒绝了此请求。",
+    "badKey": "Anthropic 拒绝了此 API 密钥（401）。",
+    "rateLimited": "Anthropic 限流（429），请稍后重试。",
+    "apiError": "{{provider}} API 错误 {{status}}：{{message}}",
+    "badBackup": "这不是有效的 Agent Session Analyzer 备份。",
+    "parseResult": "无法解析 result.json：{{message}}",
+    "noResults": "结果文件中没有此任务会话的结果。",
+    "sessionsGone": "此任务的会话已不再加载。",
+    "needWorkspace": "请在 Agent Lab 中选择工作区以重试此文件任务。",
+    "bridgeLostBeforeStart": "任务开始前 bridge 已断开。",
+    "jobFailed": "代理任务失败"
+  },
+  "busy": {
+    "scanning": "正在扫描 {{name}}…",
+    "scanningFiles": "正在扫描 {{name}}… {{count}} 个文件",
+    "parsing": "正在解析 {{count}} 个文件…",
+    "importing": "正在导入 {{count}} 个文件…"
   }
 }

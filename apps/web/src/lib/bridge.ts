@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 /**
  * Client for the optional local bridge (`npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`):
  * a tiny localhost WebSocket server that spawns ACP agents (Claude Code, Codex, OpenCode, Gemini…)
@@ -57,7 +58,7 @@ export class BridgeClient {
       }
       this.ws = ws;
       const timer = setTimeout(() => {
-        reject(new Error('The bridge did not answer. Is it running? Start it with the command shown above.'));
+        reject(new Error(i18n.t('errors.bridgeNoAnswer')));
         try {
           ws.close();
         } catch {
@@ -67,12 +68,12 @@ export class BridgeClient {
       ws.onopen = () => ws.send(JSON.stringify({ type: 'hello', token }));
       ws.onerror = () => {
         clearTimeout(timer);
-        reject(new Error(`Cannot reach ${url}. Start the bridge with the command shown above, then try again.`));
+        reject(new Error(i18n.t('errors.bridgeUnreachable', { url })));
       };
       ws.onclose = (ev) => {
         clearTimeout(timer);
-        if (ev.code === 1008) reject(new Error(`The bridge refused this page's origin (${location.origin}). Restart it with --origin ${location.origin}`));
-        for (const p of this.pending.values()) p.reject(new Error('Bridge disconnected'));
+        if (ev.code === 1008) reject(new Error(i18n.t('errors.bridgeOrigin', { origin: location.origin })));
+        for (const p of this.pending.values()) p.reject(new Error(i18n.t('errors.bridgeDisconnected')));
         this.pending.clear();
         this.onClose?.();
       };
@@ -92,7 +93,7 @@ export class BridgeClient {
         }
         if (msg.type === 'unauthorized') {
           clearTimeout(timer);
-          reject(new Error('Bridge rejected the pairing token'));
+          reject(new Error(i18n.t('errors.bridgeToken')));
           return;
         }
         const p = msg.id ? this.pending.get(msg.id) : undefined;
@@ -114,7 +115,7 @@ export class BridgeClient {
   }
 
   request(payload: any, onUpdate?: (u: any) => void): Promise<any> {
-    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return Promise.reject(new Error('Bridge not connected'));
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return Promise.reject(new Error(i18n.t('errors.bridgeNotConnected')));
     const id = payload.id ?? Math.random().toString(36).slice(2);
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject, onUpdate });

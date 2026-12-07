@@ -4,6 +4,7 @@
  */
 export const REPO = 'ArjunwadkarAjay/ai-agent-session-analyzer';
 export const DEFAULT_APP_ORIGIN = 'https://arjunwadkarajay.github.io';
+export const DEFAULT_APP_PATH = '/ai-agent-session-analyzer/';
 
 export interface SkillAgent {
   /** id used by the app / bridge */
@@ -37,7 +38,14 @@ export function skillsTargets(agentIds: string[], scope: SkillScope): string[] {
   return [...new Set(SKILL_AGENTS.filter((a) => agentIds.includes(a.id)).map((a) => (scope === 'global' ? a.global : a.project)))];
 }
 
-/** Command that starts the bridge from GitHub. The bridge's built-in app URL handles browser pairing. */
+/** The app URL the bridge should reopen, matching the site currently in this tab. */
+export function appUrlForBridge(): string {
+  if (typeof window === 'undefined') return `${DEFAULT_APP_ORIGIN}${DEFAULT_APP_PATH}#/lab`;
+  const path = window.location.pathname.replace(/index\.html$/, '') || '/';
+  return `${window.location.origin}${path}#/lab`;
+}
+
+/** Command that starts the bridge from GitHub and pairs it with this app instance. */
 export function bridgeCommand(): string {
-  return `npx -y github:${REPO}`;
+  return `npx -y github:${REPO} --app ${appUrlForBridge()}`;
 }

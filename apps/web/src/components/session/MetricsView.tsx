@@ -108,7 +108,7 @@ export function MetricsView({ session, m, onOpen }: { session: Session; m: Sessi
               <p className="text-sm text-muted-foreground">{t('metrics.noUsage')}</p>
             )}
             {tokMode === 'context' && calls.length > 0 && (
-              <div className="mt-2 flex gap-4 text-xs text-muted-foreground" aria-label="Legend">
+              <div className="mt-2 flex gap-4 text-xs text-muted-foreground" aria-label={t('a11y.legend')}>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2 w-3 rounded-sm bg-[var(--k-read)]" />
                   {t('metrics.cacheRead')}

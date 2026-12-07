@@ -5,6 +5,8 @@ Carregando…
 Somente local
 Seus dados ficam neste dispositivo
 Os arquivos de sessão são lidos no seu navegador e guardados no IndexedDB. Não há servidor: nada é enviado, a menos que você use uma chave de API ou compartilhe uma exportação.
+Para a melhor experiência, use a versão para computador no Chrome.
+O computador é recomendado para analisar sessões e conectar um agente de IA. No celular, use o app principalmente para ver arquivos exportados.
 ## nav
 Explorar
 Analisar
@@ -23,6 +25,7 @@ Expandir barra lateral
 Abrir menu
 Buscar sessões…
 Atalhos de teclado
+Configuração de IA
 ## palette
 Busque sessões, páginas e ações…
 Nenhum resultado.
@@ -185,6 +188,10 @@ Remover todas as sessões deste navegador? Os arquivos no disco não são altera
 Informado pelo agente
 Selecione de 2 a 4 sessões para comparar
 Estimado a partir de tokens × preços de tabela do LiteLLM (Configurações → Preços)
+Ordenar crescente em seguida
+Limpar ordenação
+Ordenar decrescente
+Importada
 ## detail
 Sessão não encontrada
 Ela pode ter sido removida, ou sua fonte não foi carregada neste navegador.
@@ -366,9 +373,11 @@ Seguimento de instruções
 Uso de ferramentas
 Segurança
 Comunicação
+Proficiência do desenvolvedor
 baixa
 média
 alta
+A IA está conectada. Rode uma análise para avaliar esta sessão.
 ## insights
 Insights de IA
 Resumos e dicas de otimização: prompts, regras de CLAUDE.md/AGENTS.md, ferramentas e skills a criar.
@@ -380,6 +389,7 @@ Gere um resumo ou relatório de otimização com uma chave de API, ou rode com s
 A solicitação falhou
 Resumo
 Otimização
+Assistente
 ## export
 Exportar e compartilhar
 Tudo é gerado no seu navegador. Escolha um formato ou compartilhe um resumo rápido por QR code.
@@ -489,6 +499,7 @@ Refinar com o agente
 Ainda não há repetição suficiente. Carregue mais sessões ou pergunte ao seu agente no laboratório.
 ## lab
 Laboratório de agentes
+Configure seu analista de IA: use seu agente de código local pelo bridge ou um modelo com sua chave de API.
 Escolher pasta de trabalho
 Alterar
 Requer um navegador baseado em Chromium
@@ -540,6 +551,7 @@ aguardando seu agente
 em execução
 concluída
 erro
+cancelado
 Tarefa gravada
 Agente trabalhando
 Resultados importados
@@ -551,7 +563,7 @@ Colar a saída do agente
 Cole o JSON (ou Markdown) que seu agente gerou para esta tarefa.
 Resultado importado
 Os resultados foram adicionados à aba Avaliações ou Insights de cada sessão.
-Histórico de tarefas
+Histórico de análises do agente
 Guardado neste navegador
 Ainda não há tarefas.
 Progresso
@@ -685,6 +697,72 @@ Carregue algumas sessões para ver os preços dos modelos usados.
 Seus ajustes
 Opcional. Estas linhas têm prioridade sobre o LiteLLM, por exemplo para preços negociados ou modelos privados. O padrão é uma expressão regular comparada com o id do modelo.
 Ajustes salvos
+Seções de configurações
+{{name}} salvo localmente
+Configurações de prompts salvas localmente
+Métricas de avaliação salvas localmente
+Configurações de prompts sincronizadas para a próxima execução do bridge
+Métricas de avaliação sincronizadas para a próxima execução do bridge
+Skill carregado de {{path}}
+Sincronizado em {{path}}
+Prompts de sistema por tarefa
+Estes complementos são enviados junto com a mensagem de sistema de cada tarefa em toda nova execução pela API ou pelo bridge.
+Métricas de avaliação extras
+Adicione critérios que o juiz deve pontuar de 1 a 5. Eles ficam no cache local e entram nas próximas avaliações.
+Adicionar métrica
+Métricas de avaliação integradas
+Estes critérios sempre entram nas avaliações e não podem ser editados.
+{{count}} critérios
+Suas métricas personalizadas
+Ainda não há métricas extras
+Adicione um critério quando a rubrica padrão não captar o que importa para sua equipe.
+Skills e bridge local
+Edite um skill em cache, carregue a cópia do bridge ou grave suas alterações no escopo do bridge selecionado.
+Bridge conectado
+Bridge offline
+Nome do skill
+Escopo
+Escopo do bridge
+Escopo do projeto
+Escopo global
+As alterações ficam salvas neste navegador até serem sincronizadas.
+Instruções
+Markdown do skill
+Salvar localmente
+Ler o skill do bridge
+Carregar do bridge
+Gravar o skill no bridge
+Sincronizar com o bridge
+Mostrar padrão
+Conecte o bridge para carregar ou sincronizar arquivos.
+Incluir estas configurações nas execuções do bridge
+Conecte o bridge para ativar a sincronização
+Sincronizar
+Padrões
+Nome da métrica, ex.: Cobertura de testes
+Nome da métrica
+Descreva como é um desempenho excelente…
+Descrição da métrica
+Remover métrica
+Suas instruções adicionais
+Linhas: {{count}}
+Adicione orientações para {{task}}…
+Exportadas {{sessions}} sessões, {{jobs}} jobs e configurações do app
+Restauradas {{sessions}} sessões, {{jobs}} jobs e configurações do app
+Sessões e dados locais
+Exporte ou restaure o estado completo e portátil do app: sessões, jobs, configuração de IA, configurações, histórico do assistente, aparência e preferências locais. Chaves de API, tokens do bridge e acessos a pastas do navegador nunca são incluídos.
+Exportar dados locais
+Carregar dados locais
+Sessões em cache local: {{count}}
+Padrão integrado
+Geral
+Controles de IA
+Dados e backup
+Juiz
+Resumo
+Otimizar
+Recomendar skills
+Assistente
 ## exportHtml
 Nota de qualidade
 composto heurístico
@@ -725,8 +803,8 @@ para o trace interativo
 Motor
 Agente local
 Chave de API
-Abra um terminal na pasta do seu projeto e inicie o bridge:
-Ele abre um link de pareamento no navegador e conecta sozinho. Ou cole o token que ele mostra:
+Inicie o bridge com este comando e depois abra o aplicativo no navegador:
+Copie o token de pareamento exibido no terminal, cole-o aqui e conecte:
 Bridge conectado
 O agente roda em
 Agente
@@ -752,6 +830,10 @@ Rode tudo a partir da mesma pasta
 Rode este comando dentro da pasta do seu projeto. Depois inicie seu agente e o bridge a partir dessa mesma pasta (ou de uma subpasta). Iniciado em outro lugar, o agente não verá esses skills.
 A partir da pasta do bridge:
 Verificar de novo
+IA conectada
+Nenhuma IA conectada
+Clique para abrir o Agent Lab.
+Configure um provedor de IA ou um agente local
 ## assistant
 Assistente
 Perguntar à IA
@@ -788,3 +870,111 @@ Quais skills devo criar a partir de fluxos repetidos?
 Para onde vai a maior parte do meu custo, e como reduzi-lo?
 Como a pontuação de qualidade é calculada?
 Como faço meu agente de código usar menos tokens?
+## filters
+Filtrar
+Abrir filtros
+Filtros
+Adicione uma ou mais regras. Todas precisam ser atendidas.
+Limpar tudo
+Coluna do filtro
+Operador do filtro
+Valor do filtro
+Valor
+Remover filtro
+Adicionar filtro
+Início
+Duração (segundos)
+Ferramentas
+Tokens
+Custo
+Pontuação
+No mínimo
+No máximo
+Igual a
+Maior que
+Menor que
+Filtro de projeto
+Todos os projetos
+Limpar
+Agentes
+## jobs
+Mostrar atividade ACP/API
+Atividade ACP
+Atividade
+Saída do modelo · JSON
+O agente está iniciando. A saída ACP aparecerá aqui assim que ele enviar uma atualização.
+Nenhum rascunho de skill foi retornado.
+Skills recomendados
+Revise o SKILL.md gerado antes de baixá-lo.
+Skill de fluxo de trabalho reutilizável gerado.
+Por quê:
+Notas adicionais
+Prévia do skill
+Revise o skill gerado e o frontmatter YAML antes de baixá-lo.
+Baixar SKILL.md
+Frontmatter
+Este rascunho não tem frontmatter YAML.
+Instruções
+Nenhuma instrução foi incluída.
+{{count}} resultado(s) importado(s)
+Cancelado antes de começar
+Cancelado
+Cancelando…
+Na fila
+Agente trabalhando
+Agente trabalhando ({{step}}/{{total}})
+Gerando pela API
+Requisição à API iniciada
+Recebendo a saída do modelo…
+Resposta da API recebida
+Pensando
+## a11y
+Principal
+Paleta de comandos
+Trilha de navegação
+Legenda
+Tipos de ferramenta
+Árvore de spans
+Expandir ou recolher
+Caixa de diálogo
+Valor
+concluído
+falhou
+negado
+em andamento
+pendente
+Pontuação do juiz
+## content
+Formatar JSON
+Sem quebra
+Quebrar linhas
+Alternar quebra de linha
+Mostrar mais {{count}}k caracteres
+## errors
+O bridge não respondeu. Ele está rodando? Inicie-o com o comando acima.
+Não foi possível acessar {{url}}. Inicie o bridge com o comando acima e tente de novo.
+O bridge recusou a origem desta página ({{origin}}). Reinicie-o com --origin {{origin}}
+Bridge desconectado
+O bridge recusou o token de pareamento
+O bridge local não está conectado.
+Cole o token de pareamento exibido pelo bridge ou abra o link de pareamento que ele imprime.
+O bridge desconectou. Reconectando…
+O bridge desconectou. Inicie-o de novo e reconecte.
+Nenhuma chave de API configurada. Adicione uma no Agent Lab ou conecte o bridge local.
+Adicione uma chave de API (ou conecte o bridge local) para conversar.
+O modelo recusou esta solicitação.
+A Anthropic recusou a chave de API (401).
+Limite de requisições da Anthropic atingido (429). Tente novamente em instantes.
+Erro da API {{provider}} {{status}}: {{message}}
+Este não é um backup válido do Agent Session Analyzer.
+Não foi possível ler result.json: {{message}}
+O arquivo de resultados não tinha resultados para as sessões do job.
+As sessões deste job não estão mais carregadas.
+Escolha um workspace no Agent Lab para repetir este job por arquivos.
+O bridge desconectou antes de o job começar.
+O job do agente falhou
+## busy
+Verificando {{name}}…
+Verificando {{name}}… {{count}} arquivos
+Processando {{count}} arquivos…
+Importando {{count}} arquivo(s)…

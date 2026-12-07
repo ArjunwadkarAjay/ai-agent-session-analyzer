@@ -88,7 +88,7 @@ The bridge:
 
 While the bridge is running, its terminal output also shows ACP activity for each agent, including process startup, tool calls and status, thinking/response progress, permission decisions, stderr, cancellations, failures and elapsed time. Prompt and response contents are not printed; use the recorded ACP transcripts when full exchange details are needed.
 
-Options: `--cwd <dir>`, `--port <n>`, `--app <url>` (when you host the app elsewhere, or run it locally), `--origin <url>`, `--no-open` and `--no-record`. ACP adapter commands can be overridden with `ASA_ACP_<AGENT>` environment variables.
+Options: `--cwd <dir>`, `--port <n>`, `--app <url>` (when you host the app elsewhere, or run it locally), `--origin <url>`, `--no-open` and `--no-record`. If `--app` includes a HashRouter route such as `https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab`, the pairing link keeps that route. ACP adapter commands can be overridden with `ASA_ACP_<AGENT>` environment variables.
 
 ### 3. Or use an API key
 
@@ -124,6 +124,11 @@ Translations live in `apps/web/src/i18n/`:
   ```bash
   python3 apps/web/scripts/i18n-tool.py build <lang> apps/web/src/i18n/src/<lang>.txt
   ```
+- Add, change or remove keys in every language at once with a patch file. It has the form `{"remove": ["a.b"], "set": {"en": {"a.b": "…"}, "de": {"a.b": "…"}}}`. The command also regenerates the `src/<lang>.txt` files:
+  ```bash
+  python3 apps/web/scripts/i18n-tool.py patch <patch.json>
+  ```
+- Always add new UI text as a key with `t('section.key')`. Avoid inline English and `defaultValue` fallbacks, which never get translated.
 - `pnpm test` runs `check-locales.mjs`. It fails on missing keys, extra keys or changed `{{placeholders}}`.
 
 The non-English translations are a first pass and are open for review by native speakers. Session content (prompts, model output and tool I/O), the bundled `SKILL.md` files and the judge prompts stay in their original language. PDF labels fall back to English for scripts that the built-in PDF fonts cannot render; the HTML export works in every language.
