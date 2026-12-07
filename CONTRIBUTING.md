@@ -50,7 +50,7 @@ The core test command generates local fixtures before running. Do not commit gen
 - Follow the existing code style and patterns. Include focused tests for behavior changes and update relevant documentation.
 - Describe the motivation and implementation, link any related issue, identify affected project areas, and list the checks you ran. For user-facing changes, explain the impact.
 - Keep commits reviewable and do not include unrelated changes.
-- By submitting a contribution, you agree that it is provided under the project's [Apache-2.0 license](LICENSE).
+- By submitting a contribution, you agree that it is provided under the project's [MIT license](LICENSE).
 
 ## Reporting security issues
 
