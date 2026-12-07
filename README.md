@@ -80,7 +80,7 @@ npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer
 It runs straight from this repository; nothing is published to npm. (`npx agent-session-bridge` is a different, unrelated package.)
 
 The bridge:
-- starts a WebSocket server on `127.0.0.1:47321`, protected by a pairing token;
+- starts a WebSocket server on `127.0.0.1:47321` (the pairing link uses `localhost`), protected by a pairing token;
 - prints a pairing link and opens it in your browser, which connects the app automatically;
 - runs your agent over the [Agent Client Protocol](https://agentclientprotocol.com) (Claude Code, Codex, OpenCode, Gemini, Copilot or Pi) in the folder you started it from, for the assistant chat and for batch jobs;
 - serves session folders the browser cannot pick;

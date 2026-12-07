@@ -82,7 +82,7 @@ const defaultSettings: Settings = {
   model: DEFAULT_MODELS.anthropic,
   rememberKey: false,
   appUrl: typeof location !== 'undefined' ? location.origin + location.pathname.replace(/index\.html$/, '') : '',
-  bridgeUrl: 'ws://127.0.0.1:47321',
+  bridgeUrl: 'ws://localhost:47321',
   redact: { secrets: true, emails: false, homePaths: false, thinking: false, toolOutputs: false },
   hideInjected: true,
   systemPrompts: { judge: '', summary: '', optimize: '', recommend: '', assistant: '' },
