@@ -13,11 +13,11 @@ function pairingUrl(app, bridgeUrl, token) {
 }
 
 test('pairing preserves a HashRouter route', () => {
-  const pair = pairingUrl('https://example.test/app/#/lab', 'ws://127.0.0.1:47321', 'a b');
-  assert.equal(pair, 'https://example.test/app/#/lab?bridge=ws%3A%2F%2F127.0.0.1%3A47321&token=a%20b');
+  const pair = pairingUrl('https://example.test/app/#/lab', 'ws://localhost:47321', 'a b');
+  assert.equal(pair, 'https://example.test/app/#/lab?bridge=ws%3A%2F%2Flocalhost%3A47321&token=a%20b');
 });
 
 test('pairing uses the app root when no route is supplied', () => {
-  const pair = pairingUrl('https://example.test/app', 'ws://127.0.0.1:47321', 'token');
-  assert.equal(pair, 'https://example.test/app/#/?bridge=ws%3A%2F%2F127.0.0.1%3A47321&token=token');
+  const pair = pairingUrl('https://example.test/app', 'ws://localhost:47321', 'token');
+  assert.equal(pair, 'https://example.test/app/#/?bridge=ws%3A%2F%2Flocalhost%3A47321&token=token');
 });

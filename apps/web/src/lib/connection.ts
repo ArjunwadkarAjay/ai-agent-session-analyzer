@@ -31,6 +31,7 @@ interface ConnState {
 }
 
 const TOKEN_KEY = 'asa-bridge-token';
+const AUTO_CONNECT_KEY = 'asa-bridge-auto-connect';
 const readToken = () => {
   try {
     return sessionStorage.getItem(TOKEN_KEY) ?? '';
@@ -42,6 +43,21 @@ const writeToken = (t: string) => {
   try {
     if (t) sessionStorage.setItem(TOKEN_KEY, t);
     else sessionStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+};
+const readAutoConnect = () => {
+  try {
+    return sessionStorage.getItem(AUTO_CONNECT_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const writeAutoConnect = (enabled: boolean) => {
+  try {
+    if (enabled) sessionStorage.setItem(AUTO_CONNECT_KEY, '1');
+    else sessionStorage.removeItem(AUTO_CONNECT_KEY);
   } catch {
     /* storage unavailable */
   }
@@ -87,6 +103,7 @@ export const useConnection = create<ConnState>((set, get) => ({
       // was restored from the pairing token on app startup (that path used to
       // leave the persisted default engine set to `api`).
       lsSet('asa-engine', 'bridge');
+      writeAutoConnect(true);
       set({ engine: 'bridge', status: 'connected', agents, agent, cwd: info?.cwd, home: info?.home, version: info?.version, skills: info?.skills, error: undefined });
       bridge.onClose = () => {
         if (manualClose) return;
@@ -101,9 +118,15 @@ export const useConnection = create<ConnState>((set, get) => ({
     } catch (e: any) {
       set({ status: 'error', error: e?.message ?? String(e) });
       if (/rejected the pairing token/.test(e?.message ?? '')) writeToken('');
-      else if (opts.silent && retry > 0 && retry < 6) {
-        const delay = Math.min(15000, 1000 * 2 ** retry++);
-        retryTimer = setTimeout(() => void get().connect(u, tok, { silent: true }), delay);
+      else if (opts.silent) {
+        // Do not retry a stale session token on every page load when the
+        // optional local bridge is not running. The user can reconnect from
+        // Agent Lab after starting the bridge.
+        writeAutoConnect(false);
+        if (retry > 0 && retry < 6) {
+          const delay = Math.min(15000, 1000 * 2 ** retry++);
+          retryTimer = setTimeout(() => void get().connect(u, tok, { silent: true }), delay);
+        }
       }
       return false;
     }
@@ -114,6 +137,7 @@ export const useConnection = create<ConnState>((set, get) => ({
     clearTimeout(retryTimer);
     bridge.close();
     writeToken('');
+    writeAutoConnect(false);
     set({ status: 'idle', error: undefined, token: '', cwd: undefined, skills: undefined });
   },
 
@@ -156,6 +180,11 @@ export function consumePairingLink(): { url: string; token: string } | null {
   const rest = params.toString();
   history.replaceState(null, '', `${location.pathname}${location.search}${hash.slice(0, q)}${rest ? `?${rest}` : ''}`);
   return { url, token };
+}
+
+/** Restore a bridge only after this tab has successfully connected once. */
+export function shouldAutoConnectBridge(): boolean {
+  return readAutoConnect();
 }
 
 /** Engine actually usable right now. */

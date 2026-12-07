@@ -468,7 +468,10 @@ function pairingUrl(app, bridgeUrl, token) {
 }
 
 wss.on('listening', () => {
-  const url = `ws://127.0.0.1:${PORT}`;
+  // Use localhost in the browser-facing link. Browsers treat it as a local
+  // secure-context exception more consistently when the app is served over
+  // HTTPS, while the server remains bound to loopback only.
+  const url = `ws://localhost:${PORT}`;
   const pair = pairingUrl(APP, url, TOKEN);
   console.log(`\nagent-session-analyzer-bridge ${VERSION} listening on ${url}`);
   console.log(`Agents run in: ${CWD}\n`);

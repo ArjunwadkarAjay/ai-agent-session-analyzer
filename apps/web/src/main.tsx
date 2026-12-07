@@ -8,7 +8,7 @@ import './index.css';
 import { Layout } from './components/Layout';
 import { TooltipProvider } from './components/ui/overlay';
 import { useStore } from './lib/store';
-import { useConnection, consumePairingLink } from './lib/connection';
+import { useConnection, consumePairingLink, shouldAutoConnectBridge } from './lib/connection';
 import i18n from 'i18next';
 import { useAppearance } from './lib/theme';
 import { initI18n } from './i18n';
@@ -68,7 +68,7 @@ function App() {
           const ok = await conn.connect(pair.url, pair.token);
           if (ok) toast.success(i18n.t('connect.paired'), { description: useConnection.getState().cwd });
           else toast.error(i18n.t('connect.pairFailed'), { description: useConnection.getState().error });
-        } else if (conn.token) void conn.connect(undefined, undefined, { silent: true });
+        } else if (conn.token && shouldAutoConnectBridge()) void conn.connect(undefined, undefined, { silent: true });
       });
   }, []);
   if (!ready) return <div className="flex h-full items-center justify-center text-sm text-muted-foreground">…</div>;
