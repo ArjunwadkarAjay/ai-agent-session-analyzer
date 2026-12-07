@@ -136,7 +136,7 @@ export default function SessionDetailPage() {
             {lastEval && (
               <Tip content={t('detail.judgeScore', { verdict: L.verdict(lastEval.verdict) })}>
                 <span>
-                  <ScoreRing value={lastEval.overall} size={40} label="judge" />
+                  <ScoreRing value={lastEval.overall} size={40} label={t('a11y.judgeScore')} />
                 </span>
               </Tip>
             )}

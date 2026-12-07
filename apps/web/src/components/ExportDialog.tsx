@@ -52,7 +52,7 @@ export function ExportDialog({ session, open, onOpenChange }: { session: Session
       if (f === 'otlp') download(`${base}.otlp.json`, JSON.stringify(toOtlp([prepared])), 'application/json');
       if (f === 'pdf') {
         const { renderSessionPdf } = await import('@/pdf/SessionPdf');
-        download(`${base}.pdf`, await renderSessionPdf(prepared, m));
+        download(`${base}.pdf`, await renderSessionPdf(prepared, m, t('exportHtml', { returnObjects: true }) as Partial<HtmlLabels>));
       }
       toast.success(t('export.exported', { fmt: f.toUpperCase() }));
     } catch (e: any) {

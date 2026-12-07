@@ -5,7 +5,9 @@
     "loading": "Wird geladen…",
     "localOnly": "Nur lokal",
     "localOnlyTitle": "Deine Daten bleiben auf diesem Gerät",
-    "localOnlyBody": "Sitzungsdateien werden in deinem Browser gelesen und in IndexedDB gespeichert. Es gibt keinen Server: Nichts wird hochgeladen, außer du nutzt einen API-Schlüssel oder teilst einen Export."
+    "localOnlyBody": "Sitzungsdateien werden in deinem Browser gelesen und in IndexedDB gespeichert. Es gibt keinen Server: Nichts wird hochgeladen, außer du nutzt einen API-Schlüssel oder teilst einen Export.",
+    "browserGuidanceTitle": "Am besten nutzt du die Desktop-Version in Chrome.",
+    "browserGuidanceBody": "Für die Sitzungsanalyse und das Verbinden eines KI-Agenten wird der Desktop empfohlen. Auf dem Smartphone eignet sich die App vor allem zum Ansehen exportierter Dateien."
   },
   "nav": {
     "explore": "Erkunden",
@@ -16,7 +18,6 @@
     "dashboard": "Dashboard",
     "compare": "Vergleichen",
     "lab": "Agent-Labor",
-    "jobs": "AI Setup",
     "methodology": "Methodik",
     "sources": "Datenquellen",
     "import": "Import & Teilen",
@@ -25,7 +26,8 @@
     "expand": "Seitenleiste ausklappen",
     "openMenu": "Menü öffnen",
     "search": "Sitzungen suchen…",
-    "shortcuts": "Tastenkürzel"
+    "shortcuts": "Tastenkürzel",
+    "jobs": "KI-Einrichtung"
   },
   "palette": {
     "placeholder": "Sitzungen, Seiten und Aktionen suchen…",
@@ -199,7 +201,11 @@
     "clearConfirm": "Alle Sitzungen aus diesem Browser entfernen? Dateien auf der Festplatte bleiben unverändert.",
     "costReported": "Vom Agenten gemeldet",
     "compareHint": "2–4 Sitzungen zum Vergleichen auswählen",
-    "costEstimated": "Geschätzt aus Tokenzahlen × LiteLLM-Listenpreisen (Einstellungen → Preise)"
+    "costEstimated": "Geschätzt aus Tokenzahlen × LiteLLM-Listenpreisen (Einstellungen → Preise)",
+    "sortAsc": "Als Nächstes aufsteigend sortieren",
+    "sortClear": "Sortierung aufheben",
+    "sortDesc": "Absteigend sortieren",
+    "importedTag": "Importiert"
   },
   "detail": {
     "notFound": "Sitzung nicht gefunden",
@@ -407,7 +413,8 @@
       "low": "niedrig",
       "medium": "mittel",
       "high": "hoch"
-    }
+    },
+    "readyNoResults": "KI ist verbunden. Starte eine Analyse, um diese Sitzung zu bewerten."
   },
   "insights": {
     "title": "KI-Erkenntnisse",
@@ -420,7 +427,8 @@
     "failed": "Anfrage fehlgeschlagen",
     "kinds": {
       "Summary": "Zusammenfassung",
-      "Optimization": "Optimierung"
+      "Optimization": "Optimierung",
+      "Assistant": "Assistent"
     }
   },
   "export": {
@@ -595,7 +603,8 @@
       "waiting": "wartet auf deinen Agenten",
       "running": "läuft",
       "done": "fertig",
-      "error": "Fehler"
+      "error": "Fehler",
+      "cancelled": "abgebrochen"
     },
     "progressWritten": "Auftrag geschrieben",
     "progressRunning": "Agent arbeitet",
@@ -758,7 +767,87 @@
     "noModels": "Lade Sitzungen, um die Preise der verwendeten Modelle zu sehen.",
     "overrides": "Deine Überschreibungen",
     "overridesDesc": "Optional. Diese Zeilen haben Vorrang vor LiteLLM, z. B. für ausgehandelte Preise oder private Modelle. Das Muster ist ein regulärer Ausdruck, der auf die Modell-ID angewendet wird.",
-    "pricesSaved": "Überschreibungen gespeichert"
+    "pricesSaved": "Überschreibungen gespeichert",
+    "tabsLabel": "Einstellungsbereiche",
+    "toast": {
+      "skillSaved": "{{name}} lokal gespeichert",
+      "promptsSaved": "Prompt-Einstellungen lokal gespeichert",
+      "metricsSaved": "Bewertungsmetriken lokal gespeichert",
+      "promptsSynced": "Prompt-Einstellungen für den nächsten Bridge-Lauf synchronisiert",
+      "metricsSynced": "Bewertungsmetriken für den nächsten Bridge-Lauf synchronisiert",
+      "skillLoaded": "Skill geladen aus {{path}}",
+      "skillSynced": "Synchronisiert nach {{path}}"
+    },
+    "aiPrompts": "System-Prompts pro Aufgabe",
+    "aiPromptsDesc": "Diese Ergänzungen werden bei jedem neuen API- oder Bridge-Lauf mit der aufgabenspezifischen Systemnachricht gesendet.",
+    "extraMetrics": "Zusätzliche Bewertungsmetriken",
+    "extraMetricsDesc": "Füge Kriterien hinzu, die der Judge mit 1–5 bewerten muss. Sie werden im lokalen Cache gespeichert und in künftige Bewertungen einbezogen.",
+    "addMetric": "Metrik hinzufügen",
+    "defaultMetrics": "Eingebaute Bewertungsmetriken",
+    "defaultMetricsDesc": "Diese Kriterien sind immer Teil der Bewertung und können nicht bearbeitet werden.",
+    "criteriaCount": "{{count}} Kriterien",
+    "customMetrics": "Deine eigenen Metriken",
+    "noMetrics": "Noch keine zusätzlichen Metriken",
+    "noMetricsBody": "Füge ein Kriterium hinzu, wenn die Standardrubrik nicht erfasst, was deinem Team wichtig ist.",
+    "skillsBridge": "Skills und lokale Bridge",
+    "skillsBridgeDesc": "Bearbeite einen zwischengespeicherten Skill, lade die Kopie der Bridge oder schreibe deine Änderungen in den gewählten Bridge-Bereich zurück.",
+    "bridgeConnected": "Bridge verbunden",
+    "bridgeOffline": "Bridge offline",
+    "skill": {
+      "name": "Skill-Name",
+      "scope": "Bereich",
+      "scopeLabel": "Bridge-Bereich",
+      "project": "Projektbereich",
+      "global": "Globaler Bereich",
+      "unsynced": "Änderungen werden bis zur Synchronisierung in diesem Browser gespeichert.",
+      "instructions": "Anweisungen",
+      "markdown": "Skill-Markdown",
+      "saveLocal": "Lokal speichern",
+      "loadTitle": "Skill von der Bridge lesen",
+      "load": "Von der Bridge laden",
+      "syncTitle": "Skill in die Bridge schreiben",
+      "sync": "Zur Bridge synchronisieren",
+      "showDefault": "Standard anzeigen",
+      "connectFirst": "Verbinde die Bridge, um Dateien zu laden oder zu synchronisieren."
+    },
+    "syncTitle": "Diese Einstellungen in Bridge-Läufe übernehmen",
+    "syncDisabled": "Verbinde die Bridge, um die Synchronisierung zu aktivieren",
+    "sync": "Synchronisieren",
+    "defaults": "Standards",
+    "metric": {
+      "namePlaceholder": "Metrikname, z. B. Testabdeckung",
+      "name": "Metrikname",
+      "descPlaceholder": "Beschreibe, wie hervorragende Leistung aussieht…",
+      "desc": "Metrikbeschreibung",
+      "remove": "Metrik entfernen"
+    },
+    "prompt": {
+      "yours": "Deine zusätzlichen Anweisungen",
+      "lines": "Zeilen: {{count}}",
+      "placeholder": "Hinweise für {{task}} hinzufügen…"
+    },
+    "data": {
+      "exported": "{{sessions}} Sitzungen, {{jobs}} Jobs und App-Einstellungen exportiert",
+      "restored": "{{sessions}} Sitzungen, {{jobs}} Jobs und App-Einstellungen wiederhergestellt",
+      "title": "Sitzungen und lokale Daten",
+      "desc": "Exportiere oder stelle den vollständigen, portablen App-Zustand wieder her: Sitzungen, Jobs, KI-Einrichtung, Einstellungen, Assistentenverlauf, Erscheinungsbild und lokale Einstellungen. API-Schlüssel, Bridge-Tokens und Ordnerfreigaben des Browsers werden nie einbezogen.",
+      "export": "Lokale Daten exportieren",
+      "import": "Lokale Daten laden",
+      "cached": "Lokal gespeicherte Sitzungen: {{count}}"
+    },
+    "builtinDefault": "Eingebauter Standard",
+    "tabs": {
+      "general": "Allgemein",
+      "ai": "KI-Steuerung",
+      "data": "Daten & Sicherung"
+    },
+    "tasks": {
+      "judge": "Judge",
+      "summary": "Zusammenfassung",
+      "optimize": "Optimieren",
+      "recommend": "Skills empfehlen",
+      "assistant": "Assistent"
+    }
   },
   "exportHtml": {
     "quality": "Qualitätswert",
@@ -827,7 +916,11 @@
     "projectTitle": "Alles aus demselben Ordner starten",
     "projectBody": "Führe diesen Befehl in deinem Projektordner aus. Starte dann deinen Agenten und die Bridge aus genau diesem Ordner (oder einem Unterordner). Woanders gestartet, sieht der Agent diese Skills nicht.",
     "bridgeSees": "Vom Ordner der Bridge aus:",
-    "recheck": "Erneut prüfen"
+    "recheck": "Erneut prüfen",
+    "aiConnected": "KI verbunden",
+    "noAi": "Keine KI verbunden",
+    "openLab": "Klicke, um das Agent Lab zu öffnen.",
+    "configureAi": "Einen KI-Anbieter oder lokalen Agenten einrichten"
   },
   "assistant": {
     "title": "Assistent",
@@ -865,5 +958,127 @@
     "qCost": "Wohin fließen die meisten Kosten und wie kann ich sie senken?",
     "qGeneral1": "Wie wird der Qualitätsscore berechnet?",
     "qGeneral2": "Wie bringe ich meinen Coding-Agenten dazu, weniger Tokens zu verbrauchen?"
+  },
+  "filters": {
+    "button": "Filter",
+    "open": "Filter öffnen",
+    "title": "Filter",
+    "desc": "Füge eine oder mehrere Regeln hinzu. Alle Regeln müssen zutreffen.",
+    "clearAll": "Alle löschen",
+    "column": "Filterspalte",
+    "operator": "Filteroperator",
+    "value": "Filterwert",
+    "valuePlaceholder": "Wert",
+    "remove": "Filter entfernen",
+    "add": "Filter hinzufügen",
+    "columns": {
+      "started": "Gestartet",
+      "duration": "Dauer (Sekunden)",
+      "tools": "Tools",
+      "tokens": "Tokens",
+      "cost": "Kosten",
+      "score": "Score"
+    },
+    "ops": {
+      "gte": "Mindestens",
+      "lte": "Höchstens",
+      "eq": "Gleich",
+      "gt": "Größer als",
+      "lt": "Kleiner als"
+    },
+    "project": "Projektfilter",
+    "allProjects": "Alle Projekte",
+    "clear": "Zurücksetzen",
+    "agents": "Agenten"
+  },
+  "jobs": {
+    "showActivity": "ACP/API-Aktivität anzeigen",
+    "acpActivity": "ACP-Aktivität",
+    "activity": "Aktivität",
+    "modelOutput": "Modellausgabe · JSON",
+    "starting": "Der Agent startet. Die ACP-Ausgabe erscheint hier, sobald er ein Update sendet.",
+    "noSkills": "Es wurden keine Skill-Entwürfe zurückgegeben.",
+    "recommended": "Empfohlene Skills",
+    "recommendedDesc": "Prüfe die erzeugte SKILL.md, bevor du sie herunterlädst.",
+    "skillFallback": "Erzeugter wiederverwendbarer Workflow-Skill.",
+    "why": "Warum:",
+    "notes": "Zusätzliche Hinweise",
+    "preview": "Skill-Vorschau",
+    "previewDesc": "Prüfe den erzeugten Skill und sein YAML-Frontmatter, bevor du ihn herunterlädst.",
+    "downloadSkill": "SKILL.md herunterladen",
+    "frontmatter": "Frontmatter",
+    "noFrontmatter": "Dieser Entwurf hat kein YAML-Frontmatter.",
+    "instructions": "Anweisungen",
+    "noInstructions": "Es wurden keine Anweisungen mitgeliefert.",
+    "status": {
+      "imported": "{{count}} Ergebnis(se) importiert",
+      "cancelledBeforeStart": "Vor dem Start abgebrochen",
+      "cancelled": "Abgebrochen",
+      "cancelling": "Wird abgebrochen…",
+      "queued": "In der Warteschlange",
+      "working": "Agent arbeitet",
+      "workingStep": "Agent arbeitet ({{step}}/{{total}})",
+      "generating": "Wird per API erzeugt",
+      "apiStarted": "API-Anfrage gestartet",
+      "receiving": "Modellausgabe wird empfangen…",
+      "apiDone": "API-Antwort erhalten"
+    },
+    "thinking": "Denkt nach"
+  },
+  "a11y": {
+    "mainNav": "Hauptnavigation",
+    "commandPalette": "Befehlspalette",
+    "breadcrumb": "Brotkrumen",
+    "legend": "Legende",
+    "toolKinds": "Tool-Arten",
+    "spanTree": "Span-Baum",
+    "toggle": "Auf- oder zuklappen",
+    "dialog": "Dialog",
+    "value": "Wert",
+    "status": {
+      "completed": "abgeschlossen",
+      "failed": "fehlgeschlagen",
+      "denied": "abgelehnt",
+      "inProgress": "läuft",
+      "pending": "ausstehend"
+    },
+    "judgeScore": "Judge-Score"
+  },
+  "content": {
+    "prettify": "JSON formatieren",
+    "noWrap": "Kein Umbruch",
+    "wrap": "Zeilen umbrechen",
+    "toggleWrap": "Zeilenumbruch umschalten",
+    "showMore": "{{count}}k weitere Zeichen anzeigen"
+  },
+  "errors": {
+    "bridgeNoAnswer": "Die Bridge antwortet nicht. Läuft sie? Starte sie mit dem oben gezeigten Befehl.",
+    "bridgeUnreachable": "{{url}} ist nicht erreichbar. Starte die Bridge mit dem oben gezeigten Befehl und versuche es erneut.",
+    "bridgeOrigin": "Die Bridge hat den Ursprung dieser Seite ({{origin}}) abgelehnt. Starte sie neu mit --origin {{origin}}",
+    "bridgeDisconnected": "Bridge getrennt",
+    "bridgeToken": "Die Bridge hat das Kopplungstoken abgelehnt",
+    "bridgeNotConnected": "Die lokale Bridge ist nicht verbunden.",
+    "pasteToken": "Füge das von der Bridge angezeigte Kopplungstoken ein oder öffne den angezeigten Kopplungslink.",
+    "reconnecting": "Die Bridge wurde getrennt. Verbindung wird wiederhergestellt…",
+    "restartBridge": "Die Bridge wurde getrennt. Starte sie erneut und verbinde dich dann wieder.",
+    "noApiKey": "Kein API-Schlüssel eingerichtet. Füge einen im Agent Lab hinzu oder verbinde die lokale Bridge.",
+    "noApiKeyChat": "Füge einen API-Schlüssel hinzu (oder verbinde die lokale Bridge), um zu chatten.",
+    "refused": "Das Modell hat diese Anfrage abgelehnt.",
+    "badKey": "Anthropic hat den API-Schlüssel abgelehnt (401).",
+    "rateLimited": "Von Anthropic gedrosselt (429). Versuche es gleich noch einmal.",
+    "apiError": "{{provider}}-API-Fehler {{status}}: {{message}}",
+    "badBackup": "Dies ist keine gültige Sicherung des Agent Session Analyzer.",
+    "parseResult": "result.json konnte nicht gelesen werden: {{message}}",
+    "noResults": "Die Ergebnisdatei enthielt keine Ergebnisse für die Sitzungen des Jobs.",
+    "sessionsGone": "Die Sitzungen dieses Jobs sind nicht mehr geladen.",
+    "needWorkspace": "Wähle im Agent Lab einen Arbeitsbereich, um diesen Datei-Job erneut auszuführen.",
+    "bridgeLostBeforeStart": "Die Bridge wurde getrennt, bevor der Job startete.",
+    "jobFailed": "Agent-Job fehlgeschlagen"
+  },
+  "busy": {
+    "scanning": "{{name}} wird durchsucht…",
+    "scanningFiles": "{{name}} wird durchsucht… {{count}} Dateien",
+    "parsing": "{{count}} Dateien werden verarbeitet…",
+    "importing": "{{count}} Datei(en) werden importiert…"
   }
 }

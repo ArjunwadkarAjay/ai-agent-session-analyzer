@@ -5,6 +5,8 @@ Cargando…
 Solo local
 Tus datos se quedan en este dispositivo
 Los archivos de sesión se leen en tu navegador y se guardan en IndexedDB. No hay servidor: no se sube nada salvo que uses una clave de API o compartas una exportación.
+Para la mejor experiencia, usa la versión de escritorio en Chrome.
+Se recomienda el escritorio para analizar sesiones y conectar un agente de IA. En el móvil, usa la app sobre todo para ver archivos exportados.
 ## nav
 Explorar
 Analizar
@@ -23,6 +25,7 @@ Expandir barra lateral
 Abrir menú
 Buscar sesiones…
 Atajos de teclado
+Configuración de IA
 ## palette
 Busca sesiones, páginas y acciones…
 Sin resultados.
@@ -185,6 +188,10 @@ Borrar todos los datos locales
 Informado por el agente
 Selecciona de 2 a 4 sesiones para comparar
 Estimado con tokens × precios de lista de LiteLLM (Configuración → Precios)
+Ordenar ascendente a continuación
+Quitar orden
+Ordenar descendente
+Importada
 ## detail
 Sesión no encontrada
 Puede que se haya eliminado o que su fuente no se haya cargado en este navegador.
@@ -366,9 +373,11 @@ Seguimiento de instrucciones
 Uso de herramientas
 Seguridad
 Comunicación
+Competencia del desarrollador
 baja
 media
 alta
+La IA está conectada. Ejecuta un análisis para evaluar esta sesión.
 ## insights
 Análisis con IA
 Resúmenes y consejos de optimización: prompts, reglas de CLAUDE.md/AGENTS.md, herramientas y skills que crear.
@@ -380,6 +389,7 @@ Genera un resumen o un informe de optimización con una clave de API, o ejecúta
 La solicitud falló
 Resumen
 Optimización
+Asistente
 ## export
 Exportar y compartir
 Todo se genera en tu navegador. Elige un formato o comparte un resumen rápido mediante QR.
@@ -489,6 +499,7 @@ Refinar con el agente
 Aún no hay suficiente repetición. Carga más sesiones o pregunta a tu agente en el laboratorio.
 ## lab
 Laboratorio de agentes
+Configura tu analista de IA: usa tu agente de programación local mediante el bridge o un modelo con tu clave de API.
 Elegir carpeta de trabajo
 Cambiar
 Requiere un navegador basado en Chromium
@@ -540,6 +551,7 @@ esperando a tu agente
 en ejecución
 terminada
 error
+cancelado
 Tarea escrita
 Agente trabajando
 Resultados importados
@@ -551,7 +563,7 @@ Pegar la salida del agente
 Pega el JSON (o Markdown) que generó tu agente para esta tarea.
 Resultado importado
 Los resultados se añadieron a la pestaña Evaluaciones o Análisis de cada sesión.
-Historial de tareas
+Historial de análisis del agente
 Guardado en este navegador
 Aún no hay tareas.
 Progreso
@@ -685,6 +697,72 @@ Carga algunas sesiones para ver los precios de los modelos que usaron.
 Tus ajustes
 Opcional. Estas filas tienen prioridad sobre LiteLLM, por ejemplo para precios negociados o modelos privados. El patrón es una expresión regular que se compara con el id del modelo.
 Ajustes guardados
+Secciones de configuración
+{{name}} guardado localmente
+Configuración de prompts guardada localmente
+Métricas de evaluación guardadas localmente
+Configuración de prompts sincronizada para la próxima ejecución del bridge
+Métricas de evaluación sincronizadas para la próxima ejecución del bridge
+Skill cargado desde {{path}}
+Sincronizado en {{path}}
+Prompts de sistema por tarea
+Estas instrucciones se envían con el mensaje de sistema de cada tarea en cada nueva ejecución por API o bridge.
+Métricas de evaluación adicionales
+Añade criterios que el juez debe puntuar de 1 a 5. Se guardan en la caché local y se incluyen en futuras evaluaciones.
+Añadir métrica
+Métricas de evaluación integradas
+Estos criterios siempre se incluyen en las evaluaciones y no se pueden editar.
+{{count}} criterios
+Tus métricas personalizadas
+Aún no hay métricas adicionales
+Añade un criterio cuando la rúbrica estándar no recoja lo que le importa a tu equipo.
+Skills y bridge local
+Edita un skill en caché, carga la copia del bridge o escribe tus cambios en el alcance del bridge seleccionado.
+Bridge conectado
+Bridge desconectado
+Nombre del skill
+Alcance
+Alcance del bridge
+Alcance del proyecto
+Alcance global
+Los cambios se guardan en este navegador hasta que se sincronicen.
+Instrucciones
+Markdown del skill
+Guardar localmente
+Leer el skill desde el bridge
+Cargar desde el bridge
+Escribir el skill en el bridge
+Sincronizar con el bridge
+Mostrar predeterminado
+Conecta el bridge para cargar o sincronizar archivos.
+Incluir esta configuración en las ejecuciones del bridge
+Conecta el bridge para activar la sincronización
+Sincronizar
+Predeterminados
+Nombre de la métrica, p. ej. Cobertura de pruebas
+Nombre de la métrica
+Describe cómo es un rendimiento excelente…
+Descripción de la métrica
+Eliminar métrica
+Tus instrucciones adicionales
+Líneas: {{count}}
+Añade indicaciones para {{task}}…
+Exportadas {{sessions}} sesiones, {{jobs}} trabajos y la configuración de la app
+Restauradas {{sessions}} sesiones, {{jobs}} trabajos y la configuración de la app
+Sesiones y datos locales
+Exporta o restaura el estado completo y portátil de la app: sesiones, trabajos, configuración de IA, ajustes, historial del asistente, apariencia y preferencias locales. Nunca se incluyen claves de API, tokens del bridge ni accesos a carpetas del navegador.
+Exportar datos locales
+Cargar datos locales
+Sesiones en caché local: {{count}}
+Predeterminado integrado
+General
+Controles de IA
+Datos y copia de seguridad
+Juez
+Resumen
+Optimizar
+Recomendar skills
+Asistente
 ## exportHtml
 Puntuación de calidad
 compuesto heurístico
@@ -725,8 +803,8 @@ para ver la traza interactiva
 Motor
 Agente local
 Clave de API
-Abre una terminal en la carpeta de tu proyecto e inicia el bridge:
-Abre un enlace de emparejamiento en tu navegador y se conecta solo. O pega el token que muestra:
+Inicia el bridge con este comando y luego abre la aplicación en tu navegador:
+Copia el token de emparejamiento que aparece en la terminal, pégalo aquí y conecta:
 Bridge conectado
 El agente se ejecuta en
 Agente
@@ -752,6 +830,10 @@ Ejecuta todo desde la misma carpeta
 Ejecuta este comando dentro de la carpeta de tu proyecto. Luego inicia tu agente y el bridge desde esa misma carpeta (o una subcarpeta). Si se inician en otro lugar, el agente no verá estos skills.
 Desde la carpeta del bridge:
 Comprobar de nuevo
+IA conectada
+Sin IA conectada
+Haz clic para abrir Agent Lab.
+Configura un proveedor de IA o un agente local
 ## assistant
 Asistente
 Preguntar a la IA
@@ -788,3 +870,111 @@ Compara estas sesiones. ¿Qué marcó la diferencia?
 ¿En qué se va la mayor parte de mi costo y cómo puedo reducirlo?
 ¿Cómo se calcula la puntuación de calidad?
 ¿Cómo hago que mi agente de programación use menos tokens?
+## filters
+Filtrar
+Abrir filtros
+Filtros
+Añade una o más reglas. Deben cumplirse todas.
+Borrar todo
+Columna del filtro
+Operador del filtro
+Valor del filtro
+Valor
+Eliminar filtro
+Añadir filtro
+Inicio
+Duración (segundos)
+Herramientas
+Tokens
+Costo
+Puntuación
+Al menos
+Como máximo
+Igual a
+Mayor que
+Menor que
+Filtro de proyecto
+Todos los proyectos
+Limpiar
+Agentes
+## jobs
+Mostrar actividad ACP/API
+Actividad ACP
+Actividad
+Salida del modelo · JSON
+El agente se está iniciando. La salida ACP aparecerá aquí en cuanto envíe una actualización.
+No se devolvieron borradores de skills.
+Skills recomendados
+Revisa el SKILL.md generado antes de descargarlo.
+Skill de flujo de trabajo reutilizable generado.
+Por qué:
+Notas adicionales
+Vista previa del skill
+Revisa el skill generado y su frontmatter YAML antes de descargarlo.
+Descargar SKILL.md
+Frontmatter
+Este borrador no tiene frontmatter YAML.
+Instrucciones
+No se incluyeron instrucciones.
+{{count}} resultado(s) importado(s)
+Cancelado antes de empezar
+Cancelado
+Cancelando…
+En cola
+El agente está trabajando
+El agente está trabajando ({{step}}/{{total}})
+Generando con la API
+Solicitud a la API iniciada
+Recibiendo la salida del modelo…
+Respuesta de la API recibida
+Pensando
+## a11y
+Principal
+Paleta de comandos
+Ruta de navegación
+Leyenda
+Tipos de herramienta
+Árbol de spans
+Expandir o contraer
+Diálogo
+Valor
+completado
+fallido
+denegado
+en curso
+pendiente
+Puntuación del juez
+## content
+Formatear JSON
+Sin ajuste
+Ajustar líneas
+Alternar ajuste de línea
+Mostrar {{count}}k caracteres más
+## errors
+El bridge no respondió. ¿Está en ejecución? Inícialo con el comando de arriba.
+No se puede acceder a {{url}}. Inicia el bridge con el comando de arriba y vuelve a intentarlo.
+El bridge rechazó el origen de esta página ({{origin}}). Reinícialo con --origin {{origin}}
+Bridge desconectado
+El bridge rechazó el token de emparejamiento
+El bridge local no está conectado.
+Pega el token de emparejamiento que muestra el bridge o abre el enlace de emparejamiento que imprime.
+El bridge se desconectó. Reconectando…
+El bridge se desconectó. Inícialo de nuevo y vuelve a conectar.
+No hay clave de API configurada. Añade una en Agent Lab o conecta el bridge local.
+Añade una clave de API (o conecta el bridge local) para chatear.
+El modelo rechazó esta solicitud.
+Anthropic rechazó la clave de API (401).
+Límite de solicitudes de Anthropic (429). Inténtalo de nuevo en breve.
+Error de la API de {{provider}} {{status}}: {{message}}
+Esta no es una copia de seguridad válida de Agent Session Analyzer.
+No se pudo leer result.json: {{message}}
+El archivo de resultados no tenía resultados para las sesiones del trabajo.
+Las sesiones de este trabajo ya no están cargadas.
+Elige un espacio de trabajo en Agent Lab para reintentar este trabajo por archivos.
+El bridge se desconectó antes de que empezara el trabajo.
+Falló el trabajo del agente
+## busy
+Escaneando {{name}}…
+Escaneando {{name}}… {{count}} archivos
+Procesando {{count}} archivos…
+Importando {{count}} archivo(s)…

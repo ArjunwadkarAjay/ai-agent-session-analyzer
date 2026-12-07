@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import i18n from 'i18next';
 import { bridge, type BridgeAgent, type SkillVisibility } from './bridge';
 import { lsGet, lsSet } from './db';
 import { useStore } from './store';
@@ -69,7 +70,7 @@ export const useConnection = create<ConnState>((set, get) => ({
     const tok = (token ?? get().token).trim();
     if (url && url !== useStore.getState().settings.bridgeUrl) useStore.getState().setSettings({ bridgeUrl: url });
     if (!tok) {
-      set({ status: 'error', error: 'Paste the pairing token printed by the bridge, or open the pairing link it prints.' });
+      set({ status: 'error', error: i18n.t('errors.pasteToken') });
       return false;
     }
     set({ status: 'connecting', error: undefined, token: tok });
@@ -89,12 +90,12 @@ export const useConnection = create<ConnState>((set, get) => ({
       set({ engine: 'bridge', status: 'connected', agents, agent, cwd: info?.cwd, home: info?.home, version: info?.version, skills: info?.skills, error: undefined });
       bridge.onClose = () => {
         if (manualClose) return;
-        set({ status: 'error', error: 'The bridge disconnected. Reconnecting…' });
+        set({ status: 'error', error: i18n.t('errors.reconnecting') });
         // reconnect with backoff (bridge restarted, laptop slept…)
         if (retry < 6) {
           const delay = Math.min(15000, 1000 * 2 ** retry++);
           retryTimer = setTimeout(() => void get().connect(u, tok, { silent: true }), delay);
-        } else set({ error: 'The bridge disconnected. Start it again, then reconnect.' });
+        } else set({ error: i18n.t('errors.restartBridge') });
       };
       return true;
     } catch (e: any) {

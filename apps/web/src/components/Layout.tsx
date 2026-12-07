@@ -57,8 +57,8 @@ function BrowserGuidance() {
     <div className="mx-auto mb-5 flex max-w-7xl items-start gap-3 rounded-ui border border-info/25 bg-info-bg px-3.5 py-3 text-sm shadow-ui-sm" role="status">
       <Info className="mt-0.5 size-4 shrink-0 text-info" />
       <p className="min-w-0 flex-1 leading-relaxed text-foreground/80">
-        <span className="font-medium text-foreground">{t('app.browserGuidanceTitle', { defaultValue: 'For the best experience, use the desktop version in Chrome.' })}</span>{' '}
-        {t('app.browserGuidanceBody', { defaultValue: 'Desktop is recommended for session analysis and connecting an AI agent. On mobile, use the app mainly to view exported files.' })}
+        <span className="font-medium text-foreground">{t('app.browserGuidanceTitle')}</span>{' '}
+        {t('app.browserGuidanceBody')}
       </p>
       <button type="button" onClick={close} className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-ui-sm text-muted-foreground hover:bg-info/10 hover:text-foreground" aria-label={t('common.close', { defaultValue: 'Dismiss' })}>
         <X className="size-4" />
@@ -121,7 +121,7 @@ function Sidebar({ collapsed, onNavigate, onToggle }: { collapsed: boolean; onNa
     );
   };
   return (
-    <nav className="flex h-full flex-col p-3" aria-label="Main">
+    <nav className="flex h-full flex-col p-3" aria-label={t('a11y.mainNav')}>
       <div className={cn('mb-5 flex items-center gap-2.5 px-1 pt-1', collapsed && 'justify-center px-0')}>
         <Link to="/" className="flex size-8 shrink-0 items-center justify-center rounded-ui-sm bg-primary text-primary-foreground shadow-ui-sm transition-colors" aria-label={t('app.name')}>
           <Activity className="size-4" />
@@ -181,7 +181,7 @@ function CommandPalette({ open, setOpen, onHelp }: { open: boolean; setOpen: (v:
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[70] flex items-start justify-center bg-[var(--overlay)] px-4 pt-[12vh] animate-fade-in" onClick={() => setOpen(false)}>
-      <Command className="w-full max-w-xl overflow-hidden rounded-ui-lg border border-border bg-card shadow-ui-lg" onClick={(e) => e.stopPropagation()} label="Command palette" loop>
+      <Command className="w-full max-w-xl overflow-hidden rounded-ui-lg border border-border bg-card shadow-ui-lg" onClick={(e) => e.stopPropagation()} label={t('a11y.commandPalette')} loop>
         <div className="flex items-center gap-2 border-b border-border px-3.5">
           <Search className="size-4 text-muted-foreground" />
           <Command.Input autoFocus placeholder={t('palette.placeholder')} className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
@@ -285,7 +285,7 @@ function Breadcrumbs() {
   } else if (item) crumbs.push({ label: t(item.key) });
   else crumbs.push({ label: t('nav.start') });
   return (
-    <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1 text-[13px] md:flex">
+    <nav aria-label={t('a11y.breadcrumb')} className="hidden min-w-0 items-center gap-1 text-[13px] md:flex">
       {crumbs.map((c, i) => (
         <React.Fragment key={i}>
           {i > 0 && <ChevronRight className="size-3.5 shrink-0 text-muted-foreground rtl:rotate-180" />}
@@ -321,9 +321,9 @@ function AiStatus() {
   const nav = useNavigate();
   const { bridgeReady, apiReady, configured } = useAiAvailability();
   const bridgeAgent = useConnection((s) => s.agent);
-  const label = configured ? t('connect.aiConnected', { defaultValue: 'AI connected' }) : t('connect.noAi', { defaultValue: 'No AI connected' });
+  const label = configured ? t('connect.aiConnected') : t('connect.noAi');
   const provider = bridgeReady ? bridgeAgent : apiReady ? 'API' : '';
-  const tooltip = configured ? `${label} · ${provider}. ${t('connect.openLab', { defaultValue: 'Click to open Agent Lab.' })}` : t('connect.configureAi', { defaultValue: 'Configure an AI provider or local agent' });
+  const tooltip = configured ? `${label} · ${provider}. ${t('connect.openLab')}` : t('connect.configureAi');
   const open = () => {
     const conn = useConnection.getState();
     conn.setEngine(bridgeReady ? 'bridge' : 'api');

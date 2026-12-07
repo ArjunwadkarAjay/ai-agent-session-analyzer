@@ -70,20 +70,21 @@ export function KindBadge({ kind, count }: { kind: ToolKind; count?: number }) {
 }
 
 export function StatusIcon({ status, className }: { status: ToolStatus | 'ok' | 'error' | 'pending'; className?: string }) {
+  const { t } = useTranslation();
   const c = cn('size-3.5 shrink-0', className);
   switch (status) {
     case 'completed':
     case 'ok':
-      return <CircleCheck className={cn(c, 'text-good')} aria-label="completed" />;
+      return <CircleCheck className={cn(c, 'text-good')} aria-label={t('a11y.status.completed')} />;
     case 'failed':
     case 'error':
-      return <CircleX className={cn(c, 'text-critical')} aria-label="failed" />;
+      return <CircleX className={cn(c, 'text-critical')} aria-label={t('a11y.status.failed')} />;
     case 'denied':
-      return <Ban className={cn(c, 'text-warning')} aria-label="denied" />;
+      return <Ban className={cn(c, 'text-warning')} aria-label={t('a11y.status.denied')} />;
     case 'in_progress':
-      return <Loader className={cn(c, 'animate-spin text-muted-foreground')} aria-label="in progress" />;
+      return <Loader className={cn(c, 'animate-spin text-muted-foreground')} aria-label={t('a11y.status.inProgress')} />;
     default:
-      return <CircleAlert className={cn(c, 'text-muted-foreground')} aria-label="pending" />;
+      return <CircleAlert className={cn(c, 'text-muted-foreground')} aria-label={t('a11y.status.pending')} />;
   }
 }
 

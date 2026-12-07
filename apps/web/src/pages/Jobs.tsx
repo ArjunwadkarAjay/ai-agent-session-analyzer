@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import i18n from 'i18next';
 import { toast } from 'sonner';
 import { Activity, AlertTriangle, CheckCircle2, Download, Eye, Gavel, Lightbulb, ListChecks, FileText, Wand2, XCircle, Search, Loader2, Filter, Plus, Trash2, X } from 'lucide-react';
 import { redactSession, type JobType, type RecommendedSkill } from '@asa/core';
@@ -19,50 +20,51 @@ type JobFilterColumn = 'started' | 'duration' | 'tools' | 'tokens' | 'cost' | 's
 type JobFilterOperator = 'gte' | 'lte' | 'eq' | 'gt' | 'lt';
 type JobColumnFilter = { id: number; column: JobFilterColumn; operator: JobFilterOperator; value: string };
 
-const JOB_FILTER_COLUMNS: { value: JobFilterColumn; label: string }[] = [
-  { value: 'started', label: 'Started' },
-  { value: 'duration', label: 'Duration (seconds)' },
-  { value: 'tools', label: 'Tools' },
-  { value: 'tokens', label: 'Tokens' },
-  { value: 'cost', label: 'Cost' },
-  { value: 'score', label: 'Score' },
+const JOB_FILTER_COLUMNS: { value: JobFilterColumn }[] = [
+  { value: 'started' },
+  { value: 'duration' },
+  { value: 'tools' },
+  { value: 'tokens' },
+  { value: 'cost' },
+  { value: 'score' },
 ];
-const JOB_FILTER_OPERATORS: { value: JobFilterOperator; label: string }[] = [
-  { value: 'gte', label: 'At least' },
-  { value: 'lte', label: 'At most' },
-  { value: 'eq', label: 'Equals' },
-  { value: 'gt', label: 'Greater than' },
-  { value: 'lt', label: 'Less than' },
+const JOB_FILTER_OPERATORS: { value: JobFilterOperator }[] = [
+  { value: 'gte' },
+  { value: 'lte' },
+  { value: 'eq' },
+  { value: 'gt' },
+  { value: 'lt' },
 ];
 
 function JobFilterBuilder({ filters, setFilters }: { filters: JobColumnFilter[]; setFilters: React.Dispatch<React.SetStateAction<JobColumnFilter[]>> }) {
+  const { t } = useTranslation();
   const activeCount = filters.filter((f) => f.value.trim() !== '').length;
   const update = (id: number, patch: Partial<JobColumnFilter>) => setFilters((current) => current.map((f) => (f.id === id ? { ...f, ...patch } : f)));
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant={activeCount ? 'secondary' : 'outline'} size="sm" aria-label="Open filters">
-          <Filter /> Filter{activeCount > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] leading-4 text-primary-foreground">{activeCount}</span>}
+        <Button variant={activeCount ? 'secondary' : 'outline'} size="sm" aria-label={t('filters.open')}>
+          <Filter /> {t('filters.button')}{activeCount > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] leading-4 text-primary-foreground">{activeCount}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[min(22rem,calc(100vw-2rem))]" align="end">
         <div className="mb-3 flex items-start justify-between gap-3">
-          <div><div className="text-sm font-semibold">Filters</div><p className="mt-0.5 text-xs text-muted-foreground">Add one or more rules. All rules must match.</p></div>
-          {activeCount > 0 && <button type="button" onClick={() => setFilters([])} className="text-xs font-medium text-primary hover:underline">Clear all</button>}
+          <div><div className="text-sm font-semibold">{t('filters.title')}</div><p className="mt-0.5 text-xs text-muted-foreground">{t('filters.desc')}</p></div>
+          {activeCount > 0 && <button type="button" onClick={() => setFilters([])} className="text-xs font-medium text-primary hover:underline">{t('filters.clearAll')}</button>}
         </div>
         <div className="space-y-2">
           {filters.map((filter) => <div key={filter.id} className="flex items-center gap-1.5">
-            <NativeSelect className="min-w-0 flex-1" value={filter.column} onChange={(e) => update(filter.id, { column: e.target.value as JobFilterColumn })} aria-label="Filter column">
-              {JOB_FILTER_COLUMNS.map((column) => <option key={column.value} value={column.value}>{column.label}</option>)}
+            <NativeSelect className="min-w-0 flex-1" value={filter.column} onChange={(e) => update(filter.id, { column: e.target.value as JobFilterColumn })} aria-label={t('filters.column')}>
+              {JOB_FILTER_COLUMNS.map((column) => <option key={column.value} value={column.value}>{t(`filters.columns.${column.value}`)}</option>)}
             </NativeSelect>
-            <NativeSelect className="min-w-0 flex-[1.15]" value={filter.operator} onChange={(e) => update(filter.id, { operator: e.target.value as JobFilterOperator })} aria-label="Filter operator">
-              {JOB_FILTER_OPERATORS.map((operator) => <option key={operator.value} value={operator.value}>{operator.label}</option>)}
+            <NativeSelect className="min-w-0 flex-[1.15]" value={filter.operator} onChange={(e) => update(filter.id, { operator: e.target.value as JobFilterOperator })} aria-label={t('filters.operator')}>
+              {JOB_FILTER_OPERATORS.map((operator) => <option key={operator.value} value={operator.value}>{t(`filters.ops.${operator.value}`)}</option>)}
             </NativeSelect>
-            <input type={filter.column === 'started' ? 'datetime-local' : 'number'} min={filter.column === 'started' ? undefined : 0} step={filter.column === 'started' ? 60 : filter.column === 'cost' ? 0.01 : 1} value={filter.value} onChange={(e) => update(filter.id, { value: e.target.value })} placeholder={filter.column === 'started' ? undefined : 'Value'} aria-label="Filter value" className={cn('h-9 rounded-ui-sm border border-input bg-card px-2 text-xs shadow-ui-sm outline-none focus:border-ring', filter.column === 'started' ? 'w-40' : 'w-20')} />
-            <button type="button" onClick={() => setFilters((current) => current.filter((f) => f.id !== filter.id))} className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-ui-sm text-muted-foreground hover:bg-muted hover:text-critical" aria-label="Remove filter"><Trash2 className="size-3.5" /></button>
+            <input type={filter.column === 'started' ? 'datetime-local' : 'number'} min={filter.column === 'started' ? undefined : 0} step={filter.column === 'started' ? 60 : filter.column === 'cost' ? 0.01 : 1} value={filter.value} onChange={(e) => update(filter.id, { value: e.target.value })} placeholder={filter.column === 'started' ? undefined : t('filters.valuePlaceholder')} aria-label={t('filters.value')} className={cn('h-9 rounded-ui-sm border border-input bg-card px-2 text-xs shadow-ui-sm outline-none focus:border-ring', filter.column === 'started' ? 'w-40' : 'w-20')} />
+            <button type="button" onClick={() => setFilters((current) => current.filter((f) => f.id !== filter.id))} className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-ui-sm text-muted-foreground hover:bg-muted hover:text-critical" aria-label={t('filters.remove')}><Trash2 className="size-3.5" /></button>
           </div>)}
         </div>
-        <Button variant="ghost" size="sm" onClick={() => setFilters((current) => [...current, { id: Date.now() + current.length, column: 'tools', operator: 'gte', value: '' }])} className="mt-3 w-full border border-dashed border-border-strong"><Plus /> Add filter</Button>
+        <Button variant="ghost" size="sm" onClick={() => setFilters((current) => [...current, { id: Date.now() + current.length, column: 'tools', operator: 'gte', value: '' }])} className="mt-3 w-full border border-dashed border-border-strong"><Plus /> {t('filters.add')}</Button>
       </PopoverContent>
     </Popover>
   );
@@ -144,13 +146,13 @@ export default function JobsPage() {
     setOpenJob(job);
     const input = chosen.map((s) => (Object.values(redact).some(Boolean) ? redactSession(s, redact) : s));
     let apiOutput = '';
-    let apiActivity = ['API request started'];
+    let apiActivity = [i18n.t('jobs.status.apiStarted')];
     let apiLastPersist = 0;
     let apiPersist: Promise<void> = Promise.resolve();
-    const apiSnapshot = (message = 'Generating with API'): JobRecord => ({ ...job, state: 'running', message, liveOutput: apiOutput, activity: apiActivity });
+    const apiSnapshot = (message = i18n.t('jobs.status.generating')): JobRecord => ({ ...job, state: 'running', message, liveOutput: apiOutput, activity: apiActivity });
     const onApiText = (text: string) => {
       apiOutput += text;
-      apiActivity = [...apiActivity.filter((x) => x !== 'Receiving model output…'), 'Receiving model output…'];
+      apiActivity = [...apiActivity.filter((x) => x !== i18n.t('jobs.status.receiving')), i18n.t('jobs.status.receiving')];
       setOpenJob(apiSnapshot());
       const now = Date.now();
       if (now - apiLastPersist > 250) {
@@ -167,7 +169,7 @@ export default function JobsPage() {
         await saveJob(apiSnapshot());
         const r = await recommendSkills(input, onApiText);
         await apiPersist;
-        const done = { ...apiSnapshot('API response received'), state: 'done' as const, finishedAt: Date.now(), skills: r.skills, notes: r.notes, agent: `${settings.provider}:${r.model}` };
+        const done = { ...apiSnapshot(i18n.t('jobs.status.apiDone')), state: 'done' as const, finishedAt: Date.now(), skills: r.skills, notes: r.notes, agent: `${settings.provider}:${r.model}` };
         await saveJob(done);
         setOpenJob(done);
       } else {
@@ -232,12 +234,12 @@ export default function JobsPage() {
             <Card>
               <div className="flex flex-wrap items-center gap-2 border-b border-border p-2.5">
                 <Input icon={<Search />} wrapperClassName="min-w-48 flex-1" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('common.filter')} className="h-8" />
-                <NativeSelect className="h-8 w-full sm:w-auto sm:min-w-36" value={project} onChange={(e) => setProject(e.target.value)} aria-label="Project filter">
-                  <option value="">All projects</option>
+                <NativeSelect className="h-8 w-full sm:w-auto sm:min-w-36" value={project} onChange={(e) => setProject(e.target.value)} aria-label={t('filters.project')}>
+                  <option value="">{t('filters.allProjects')}</option>
                   {projects.map((item) => <option key={item} value={item}>{item}</option>)}
                 </NativeSelect>
                 <JobFilterBuilder filters={columnFilters} setFilters={setColumnFilters} />
-                {(query || project || activeColumnFilters.length > 0) && <Button size="xs" variant="ghost" onClick={clearSessionFilters}><X /> Clear</Button>}
+                {(query || project || activeColumnFilters.length > 0) && <Button size="xs" variant="ghost" onClick={clearSessionFilters}><X /> {t('filters.clear')}</Button>}
                 <span className="text-xs text-muted-foreground">{t('lab.sessionsSelected', { count: selected.length })}</span>
                 <Button size="xs" variant="ghost" onClick={() => setSelected(filtered.map((s) => s.id))}>{t('common.all')}</Button>
                 <Button size="xs" variant="ghost" onClick={() => setSelected([])}>{t('common.none')}</Button>
@@ -267,7 +269,7 @@ export default function JobsPage() {
                 <Badge variant="outline">{job.runner}</Badge>
                 <span className="min-w-32 flex-1 text-xs text-muted-foreground">{t(`lab.states.${job.state}`, { defaultValue: job.state })} · {t('common.sessionsCount', { count: job.sessionIds.length })}{job.agent ? ` · ${job.agent}` : ''}{job.message ? ` · ${job.message}` : ''}</span>
                 <span className="text-xs text-muted-foreground">{f.relative(job.createdAt)}</span>
-                {(job.activity?.length || job.liveOutput) && <Button size="xs" variant="ghost" title="Show ACP/API activity" aria-label="Show ACP/API activity" aria-expanded={expanded} onClick={toggleDetails}><Activity /></Button>}
+                {(job.activity?.length || job.liveOutput) && <Button size="xs" variant="ghost" title={t('jobs.showActivity')} aria-label={t('jobs.showActivity')} aria-expanded={expanded} onClick={toggleDetails}><Activity /></Button>}
                 {(job.state === 'waiting' || job.state === 'running') && job.runner === 'bridge' && <Button size="xs" variant="ghost" onClick={() => void cancelBridgeJob(job.id).then(refresh)}>{t('common.cancel')}</Button>}
                 {canOpenResult && (job.type === 'recommend-skills' ? <Button size="xs" variant="ghost" aria-expanded={openResultJobId === job.id} onClick={() => setOpenResultJobId((current) => current === job.id ? null : job.id)}>{t('common.open')}</Button> : <Link to={jobResultPath(job)}><Button size="xs" variant="ghost">{t('common.open')}</Button></Link>)}
                 {(job.state === 'error' || job.state === 'cancelled') && <Button size="xs" variant="ghost" onClick={() => void retry(job)}>{t('common.retry')}</Button>}
@@ -288,9 +290,9 @@ function JobDetails({ job, inline = false, showResult = true, showActivity = tru
     <div className="flex items-center gap-2 text-sm font-medium"><StatusIcon state={job.state} />{t(`lab.jobs.${job.type}`)} · {t(`lab.states.${job.state}`, { defaultValue: job.state })}{active && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}</div>
     {job.message && <p className="text-xs text-muted-foreground">{job.message}</p>}
     {showActivity && (job.activity?.length || job.liveOutput) ? <div className="grid items-stretch gap-3 lg:grid-cols-2">
-      {job.activity?.length ? <ActivityFeed activity={job.activity} title={job.runner === 'bridge' ? 'ACP activity' : 'Activity'} /> : <div />}
-      {job.liveOutput && <CodeBlock value={job.liveOutput} language="json" title="Model output · JSON" maxHeight={300} className="h-[340px]" wrapDefault={false} />}
-    </div> : showActivity && active ? <p className="rounded-ui-sm bg-muted px-3 py-2 text-xs text-muted-foreground">The agent is starting. ACP output will appear here as soon as it sends an update.</p> : null}
+      {job.activity?.length ? <ActivityFeed activity={job.activity} title={job.runner === 'bridge' ? t('jobs.acpActivity') : t('jobs.activity')} /> : <div />}
+      {job.liveOutput && <CodeBlock value={job.liveOutput} language="json" title={t('jobs.modelOutput')} maxHeight={300} className="h-[340px]" wrapDefault={false} />}
+    </div> : showActivity && active ? <p className="rounded-ui-sm bg-muted px-3 py-2 text-xs text-muted-foreground">{t('jobs.starting')}</p> : null}
     {showResult && job.type === 'recommend-skills' && job.state === 'done' && <RecommendedSkills skills={job.skills ?? []} notes={job.notes} />}
     {job.state === 'done' && job.type !== 'recommend-skills' && <p className="text-xs text-muted-foreground">{t('lab.resultsAdded')}</p>}
   </CardBody></Card>;
@@ -324,14 +326,15 @@ function downloadSkill(skill: RecommendedSkill) {
 }
 
 function RecommendedSkills({ skills, notes }: { skills: RecommendedSkill[]; notes?: string }) {
+  const { t } = useTranslation();
   const [selected, setSelected] = React.useState<RecommendedSkill | null>(null);
-  if (!skills.length && !notes) return <p className="text-xs text-muted-foreground">No skill drafts were returned.</p>;
+  if (!skills.length && !notes) return <p className="text-xs text-muted-foreground">{t('jobs.noSkills')}</p>;
   return <>
     <div className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold">Recommended skills</h3>
-          <p className="text-xs text-muted-foreground">Review the generated SKILL.md before downloading it.</p>
+          <h3 className="text-sm font-semibold">{t('jobs.recommended')}</h3>
+          <p className="text-xs text-muted-foreground">{t('jobs.recommendedDesc')}</p>
         </div>
         <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">{skills.length} {skills.length === 1 ? 'skill' : 'skills'}</span>
       </div>
@@ -341,36 +344,37 @@ function RecommendedSkills({ skills, notes }: { skills: RecommendedSkill[]; note
             <FileText className="mt-0.5 size-4 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
               <div className="truncate font-mono text-sm font-semibold">{skill.name}</div>
-              <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted-foreground">{skill.description || 'Generated reusable workflow skill.'}</p>
+              <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted-foreground">{skill.description || t('jobs.skillFallback')}</p>
             </div>
           </div>
-          {skill.why && <p className="mt-2 border-t border-border/70 pt-2 text-xs leading-relaxed text-muted-foreground"><span className="font-medium text-foreground/75">Why: </span>{skill.why}</p>}
+          {skill.why && <p className="mt-2 border-t border-border/70 pt-2 text-xs leading-relaxed text-muted-foreground"><span className="font-medium text-foreground/75">{t('jobs.why')}</span>{skill.why}</p>}
           <div className="mt-3 flex gap-2">
-            <Button size="xs" variant="outline" onClick={() => setSelected(skill)}><Eye /> Open</Button>
-            <Button size="xs" variant="ghost" onClick={() => downloadSkill(skill)}><Download /> Download</Button>
+            <Button size="xs" variant="outline" onClick={() => setSelected(skill)}><Eye /> {t('common.open')}</Button>
+            <Button size="xs" variant="ghost" onClick={() => downloadSkill(skill)}><Download /> {t('common.download')}</Button>
           </div>
         </div>)}
       </div>
-      {notes && <div className="rounded-ui border border-border bg-muted/30 p-3"><div className="mb-1 text-xs font-semibold">Additional notes</div><Markdown className="text-xs">{notes}</Markdown></div>}
+      {notes && <div className="rounded-ui border border-border bg-muted/30 p-3"><div className="mb-1 text-xs font-semibold">{t('jobs.notes')}</div><Markdown className="text-xs">{notes}</Markdown></div>}
     </div>
     <SkillPreviewDialog skill={selected} onOpenChange={(open) => { if (!open) setSelected(null); }} />
   </>;
 }
 
 function SkillPreviewDialog({ skill, onOpenChange }: { skill: RecommendedSkill | null; onOpenChange: (open: boolean) => void }) {
+  const { t } = useTranslation();
   const parsed = skill ? parseSkillMarkdown(skill.skillMd) : null;
   return <Dialog open={!!skill} onOpenChange={onOpenChange}>
-    <DialogContent wide title={skill ? <span className="font-mono">{skill.name}/SKILL.md</span> : 'Skill preview'} description="Review the generated skill and its YAML frontmatter before downloading it." footer={skill ? <Button onClick={() => downloadSkill(skill)}><Download /> Download SKILL.md</Button> : undefined}>
+    <DialogContent wide title={skill ? <span className="font-mono">{skill.name}/SKILL.md</span> : t('jobs.preview')} description={t('jobs.previewDesc')} footer={skill ? <Button onClick={() => downloadSkill(skill)}><Download /> {t('jobs.downloadSkill')}</Button> : undefined}>
       {skill && parsed && <div className="space-y-4">
         <section className="overflow-hidden rounded-ui border border-border bg-muted/20">
-          <div className="border-b border-border bg-muted/50 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Frontmatter</div>
+          <div className="border-b border-border bg-muted/50 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t('jobs.frontmatter')}</div>
           <dl className="divide-y divide-border/70">
-            {parsed.frontmatter.length ? parsed.frontmatter.map((item) => <div key={item.key} className="grid gap-1 px-3 py-2 sm:grid-cols-[9rem_1fr] sm:gap-3"><dt className="font-mono text-xs font-semibold text-primary">{item.key}</dt><dd className="break-words text-sm text-foreground/85">{item.value || <span className="text-muted-foreground">—</span>}</dd></div>) : <div className="px-3 py-3 text-sm text-muted-foreground">This draft has no YAML frontmatter.</div>}
+            {parsed.frontmatter.length ? parsed.frontmatter.map((item) => <div key={item.key} className="grid gap-1 px-3 py-2 sm:grid-cols-[9rem_1fr] sm:gap-3"><dt className="font-mono text-xs font-semibold text-primary">{item.key}</dt><dd className="break-words text-sm text-foreground/85">{item.value || <span className="text-muted-foreground">—</span>}</dd></div>) : <div className="px-3 py-3 text-sm text-muted-foreground">{t('jobs.noFrontmatter')}</div>}
           </dl>
         </section>
         <section>
-          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Instructions</div>
-          {parsed.body ? <Markdown>{parsed.body}</Markdown> : <p className="text-sm text-muted-foreground">No instructions were included.</p>}
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{t('jobs.instructions')}</div>
+          {parsed.body ? <Markdown>{parsed.body}</Markdown> : <p className="text-sm text-muted-foreground">{t('jobs.noInstructions')}</p>}
         </section>
       </div>}
     </DialogContent>
@@ -378,6 +382,7 @@ function SkillPreviewDialog({ skill, onOpenChange }: { skill: RecommendedSkill |
 }
 
 function ActivityFeed({ activity, title }: { activity: string[]; title: string }) {
+  const { t } = useTranslation();
   return (
     <div className="flex h-[340px] min-h-0 flex-col overflow-hidden rounded-ui border border-border bg-code" dir="ltr">
       <div className="flex items-center justify-between gap-2 border-b border-border/70 px-2.5 py-1">
@@ -391,7 +396,7 @@ function ActivityFeed({ activity, title }: { activity: string[]; title: string }
             const body = thinking ? entry.slice('Thinking:'.length).trim() : entry;
             return (
               <li key={`${index}-${entry}`} className="rounded-ui-sm border border-border/60 bg-muted/45 px-2.5 py-1.5 text-[11px] leading-relaxed">
-                {thinking ? <span className="me-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 font-sans text-[10px] font-medium text-primary">Thinking</span> : <span className="me-1.5 text-muted-foreground">›</span>}
+                {thinking ? <span className="me-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 font-sans text-[10px] font-medium text-primary">{t('jobs.thinking')}</span> : <span className="me-1.5 text-muted-foreground">›</span>}
                 <span className="text-foreground/85">{body}</span>
               </li>
             );

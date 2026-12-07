@@ -5,6 +5,8 @@ Wird geladen…
 Nur lokal
 Deine Daten bleiben auf diesem Gerät
 Sitzungsdateien werden in deinem Browser gelesen und in IndexedDB gespeichert. Es gibt keinen Server: Nichts wird hochgeladen, außer du nutzt einen API-Schlüssel oder teilst einen Export.
+Am besten nutzt du die Desktop-Version in Chrome.
+Für die Sitzungsanalyse und das Verbinden eines KI-Agenten wird der Desktop empfohlen. Auf dem Smartphone eignet sich die App vor allem zum Ansehen exportierter Dateien.
 ## nav
 Erkunden
 Analysieren
@@ -23,6 +25,7 @@ Seitenleiste ausklappen
 Menü öffnen
 Sitzungen suchen…
 Tastenkürzel
+KI-Einrichtung
 ## palette
 Sitzungen, Seiten und Aktionen suchen…
 Keine Ergebnisse.
@@ -185,6 +188,10 @@ Alle Sitzungen aus diesem Browser entfernen? Dateien auf der Festplatte bleiben 
 Vom Agenten gemeldet
 2–4 Sitzungen zum Vergleichen auswählen
 Geschätzt aus Tokenzahlen × LiteLLM-Listenpreisen (Einstellungen → Preise)
+Als Nächstes aufsteigend sortieren
+Sortierung aufheben
+Absteigend sortieren
+Importiert
 ## detail
 Sitzung nicht gefunden
 Sie wurde möglicherweise entfernt, oder ihre Quelle wurde in diesem Browser nicht geladen.
@@ -366,9 +373,11 @@ Befolgung von Anweisungen
 Tool-Nutzung
 Sicherheit
 Kommunikation
+Kompetenz des Entwicklers
 niedrig
 mittel
 hoch
+KI ist verbunden. Starte eine Analyse, um diese Sitzung zu bewerten.
 ## insights
 KI-Erkenntnisse
 Zusammenfassungen und Optimierungstipps: Prompting, CLAUDE.md/AGENTS.md-Regeln, Tools und zu erstellende Skills.
@@ -380,6 +389,7 @@ Erstelle mit einem API-Schlüssel eine Zusammenfassung oder einen Optimierungsbe
 Anfrage fehlgeschlagen
 Zusammenfassung
 Optimierung
+Assistent
 ## export
 Exportieren & teilen
 Alles wird in deinem Browser erzeugt. Wähle ein Format oder teile eine Kurzfassung per QR-Code.
@@ -489,6 +499,7 @@ Mit Agent verfeinern
 Noch nicht genug Wiederholungen. Lade mehr Sitzungen oder frag deinen Agenten im Agent-Labor.
 ## lab
 Agent-Labor
+Richte deinen KI-Analysten ein: Nutze deinen lokalen Coding-Agenten über die Bridge oder ein Modell mit deinem API-Schlüssel.
 Arbeitsordner wählen
 Ändern
 Benötigt einen Chromium-basierten Browser
@@ -540,6 +551,7 @@ wartet auf deinen Agenten
 läuft
 fertig
 Fehler
+abgebrochen
 Auftrag geschrieben
 Agent arbeitet
 Ergebnisse importiert
@@ -551,7 +563,7 @@ Agent-Ausgabe einfügen
 Füge das JSON (oder Markdown) ein, das dein Agent für diesen Auftrag erzeugt hat.
 Ergebnis importiert
 Die Ergebnisse wurden dem Tab Bewertungen bzw. Erkenntnisse jeder Sitzung hinzugefügt.
-Auftragsverlauf
+Verlauf der Agentenanalysen
 In diesem Browser gespeichert
 Noch keine Aufträge.
 Fortschritt
@@ -685,6 +697,72 @@ Lade Sitzungen, um die Preise der verwendeten Modelle zu sehen.
 Deine Überschreibungen
 Optional. Diese Zeilen haben Vorrang vor LiteLLM, z. B. für ausgehandelte Preise oder private Modelle. Das Muster ist ein regulärer Ausdruck, der auf die Modell-ID angewendet wird.
 Überschreibungen gespeichert
+Einstellungsbereiche
+{{name}} lokal gespeichert
+Prompt-Einstellungen lokal gespeichert
+Bewertungsmetriken lokal gespeichert
+Prompt-Einstellungen für den nächsten Bridge-Lauf synchronisiert
+Bewertungsmetriken für den nächsten Bridge-Lauf synchronisiert
+Skill geladen aus {{path}}
+Synchronisiert nach {{path}}
+System-Prompts pro Aufgabe
+Diese Ergänzungen werden bei jedem neuen API- oder Bridge-Lauf mit der aufgabenspezifischen Systemnachricht gesendet.
+Zusätzliche Bewertungsmetriken
+Füge Kriterien hinzu, die der Judge mit 1–5 bewerten muss. Sie werden im lokalen Cache gespeichert und in künftige Bewertungen einbezogen.
+Metrik hinzufügen
+Eingebaute Bewertungsmetriken
+Diese Kriterien sind immer Teil der Bewertung und können nicht bearbeitet werden.
+{{count}} Kriterien
+Deine eigenen Metriken
+Noch keine zusätzlichen Metriken
+Füge ein Kriterium hinzu, wenn die Standardrubrik nicht erfasst, was deinem Team wichtig ist.
+Skills und lokale Bridge
+Bearbeite einen zwischengespeicherten Skill, lade die Kopie der Bridge oder schreibe deine Änderungen in den gewählten Bridge-Bereich zurück.
+Bridge verbunden
+Bridge offline
+Skill-Name
+Bereich
+Bridge-Bereich
+Projektbereich
+Globaler Bereich
+Änderungen werden bis zur Synchronisierung in diesem Browser gespeichert.
+Anweisungen
+Skill-Markdown
+Lokal speichern
+Skill von der Bridge lesen
+Von der Bridge laden
+Skill in die Bridge schreiben
+Zur Bridge synchronisieren
+Standard anzeigen
+Verbinde die Bridge, um Dateien zu laden oder zu synchronisieren.
+Diese Einstellungen in Bridge-Läufe übernehmen
+Verbinde die Bridge, um die Synchronisierung zu aktivieren
+Synchronisieren
+Standards
+Metrikname, z. B. Testabdeckung
+Metrikname
+Beschreibe, wie hervorragende Leistung aussieht…
+Metrikbeschreibung
+Metrik entfernen
+Deine zusätzlichen Anweisungen
+Zeilen: {{count}}
+Hinweise für {{task}} hinzufügen…
+{{sessions}} Sitzungen, {{jobs}} Jobs und App-Einstellungen exportiert
+{{sessions}} Sitzungen, {{jobs}} Jobs und App-Einstellungen wiederhergestellt
+Sitzungen und lokale Daten
+Exportiere oder stelle den vollständigen, portablen App-Zustand wieder her: Sitzungen, Jobs, KI-Einrichtung, Einstellungen, Assistentenverlauf, Erscheinungsbild und lokale Einstellungen. API-Schlüssel, Bridge-Tokens und Ordnerfreigaben des Browsers werden nie einbezogen.
+Lokale Daten exportieren
+Lokale Daten laden
+Lokal gespeicherte Sitzungen: {{count}}
+Eingebauter Standard
+Allgemein
+KI-Steuerung
+Daten & Sicherung
+Judge
+Zusammenfassung
+Optimieren
+Skills empfehlen
+Assistent
 ## exportHtml
 Qualitätswert
 heuristischer Gesamtwert
@@ -725,8 +803,8 @@ für die interaktive Trace-Ansicht
 Engine
 Lokaler Agent
 API-Schlüssel
-Öffne ein Terminal in deinem Projektordner und starte die Bridge:
-Sie öffnet einen Kopplungslink in deinem Browser und verbindet sich automatisch. Oder füge das angezeigte Token ein:
+Starte die Bridge mit diesem Befehl und öffne anschließend die App im Browser:
+Kopiere das im Terminal ausgegebene Kopplungs-Token, füge es hier ein und verbinde dich:
 Bridge verbunden
 Agent läuft in
 Agent
@@ -752,6 +830,10 @@ Alles aus demselben Ordner starten
 Führe diesen Befehl in deinem Projektordner aus. Starte dann deinen Agenten und die Bridge aus genau diesem Ordner (oder einem Unterordner). Woanders gestartet, sieht der Agent diese Skills nicht.
 Vom Ordner der Bridge aus:
 Erneut prüfen
+KI verbunden
+Keine KI verbunden
+Klicke, um das Agent Lab zu öffnen.
+Einen KI-Anbieter oder lokalen Agenten einrichten
 ## assistant
 Assistent
 KI fragen
@@ -788,3 +870,111 @@ Welche Skills sollte ich aus wiederkehrenden Abläufen erstellen?
 Wohin fließen die meisten Kosten und wie kann ich sie senken?
 Wie wird der Qualitätsscore berechnet?
 Wie bringe ich meinen Coding-Agenten dazu, weniger Tokens zu verbrauchen?
+## filters
+Filter
+Filter öffnen
+Filter
+Füge eine oder mehrere Regeln hinzu. Alle Regeln müssen zutreffen.
+Alle löschen
+Filterspalte
+Filteroperator
+Filterwert
+Wert
+Filter entfernen
+Filter hinzufügen
+Gestartet
+Dauer (Sekunden)
+Tools
+Tokens
+Kosten
+Score
+Mindestens
+Höchstens
+Gleich
+Größer als
+Kleiner als
+Projektfilter
+Alle Projekte
+Zurücksetzen
+Agenten
+## jobs
+ACP/API-Aktivität anzeigen
+ACP-Aktivität
+Aktivität
+Modellausgabe · JSON
+Der Agent startet. Die ACP-Ausgabe erscheint hier, sobald er ein Update sendet.
+Es wurden keine Skill-Entwürfe zurückgegeben.
+Empfohlene Skills
+Prüfe die erzeugte SKILL.md, bevor du sie herunterlädst.
+Erzeugter wiederverwendbarer Workflow-Skill.
+Warum:
+Zusätzliche Hinweise
+Skill-Vorschau
+Prüfe den erzeugten Skill und sein YAML-Frontmatter, bevor du ihn herunterlädst.
+SKILL.md herunterladen
+Frontmatter
+Dieser Entwurf hat kein YAML-Frontmatter.
+Anweisungen
+Es wurden keine Anweisungen mitgeliefert.
+{{count}} Ergebnis(se) importiert
+Vor dem Start abgebrochen
+Abgebrochen
+Wird abgebrochen…
+In der Warteschlange
+Agent arbeitet
+Agent arbeitet ({{step}}/{{total}})
+Wird per API erzeugt
+API-Anfrage gestartet
+Modellausgabe wird empfangen…
+API-Antwort erhalten
+Denkt nach
+## a11y
+Hauptnavigation
+Befehlspalette
+Brotkrumen
+Legende
+Tool-Arten
+Span-Baum
+Auf- oder zuklappen
+Dialog
+Wert
+abgeschlossen
+fehlgeschlagen
+abgelehnt
+läuft
+ausstehend
+Judge-Score
+## content
+JSON formatieren
+Kein Umbruch
+Zeilen umbrechen
+Zeilenumbruch umschalten
+{{count}}k weitere Zeichen anzeigen
+## errors
+Die Bridge antwortet nicht. Läuft sie? Starte sie mit dem oben gezeigten Befehl.
+{{url}} ist nicht erreichbar. Starte die Bridge mit dem oben gezeigten Befehl und versuche es erneut.
+Die Bridge hat den Ursprung dieser Seite ({{origin}}) abgelehnt. Starte sie neu mit --origin {{origin}}
+Bridge getrennt
+Die Bridge hat das Kopplungstoken abgelehnt
+Die lokale Bridge ist nicht verbunden.
+Füge das von der Bridge angezeigte Kopplungstoken ein oder öffne den angezeigten Kopplungslink.
+Die Bridge wurde getrennt. Verbindung wird wiederhergestellt…
+Die Bridge wurde getrennt. Starte sie erneut und verbinde dich dann wieder.
+Kein API-Schlüssel eingerichtet. Füge einen im Agent Lab hinzu oder verbinde die lokale Bridge.
+Füge einen API-Schlüssel hinzu (oder verbinde die lokale Bridge), um zu chatten.
+Das Modell hat diese Anfrage abgelehnt.
+Anthropic hat den API-Schlüssel abgelehnt (401).
+Von Anthropic gedrosselt (429). Versuche es gleich noch einmal.
+{{provider}}-API-Fehler {{status}}: {{message}}
+Dies ist keine gültige Sicherung des Agent Session Analyzer.
+result.json konnte nicht gelesen werden: {{message}}
+Die Ergebnisdatei enthielt keine Ergebnisse für die Sitzungen des Jobs.
+Die Sitzungen dieses Jobs sind nicht mehr geladen.
+Wähle im Agent Lab einen Arbeitsbereich, um diesen Datei-Job erneut auszuführen.
+Die Bridge wurde getrennt, bevor der Job startete.
+Agent-Job fehlgeschlagen
+## busy
+{{name}} wird durchsucht…
+{{name}} wird durchsucht… {{count}} Dateien
+{{count}} Dateien werden verarbeitet…
+{{count}} Datei(en) werden importiert…

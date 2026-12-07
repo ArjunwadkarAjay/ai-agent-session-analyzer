@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useTranslation } from 'react-i18next';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu';
@@ -16,6 +17,7 @@ export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
 export function DialogContent({ className, children, title, description, wide, footer }: { className?: string; children: React.ReactNode; title: React.ReactNode; description?: React.ReactNode; wide?: boolean; footer?: React.ReactNode }) {
+  const { t } = useTranslation();
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] backdrop-blur-[2px] data-[state=open]:animate-fade-in" />
@@ -29,9 +31,9 @@ export function DialogContent({ className, children, title, description, wide, f
         <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3">
           <div>
             <DialogPrimitive.Title className="text-base font-semibold tracking-tight">{title}</DialogPrimitive.Title>
-            {description ? <DialogPrimitive.Description className="mt-1 text-sm text-muted-foreground">{description}</DialogPrimitive.Description> : <DialogPrimitive.Description className="sr-only">dialog</DialogPrimitive.Description>}
+            {description ? <DialogPrimitive.Description className="mt-1 text-sm text-muted-foreground">{description}</DialogPrimitive.Description> : <DialogPrimitive.Description className="sr-only">{t('a11y.dialog')}</DialogPrimitive.Description>}
           </div>
-          <DialogPrimitive.Close className="-me-1 rounded-ui-sm p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label="Close">
+          <DialogPrimitive.Close className="-me-1 rounded-ui-sm p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label={t('common.close')}>
             <X className="size-4" />
           </DialogPrimitive.Close>
         </div>
@@ -194,12 +196,13 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
 }
 
 export function Slider({ className, ...props }: React.ComponentProps<typeof SliderPrimitive.Root>) {
+  const { t } = useTranslation();
   return (
     <SliderPrimitive.Root className={cn('relative flex h-5 w-full touch-none select-none items-center', className)} {...props}>
       <SliderPrimitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-muted">
         <SliderPrimitive.Range className="absolute h-full bg-primary" />
       </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb className="block size-4 rounded-full border border-border-strong bg-card shadow-ui-md transition-transform hover:scale-110" aria-label="value" />
+      <SliderPrimitive.Thumb className="block size-4 rounded-full border border-border-strong bg-card shadow-ui-md transition-transform hover:scale-110" aria-label={t('a11y.value')} />
     </SliderPrimitive.Root>
   );
 }

@@ -17,67 +17,66 @@ type FilterColumn = 'started' | 'duration' | 'tools' | 'tokens' | 'cost' | 'scor
 type FilterOperator = 'gte' | 'lte' | 'eq' | 'gt' | 'lt';
 type ColumnFilter = { id: number; column: FilterColumn; operator: FilterOperator; value: string };
 
-const FILTER_COLUMNS: { value: FilterColumn; label: string }[] = [
-  { value: 'started', label: 'Started' },
-  { value: 'duration', label: 'Duration (seconds)' },
-  { value: 'tools', label: 'Tools' },
-  { value: 'tokens', label: 'Tokens' },
-  { value: 'cost', label: 'Cost' },
-  { value: 'score', label: 'Score' },
+const FILTER_COLUMNS: { value: FilterColumn }[] = [
+  { value: 'started' },
+  { value: 'duration' },
+  { value: 'tools' },
+  { value: 'tokens' },
+  { value: 'cost' },
+  { value: 'score' },
 ];
-const FILTER_OPERATORS: { value: FilterOperator; label: string }[] = [
-  { value: 'gte', label: 'At least' },
-  { value: 'lte', label: 'At most' },
-  { value: 'eq', label: 'Equals' },
-  { value: 'gt', label: 'Greater than' },
-  { value: 'lt', label: 'Less than' },
+const FILTER_OPERATORS: { value: FilterOperator }[] = [
+  { value: 'gte' },
+  { value: 'lte' },
+  { value: 'eq' },
+  { value: 'gt' },
+  { value: 'lt' },
 ];
 
 function FilterBuilder({ filters, setFilters }: { filters: ColumnFilter[]; setFilters: React.Dispatch<React.SetStateAction<ColumnFilter[]>> }) {
+  const { t } = useTranslation();
   const activeCount = filters.filter((f) => f.value.trim() !== '').length;
   const addFilter = () => setFilters((current) => [...current, { id: Date.now() + current.length, column: 'tools', operator: 'gte', value: '' }]);
   const updateFilter = (id: number, patch: Partial<ColumnFilter>) => setFilters((current) => current.map((f) => (f.id === id ? { ...f, ...patch } : f)));
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant={activeCount ? 'secondary' : 'outline'} size="sm" aria-label="Open filters">
-          <Filter /> Filter{activeCount > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] leading-4 text-primary-foreground">{activeCount}</span>}
+        <Button variant={activeCount ? 'secondary' : 'outline'} size="sm" aria-label={t('filters.open')}>
+          <Filter /> {t('filters.button')}{activeCount > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] leading-4 text-primary-foreground">{activeCount}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[min(22rem,calc(100vw-2rem))]" align="end">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <div className="text-sm font-semibold">Filters</div>
-            <p className="mt-0.5 text-xs text-muted-foreground">Add one or more rules. All rules must match.</p>
+            <div className="text-sm font-semibold">{t('filters.title')}</div>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t('filters.desc')}</p>
           </div>
           {activeCount > 0 && (
-            <button type="button" onClick={() => setFilters([])} className="text-xs font-medium text-primary hover:underline">
-              Clear all
-            </button>
+            <button type="button" onClick={() => setFilters([])} className="text-xs font-medium text-primary hover:underline">{t('filters.clearAll')}</button>
           )}
         </div>
         <div className="space-y-2">
           {filters.map((filter) => (
             <div key={filter.id} className="flex items-center gap-1.5">
-              <NativeSelect className="min-w-0 flex-1" value={filter.column} onChange={(e) => updateFilter(filter.id, { column: e.target.value as FilterColumn })} aria-label="Filter column">
+              <NativeSelect className="min-w-0 flex-1" value={filter.column} onChange={(e) => updateFilter(filter.id, { column: e.target.value as FilterColumn })} aria-label={t('filters.column')}>
                 {FILTER_COLUMNS.map((column) => (
-                  <option key={column.value} value={column.value}>{column.label}</option>
+                  <option key={column.value} value={column.value}>{t(`filters.columns.${column.value}`)}</option>
                 ))}
               </NativeSelect>
-              <NativeSelect className="min-w-0 flex-[1.15]" value={filter.operator} onChange={(e) => updateFilter(filter.id, { operator: e.target.value as FilterOperator })} aria-label="Filter operator">
+              <NativeSelect className="min-w-0 flex-[1.15]" value={filter.operator} onChange={(e) => updateFilter(filter.id, { operator: e.target.value as FilterOperator })} aria-label={t('filters.operator')}>
                 {FILTER_OPERATORS.map((operator) => (
-                  <option key={operator.value} value={operator.value}>{operator.label}</option>
+                  <option key={operator.value} value={operator.value}>{t(`filters.ops.${operator.value}`)}</option>
                 ))}
               </NativeSelect>
-              <input type={filter.column === 'started' ? 'datetime-local' : 'number'} min={filter.column === 'started' ? undefined : 0} step={filter.column === 'started' ? 60 : filter.column === 'cost' ? 0.01 : 1} value={filter.value} onChange={(e) => updateFilter(filter.id, { value: e.target.value })} placeholder={filter.column === 'started' ? undefined : 'Value'} aria-label="Filter value" className={cn('h-9 rounded-ui-sm border border-input bg-card px-2 text-xs shadow-ui-sm outline-none focus:border-ring', filter.column === 'started' ? 'w-40' : 'w-20')} />
-              <button type="button" onClick={() => setFilters((current) => current.filter((f) => f.id !== filter.id))} className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-ui-sm text-muted-foreground hover:bg-muted hover:text-critical" aria-label="Remove filter">
+              <input type={filter.column === 'started' ? 'datetime-local' : 'number'} min={filter.column === 'started' ? undefined : 0} step={filter.column === 'started' ? 60 : filter.column === 'cost' ? 0.01 : 1} value={filter.value} onChange={(e) => updateFilter(filter.id, { value: e.target.value })} placeholder={filter.column === 'started' ? undefined : t('filters.valuePlaceholder')} aria-label={t('filters.value')} className={cn('h-9 rounded-ui-sm border border-input bg-card px-2 text-xs shadow-ui-sm outline-none focus:border-ring', filter.column === 'started' ? 'w-40' : 'w-20')} />
+              <button type="button" onClick={() => setFilters((current) => current.filter((f) => f.id !== filter.id))} className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-ui-sm text-muted-foreground hover:bg-muted hover:text-critical" aria-label={t('filters.remove')}>
                 <Trash2 className="size-3.5" />
               </button>
             </div>
           ))}
         </div>
         <Button variant="ghost" size="sm" onClick={addFilter} className="mt-3 w-full border border-dashed border-border-strong">
-          <Plus /> Add filter
+          <Plus /> {t('filters.add')}
         </Button>
       </PopoverContent>
     </Popover>
@@ -174,7 +173,7 @@ export default function SessionsPage() {
           onClick={() => setSort((s) => (s.key !== k ? { key: k, dir: -1 } : s.dir === -1 ? { key: k, dir: 1 } : { key: null, dir: -1 }))}
           className={cn('group inline-flex cursor-pointer items-center gap-1 hover:text-foreground', active && 'text-foreground')}
           aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
-          title={active ? (sort.dir === -1 ? 'Ascending next' : 'Clear sort') : 'Sort descending'}
+          title={active ? (sort.dir === -1 ? t('sessions.sortAsc') : t('sessions.sortClear')) : t('sessions.sortDesc')}
         >
           {children}
           {active ? sort.dir === 1 ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" /> : <ArrowUpDown className="size-3 opacity-50 group-hover:opacity-100" />}
@@ -205,7 +204,7 @@ export default function SessionsPage() {
           </Button>
         )}
       </div>
-      <div className="flex min-w-0 flex-wrap gap-1.5 sm:justify-end" role="group" aria-label="Agents">
+      <div className="flex min-w-0 flex-wrap gap-1.5 sm:justify-end" role="group" aria-label={t('filters.agents')}>
         {agents.map((a) => {
           const on = agentFilter.includes(a as ParsableAgent);
           return (
@@ -218,7 +217,7 @@ export default function SessionsPage() {
         {importedIds.size > 0 && (
           <FilterChip active={importedOnly} onClick={() => setImportedOnly((value) => !value)}>
             <FileDown className="size-3.5" />
-            Imported
+            {t('sessions.importedTag')}
           </FilterChip>
         )}
       </div>
@@ -284,7 +283,7 @@ export default function SessionsPage() {
                           <span className="hidden truncate lg:inline">{m.models[0]}</span>
                           {importedIds.has(s.id) && (
                             <Badge variant="info">
-                              <FileDown /> Imported
+                              <FileDown /> {t('sessions.importedTag')}
                             </Badge>
                           )}
                           {m.loops.length > 0 && (

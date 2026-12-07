@@ -1,3 +1,4 @@
+import i18n from 'i18next';
 import {
   JOB_DIR,
   newJobId,
@@ -127,7 +128,7 @@ export async function pollFileJob(dir: FileSystemDirectoryHandle, job: JobRecord
       const env = extractJson(result);
       return await applyResult(job, env);
     } catch (e: any) {
-      return { ...job, state: 'error', message: `Could not parse result.json: ${e.message}` };
+      return { ...job, state: 'error', message: i18n.t('errors.parseResult', { message: e.message }) };
     }
   }
   const status = await readFileText(dir, `${root}/output/status.json`);
@@ -161,7 +162,7 @@ export async function applyResult(job: JobRecord, env: any): Promise<JobRecord> 
     else st.addInsight(id, { id: `ins_${Date.now()}_${n}`, createdAt: Date.now(), source: judge, kind: job.type === 'summarize' ? 'Summary' : 'Optimization', markdown: typeof val === 'string' ? val : val.markdown ?? JSON.stringify(val, null, 2) });
     n++;
   }
-  const done: JobRecord = { ...job, state: n ? 'done' : 'error', finishedAt: Date.now(), agent: judge, message: n ? `${n} result(s) imported` : 'Result file had no results for the job sessions' };
+  const done: JobRecord = { ...job, state: n ? 'done' : 'error', finishedAt: Date.now(), agent: judge, message: n ? i18n.t('jobs.status.imported', { count: n }) : i18n.t('errors.noResults') };
   await saveJob(done);
   return done;
 }
@@ -184,7 +185,7 @@ export async function restoreJobs(jobs: JobRecord[]) {
 
 /** Retry a previously recorded job with its original sessions. */
 export async function retryJob(job: JobRecord, sessions: Session[], agent: string, redact: RedactOptions): Promise<JobRecord> {
-  if (!sessions.length) throw new Error('The sessions for this job are no longer loaded.');
+  if (!sessions.length) throw new Error(i18n.t('errors.sessionsGone'));
   const next: JobRecord = {
     ...job,
     id: newJobId(job.type),
@@ -200,7 +201,7 @@ export async function retryJob(job: JobRecord, sessions: Session[], agent: strin
   if (job.runner === 'bridge') return enqueueBridgeJob(next, agent, sessions, redact);
   if (job.runner === 'file') {
     const workspace = useStore.getState().workspace;
-    if (!workspace) throw new Error('Choose a workspace in Agent Lab to retry this file job.');
+    if (!workspace) throw new Error(i18n.t('errors.needWorkspace'));
     return createFileJob(workspace, job.type, sessions, redact);
   }
 
@@ -240,15 +241,15 @@ const bridgeRequestIds = new Map<string, string>();
 async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session[], redact: RedactOptions): Promise<JobRecord> {
   if (cancelledBridgeJobs.has(job.id)) {
     cancelledBridgeJobs.delete(job.id);
-    const cancelled = { ...job, state: 'cancelled' as const, finishedAt: Date.now(), message: 'Cancelled before starting' };
+    const cancelled = { ...job, state: 'cancelled' as const, finishedAt: Date.now(), message: i18n.t('jobs.status.cancelledBeforeStart') };
     await saveJob(cancelled);
     return cancelled;
   }
-  const running = { ...job, state: 'running' as const, agent, message: 'Agent working', liveOutput: '', activity: [] as string[] };
+  const running = { ...job, state: 'running' as const, agent, message: i18n.t('jobs.status.working'), liveOutput: '', activity: [] as string[] };
   await saveJob(running);
   let persistChain: Promise<void> = Promise.resolve();
   try {
-    if (!bridge.connected) throw new Error('The bridge disconnected before the job started.');
+    if (!bridge.connected) throw new Error(i18n.t('errors.bridgeLostBeforeStart'));
     const input = sessions.map((s) => (Object.values(redact).some(Boolean) ? redactSession(s, redact) : s));
     const prompts = promptsFor(job.type, input);
     const results: Record<string, any> = {};
@@ -258,7 +259,7 @@ async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session
     let lastPersist = 0;
     for (let i = 0; i < prompts.length; i++) {
       const p = prompts[i];
-      await saveJob({ ...running, message: `Agent working (${i + 1}/${prompts.length})` });
+      await saveJob({ ...running, message: i18n.t('jobs.status.workingStep', { step: i + 1, total: prompts.length }) });
       const outputInstructions = job.type === 'recommend-skills' ? RECOMMEND_ACP_OUTPUT : 'Do not modify any files; answer directly.';
       const fullPrompt = `${systemFor(job.type)}\n\n${outputInstructions}\n\n${p.text}`;
       const requestId = `${job.id}:${i}`;
@@ -271,7 +272,7 @@ async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session
         const now = Date.now();
         if (now - lastPersist > 250) {
           lastPersist = now;
-          const snapshot = { ...running, message: `Agent working (${i + 1}/${prompts.length})`, liveOutput, activity };
+          const snapshot = { ...running, message: i18n.t('jobs.status.workingStep', { step: i + 1, total: prompts.length }), liveOutput, activity };
           persistChain = persistChain.then(() => saveJob(snapshot));
         }
       }, requestId);
@@ -285,7 +286,7 @@ async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session
     await persistChain;
     bridgeRequestIds.delete(job.id);
     if (cancelledBridgeJobs.delete(job.id)) {
-      const cancelled = { ...running, state: 'cancelled' as const, finishedAt: Date.now(), message: 'Cancelled' };
+      const cancelled = { ...running, state: 'cancelled' as const, finishedAt: Date.now(), message: i18n.t('jobs.status.cancelled') };
       await saveJob(cancelled);
       return cancelled;
     }
@@ -297,7 +298,7 @@ async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session
 
 /** Queue a local-agent job; its promise and execution survive Lab navigation. */
 export function enqueueBridgeJob(job: JobRecord, agent: string, sessions: Session[], redact: RedactOptions): Promise<JobRecord> {
-  const queued = { ...job, runner: 'bridge' as const, state: 'waiting' as const, agent, message: 'Queued' };
+  const queued = { ...job, runner: 'bridge' as const, state: 'waiting' as const, agent, message: i18n.t('jobs.status.queued') };
   const task = bridgeQueue.then(async () => executeBridgeJob(queued, agent, sessions, redact));
   bridgeQueue = task.then(() => undefined, () => undefined);
   void saveJob(queued);
@@ -326,7 +327,7 @@ export async function cancelBridgeJob(id: string): Promise<JobRecord | null> {
   // owns the run under the deterministic first-request id.
   const requestId = bridgeRequestIds.get(id) ?? (job.state === 'running' ? `${id}:0` : undefined);
   if (requestId) bridge.cancel(requestId);
-  const cancelled = { ...job, state: 'cancelled' as const, finishedAt: Date.now(), message: requestId ? 'Cancelling…' : 'Cancelled before starting' };
+  const cancelled = { ...job, state: 'cancelled' as const, finishedAt: Date.now(), message: requestId ? i18n.t('jobs.status.cancelling') : i18n.t('jobs.status.cancelledBeforeStart') };
   await saveJob(cancelled);
   return cancelled;
 }
@@ -335,8 +336,8 @@ export async function cancelBridgeJob(id: string): Promise<JobRecord | null> {
 export async function pollBridgeJob(job: JobRecord): Promise<JobRecord> {
   try {
     const status = await bridge.request({ type: 'job-status', jobId: job.id });
-    if (status.state === 'running') return { ...job, state: 'running', message: 'Agent working', liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity };
-    if (status.state === 'error') return { ...job, state: 'error', finishedAt: Date.now(), message: status.message ?? 'Agent job failed', liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity };
+    if (status.state === 'running') return { ...job, state: 'running', message: i18n.t('jobs.status.working'), liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity };
+    if (status.state === 'error') return { ...job, state: 'error', finishedAt: Date.now(), message: status.message ?? i18n.t('errors.jobFailed'), liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity };
     if (status.state === 'done' && typeof status.text === 'string') {
       const result = extractJson(status.text);
       return await applyResult({ ...job, state: 'running', liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity }, { agent: `${job.agent ?? 'agent'} (bridge)`, result });
