@@ -36,4 +36,4 @@ Checks run:
 
 - [ ] This PR is focused and ready for review.
 - [ ] I have not included secrets, API keys, or private agent-session data.
-- [ ] I agree that my contribution is provided under the project's Apache-2.0 license.
+- [ ] I agree that my contribution is provided under the project's MIT license.

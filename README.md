@@ -1,6 +1,6 @@
 # AI Agent Session Analyzer
 
-[![CI](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml) [![Deploy to GitHub Pages](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml) [![Live site](https://img.shields.io/badge/live-github.io-18181b?logo=github)](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/)
+[![CI](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/ci.yml) [![Deploy to GitHub Pages](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml/badge.svg)](https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/actions/workflows/pages.yml) [![Live site](https://img.shields.io/badge/live-github.io-18181b?logo=github)](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **🔗 Live app: [arjunwadkarajay.github.io/ai-agent-session-analyzer](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/)** — runs entirely in your browser. Point it at your agents' session folders, or drop exported session files, to explore them.
 
@@ -199,4 +199,4 @@ See the in-app **Methodology** page.
 
 ## License
 
-Apache-2.0
+MIT — see [LICENSE](LICENSE). Copyright (c) 2026 ArjunwadkarAjay.
