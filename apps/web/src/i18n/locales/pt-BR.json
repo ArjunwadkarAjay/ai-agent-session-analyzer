@@ -377,7 +377,9 @@
     "cacheWrite": "escrita de cache",
     "uncached": "sem cache",
     "output": "saída",
-    "costHint": "Custos estimados usam preços de tabela do LiteLLM (Configurações → Preços)."
+    "costHint": "Custos estimados usam preços de tabela do LiteLLM (Configurações → Preços).",
+    "loopEdit": "arquivo alterado",
+    "loopLast": "última chamada"
   },
   "evals": {
     "title": "LLM como juiz",

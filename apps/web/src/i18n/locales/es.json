@@ -377,7 +377,9 @@
     "cacheWrite": "escritura de caché",
     "uncached": "sin caché",
     "output": "salida",
-    "costHint": "Los costos estimados usan precios de lista de LiteLLM (Configuración → Precios)."
+    "costHint": "Los costos estimados usan precios de lista de LiteLLM (Configuración → Precios).",
+    "loopEdit": "archivo modificado",
+    "loopLast": "última llamada"
   },
   "evals": {
     "title": "LLM como juez",
