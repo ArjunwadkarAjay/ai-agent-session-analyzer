@@ -350,6 +350,13 @@ Ausgabe
 Geschätzte Kosten verwenden LiteLLM-Listenpreise (Einstellungen → Preise).
 Datei geändert
 letzter Aufruf
+Unbelegte „bestanden“-Aussagen
+{{claim}} angeblich bestanden, nie ausgeführt
+{{claim}} angeblich bestanden, letzter Lauf fehlgeschlagen
+{{claim}} angeblich bestanden, Dateien seitdem geändert
+letzter Lauf
+Tests
+Build
 ## evals
 LLM als Gutachter
 Bewertet 7 Kriterien von 1 bis 5, fällt ein Urteil und benennt Fehlermuster. Begründungen verweisen auf Ereignis-IDs, die du für den Beleg anklicken kannst.
@@ -801,6 +808,7 @@ Sitzung
 Exportiert mit AI Agent Session Analyzer
 importiere diese Datei unter
 für die interaktive Trace-Ansicht
+unbelegte „bestanden“-Aussage(n)
 ## connect
 Engine
 Lokaler Agent

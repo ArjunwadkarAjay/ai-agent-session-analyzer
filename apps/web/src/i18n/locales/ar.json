@@ -395,7 +395,14 @@
     "output": "الإخراج",
     "costHint": "تستخدم التكاليف المقدّرة أسعار LiteLLM المعلنة (الإعدادات ← التسعير).",
     "loopEdit": "تغيير الملف",
-    "loopLast": "آخر استدعاء"
+    "loopLast": "آخر استدعاء",
+    "unverifiedClaims": "ادعاءات «نجاح» غير مؤكدة",
+    "claimNeverRan": "قال إن {{claim}} ناجحة، ولم تُشغَّل",
+    "claimLastRunFailed": "قال إن {{claim}} ناجحة، وآخر تشغيل فشل",
+    "claimStale": "قال إن {{claim}} ناجحة، وتغيّرت ملفات بعدها",
+    "claimRun": "آخر تشغيل",
+    "claimTests": "الاختبارات",
+    "claimBuild": "البناء"
   },
   "evals": {
     "title": "نموذج لغوي كحَكَم",
@@ -902,7 +909,8 @@
     "session": "جلسة",
     "exportedBy": "صُدِّر بواسطة AI Agent Session Analyzer",
     "importHint": "استورد هذا الملف في",
-    "forTrace": "لعرض التتبع التفاعلي"
+    "forTrace": "لعرض التتبع التفاعلي",
+    "unverifiedClaims": "ادعاءات «نجاح» غير مؤكدة"
   },
   "connect": {
     "engine": "المحرّك",

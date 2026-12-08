@@ -379,7 +379,14 @@
     "output": "输出",
     "costHint": "估算成本使用 LiteLLM 标价（设置 → 定价）。",
     "loopEdit": "修改文件",
-    "loopLast": "最后一次调用"
+    "loopLast": "最后一次调用",
+    "unverifiedClaims": "未经验证的“通过”声明",
+    "claimNeverRan": "声称{{claim}}通过，但从未运行",
+    "claimLastRunFailed": "声称{{claim}}通过，但最近一次运行失败",
+    "claimStale": "声称{{claim}}通过，但之后文件有改动",
+    "claimRun": "最近一次运行",
+    "claimTests": "测试",
+    "claimBuild": "构建"
   },
   "evals": {
     "title": "LLM 评审",
@@ -886,7 +893,8 @@
     "session": "会话",
     "exportedBy": "由 AI Agent Session Analyzer 导出",
     "importHint": "可在此导入该文件：",
-    "forTrace": "以获得交互式追踪视图"
+    "forTrace": "以获得交互式追踪视图",
+    "unverifiedClaims": "条未经验证的“通过”声明"
   },
   "connect": {
     "engine": "引擎",

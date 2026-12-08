@@ -379,7 +379,14 @@
     "output": "output",
     "costHint": "Estimated costs use LiteLLM list prices (Settings → Pricing).",
     "loopEdit": "file changed",
-    "loopLast": "last call"
+    "loopLast": "last call",
+    "unverifiedClaims": "Unverified \"pass\" claims",
+    "claimNeverRan": "said {{claim}} pass, none ran",
+    "claimLastRunFailed": "said {{claim}} pass, last run failed",
+    "claimStale": "said {{claim}} pass, files changed since",
+    "claimRun": "latest run",
+    "claimTests": "tests",
+    "claimBuild": "build"
   },
   "evals": {
     "title": "LLM-as-a-judge",
@@ -886,7 +893,8 @@
     "session": "session",
     "exportedBy": "Exported by AI Agent Session Analyzer",
     "importHint": "import this file at",
-    "forTrace": "for the interactive trace view"
+    "forTrace": "for the interactive trace view",
+    "unverifiedClaims": "unverified \"pass\" claim(s)"
   },
   "connect": {
     "engine": "Engine",

@@ -350,6 +350,13 @@ salida
 Los costos estimados usan precios de lista de LiteLLM (Configuración → Precios).
 archivo modificado
 última llamada
+Afirmaciones de «pasa» sin verificar
+dijo que {{claim}} pasa, nunca se ejecutó
+dijo que {{claim}} pasa, la última ejecución falló
+dijo que {{claim}} pasa, archivos cambiados después
+última ejecución
+tests
+build
 ## evals
 LLM como juez
 Puntúa 7 criterios del 1 al 5, da un veredicto y etiqueta los modos de fallo. Los razonamientos citan ids de eventos en los que puedes hacer clic para ver la evidencia.
@@ -801,6 +808,7 @@ sesión
 Exportado con AI Agent Session Analyzer
 importa este archivo en
 para ver la traza interactiva
+afirmación(es) de «pasa» sin verificar
 ## connect
 Motor
 Agente local

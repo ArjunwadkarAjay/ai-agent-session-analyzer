@@ -379,7 +379,14 @@
     "output": "sortie",
     "costHint": "Les coûts estimés utilisent les prix catalogue LiteLLM (Paramètres → Tarifs).",
     "loopEdit": "fichier modifié",
-    "loopLast": "dernier appel"
+    "loopLast": "dernier appel",
+    "unverifiedClaims": "Affirmations « ça passe » non vérifiées",
+    "claimNeverRan": "{{claim}} annoncé(s) OK, jamais lancé(s)",
+    "claimLastRunFailed": "{{claim}} annoncé(s) OK, dernier lancement en échec",
+    "claimStale": "{{claim}} annoncé(s) OK, fichiers modifiés depuis",
+    "claimRun": "dernier lancement",
+    "claimTests": "tests",
+    "claimBuild": "build"
   },
   "evals": {
     "title": "LLM comme juge",
@@ -886,7 +893,8 @@
     "session": "session",
     "exportedBy": "Exporté avec AI Agent Session Analyzer",
     "importHint": "importez ce fichier sur",
-    "forTrace": "pour la trace interactive"
+    "forTrace": "pour la trace interactive",
+    "unverifiedClaims": "affirmation(s) « ça passe » non vérifiée(s)"
   },
   "connect": {
     "engine": "Moteur",

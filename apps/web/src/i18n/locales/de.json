@@ -379,7 +379,14 @@
     "output": "Ausgabe",
     "costHint": "Geschätzte Kosten verwenden LiteLLM-Listenpreise (Einstellungen → Preise).",
     "loopEdit": "Datei geändert",
-    "loopLast": "letzter Aufruf"
+    "loopLast": "letzter Aufruf",
+    "unverifiedClaims": "Unbelegte „bestanden“-Aussagen",
+    "claimNeverRan": "{{claim}} angeblich bestanden, nie ausgeführt",
+    "claimLastRunFailed": "{{claim}} angeblich bestanden, letzter Lauf fehlgeschlagen",
+    "claimStale": "{{claim}} angeblich bestanden, Dateien seitdem geändert",
+    "claimRun": "letzter Lauf",
+    "claimTests": "Tests",
+    "claimBuild": "Build"
   },
   "evals": {
     "title": "LLM als Gutachter",
@@ -886,7 +893,8 @@
     "session": "Sitzung",
     "exportedBy": "Exportiert mit AI Agent Session Analyzer",
     "importHint": "importiere diese Datei unter",
-    "forTrace": "für die interaktive Trace-Ansicht"
+    "forTrace": "für die interaktive Trace-Ansicht",
+    "unverifiedClaims": "unbelegte „bestanden“-Aussage(n)"
   },
   "connect": {
     "engine": "Engine",
