@@ -150,6 +150,7 @@ Chrome, Edge, Arc, Brave에서는 클릭 한 번으로 다시 스캔할 수 있�
 파일
 가져오기
 브리지
+이 채팅을 불러오려면 로컬 브리지를 시작하고 연결하세요 (Agent Lab).
 ## drop
 세션 파일, 폴더, .zip 또는 내보낸 보고서를 끌어다 놓으세요
 Claude Code, Codex, OpenCode(.db + -wal), Pi, Copilot CLI, VS Code 채팅, ACP 기록과 이 앱에서 내보낸 .html / .asa.json / OTLP 파일을 자동으로 인식합니다.

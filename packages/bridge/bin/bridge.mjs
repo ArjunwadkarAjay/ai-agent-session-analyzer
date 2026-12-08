@@ -15,6 +15,7 @@ import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { runPrompt, AcpChat } from '../lib/acp.mjs';
 import { pairingUrl } from '../lib/pairing.mjs';
+import { exportCursorSessions } from '../lib/cursor.mjs';
 
 const VERSION = '0.2.0';
 const PROTOCOL = 3;
@@ -531,6 +532,15 @@ function onConnection(ws, req) {
       return;
     }
     if (msg.type === 'read-sessions') {
+      // Cursor keeps all chats in one SQLite database that can reach tens of GB, so the bridge
+      // reads it here and sends one small file per conversation instead of the database.
+      if (msg.agent === 'cursor') {
+        try {
+          return send({ type: 'files', id: msg.id, files: await exportCursorSessions() });
+        } catch (e) {
+          return send({ type: 'error', id: msg.id, message: `Could not read Cursor history: ${e.message}` });
+        }
+      }
       if (!SESSION_ROOTS[msg.agent]) return send({ type: 'error', id: msg.id, message: `Unknown agent ${msg.agent}` });
       try {
         send({ type: 'files', id: msg.id, files: collect(msg.agent) });

@@ -161,7 +161,8 @@
       "files": "文件",
       "import": "导入",
       "bridge": "桥接"
-    }
+    },
+    "bridgeOnly": "启动并连接本地桥接（Agent Lab）以加载这些聊天。"
   },
   "drop": {
     "title": "拖入会话文件、文件夹、.zip 或导出的报告",

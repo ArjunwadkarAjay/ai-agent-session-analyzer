@@ -150,6 +150,7 @@ Chrome, Edge, Arc ও Brave এক ক্লিকে আবার স্ক্�
 ফাইল
 ইমপোর্ট
 ব্রিজ
+এই চ্যাটগুলো লোড করতে লোকাল ব্রিজ চালু করে সংযোগ করুন (Agent Lab)।
 ## drop
 সেশন ফাইল, ফোল্ডার, .zip বা এক্সপোর্ট করা রিপোর্ট এখানে ছেড়ে দিন
 Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, VS Code চ্যাট ও ACP রেকর্ডিং নিজে থেকে চেনে, সঙ্গে এই অ্যাপের .html / .asa.json / OTLP এক্সপোর্টও।

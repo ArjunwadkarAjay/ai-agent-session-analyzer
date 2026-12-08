@@ -224,14 +224,18 @@ function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)
       </p>
       {loc.notes && <p className="text-[11px] text-muted-foreground">{loc.notes}</p>}
       <div className="flex flex-wrap gap-2">
-        {fsApi && (
+        {/* Agents whose history only the bridge can read (one huge database) skip the folder pickers. */}
+        {fsApi && !loc.bridgeOnly && (
           <Button size="sm" onClick={onGrant} loading={!!busy}>
             {!busy && <FolderOpen />} {t('sources.grant')}
           </Button>
         )}
-        <Button size="sm" variant={fsApi ? 'outline' : 'default'} onClick={() => inputRef.current?.click()} disabled={!!busy}>
-          <FolderInput /> {fsApi ? t('sources.upload') : t('sources.choose')}
-        </Button>
+        {!loc.bridgeOnly && (
+          <Button size="sm" variant={fsApi ? 'outline' : 'default'} onClick={() => inputRef.current?.click()} disabled={!!busy}>
+            <FolderInput /> {fsApi ? t('sources.upload') : t('sources.choose')}
+          </Button>
+        )}
+        {loc.bridgeOnly && !bridgeOn && <p className="text-[11px] text-muted-foreground">{t('sources.bridgeOnly')}</p>}
         {bridgeOn && (
           <Button
             size="sm"

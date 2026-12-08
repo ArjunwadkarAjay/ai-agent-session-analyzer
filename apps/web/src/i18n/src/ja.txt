@@ -150,6 +150,7 @@ Chrome、Edge、Arc、Brave ではワンクリックで再スキャンできま�
 ファイル
 インポート
 ブリッジ
+これらのチャットを読み込むには、ローカルブリッジを起動して接続してください（Agent Lab）。
 ## drop
 セッションファイル、フォルダー、.zip、またはエクスポートしたレポートをドロップ
 Claude Code、Codex、OpenCode（.db + -wal）、Pi、Copilot CLI、VS Code チャット、ACP 記録に加え、このアプリの .html / .asa.json / OTLP エクスポートを自動判別します。

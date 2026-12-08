@@ -150,6 +150,7 @@ pasta
 arquivos
 importação
 ponte
+Inicie e conecte o bridge local (Agent Lab) para carregar esses chats.
 ## drop
 Solte arquivos de sessão, pastas, um .zip ou um relatório exportado
 Detecta automaticamente Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, chat do VS Code e gravações ACP, além de exportações .html / .asa.json / OTLP deste app.

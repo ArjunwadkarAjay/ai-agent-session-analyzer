@@ -150,6 +150,7 @@ dossier
 fichiers
 import
 passerelle
+Lancez et connectez le bridge local (Agent Lab) pour charger ces chats.
 ## drop
 Déposez des fichiers de session, des dossiers, un .zip ou un rapport exporté
 Détecte automatiquement Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, le chat VS Code et les enregistrements ACP, ainsi que les exports .html / .asa.json / OTLP de cette app.

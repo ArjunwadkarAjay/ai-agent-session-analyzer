@@ -150,6 +150,7 @@ Ordner
 Dateien
 Import
 Bridge
+Starte und verbinde die lokale Bridge (Agent Lab), um diese Chats zu laden.
 ## drop
 Sitzungsdateien, Ordner, ein .zip oder einen exportierten Bericht hier ablegen
 Erkennt automatisch Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, VS-Code-Chat und ACP-Aufzeichnungen sowie .html-/.asa.json-/OTLP-Exporte dieser App.
