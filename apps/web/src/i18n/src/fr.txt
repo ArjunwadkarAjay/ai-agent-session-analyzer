@@ -817,7 +817,6 @@ Skills non visibles
 La connexion échoue ?
 Utilisez la commande ci-dessus. `npx agent-session-bridge` est un autre paquet npm, sans rapport.
 Gardez le terminal ouvert ; le bridge s'arrête quand vous le fermez. Il n'écoute que sur 127.0.0.1.
-Si Chrome demande d'autoriser l'accès aux appareils du réseau local, choisissez Autoriser. Safari peut bloquer les connexions à localhost ; utilisez Chrome, Edge ou Firefox.
 Port déjà utilisé ? Ajoutez --port 47400 et indiquez le même port dans Paramètres → URL du bridge local.
 Vous hébergez l'app ailleurs ? Lancez le bridge avec --app <URL de votre app> (ou --origin <url>).
 Agents
@@ -834,6 +833,10 @@ IA connectée
 Aucune IA connectée
 Cliquez pour ouvrir Agent Lab.
 Configurer un fournisseur d'IA ou un agent local
+Chrome bloque l'accès au bridge
+Ce site s'est vu refuser l'accès aux applis de votre ordinateur. Cliquez sur l'icône des paramètres du site à gauche de la barre d'adresse, réglez « Accès au réseau local » (ou « Applis sur cet appareil ») sur Autoriser, puis réessayez.
+Lors de la connexion, Chrome demande si ce site peut accéder aux applis et appareils de votre ordinateur. Choisissez Autoriser, sinon le bridge est injoignable.
+Chrome ne laisse ce site joindre le bridge qu'après autorisation de l'accès au réseau local : choisissez Autoriser dans l'invite, ou activez-le dans les paramètres du site à côté de la barre d'adresse. Brave Shields peut aussi le bloquer. Safari bloque les connexions à localhost ; utilisez Chrome, Edge ou Firefox.
 ## assistant
 Assistant
 Demander à l'IA
@@ -973,6 +976,8 @@ Les sessions de cette tâche ne sont plus chargées.
 Choisissez un espace de travail dans Agent Lab pour relancer cette tâche par fichiers.
 Le bridge s'est déconnecté avant le début de la tâche.
 Échec de la tâche de l'agent
+Votre navigateur a empêché ce site de se connecter au bridge de votre ordinateur (accès au réseau local).
+Connexion au bridge impossible. Vérifiez qu'il est lancé et choisissez Autoriser si Chrome demande si ce site peut accéder aux applis de votre appareil.
 ## busy
 Analyse de {{name}}…
 Analyse de {{name}}… {{count}} fichiers

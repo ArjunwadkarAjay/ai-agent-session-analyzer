@@ -904,7 +904,6 @@
     "trouble": "La connexion échoue ?",
     "t1": "Utilisez la commande ci-dessus. `npx agent-session-bridge` est un autre paquet npm, sans rapport.",
     "t2": "Gardez le terminal ouvert ; le bridge s'arrête quand vous le fermez. Il n'écoute que sur 127.0.0.1.",
-    "t3": "Si Chrome demande d'autoriser l'accès aux appareils du réseau local, choisissez Autoriser. Safari peut bloquer les connexions à localhost ; utilisez Chrome, Edge ou Firefox.",
     "t4": "Port déjà utilisé ? Ajoutez --port 47400 et indiquez le même port dans Paramètres → URL du bridge local.",
     "t5": "Vous hébergez l'app ailleurs ? Lancez le bridge avec --app <URL de votre app> (ou --origin <url>).",
     "forAgents": "Agents",
@@ -920,7 +919,11 @@
     "aiConnected": "IA connectée",
     "noAi": "Aucune IA connectée",
     "openLab": "Cliquez pour ouvrir Agent Lab.",
-    "configureAi": "Configurer un fournisseur d'IA ou un agent local"
+    "configureAi": "Configurer un fournisseur d'IA ou un agent local",
+    "lnaDeniedTitle": "Chrome bloque l'accès au bridge",
+    "lnaDeniedBody": "Ce site s'est vu refuser l'accès aux applis de votre ordinateur. Cliquez sur l'icône des paramètres du site à gauche de la barre d'adresse, réglez « Accès au réseau local » (ou « Applis sur cet appareil ») sur Autoriser, puis réessayez.",
+    "lnaPrompt": "Lors de la connexion, Chrome demande si ce site peut accéder aux applis et appareils de votre ordinateur. Choisissez Autoriser, sinon le bridge est injoignable.",
+    "t3": "Chrome ne laisse ce site joindre le bridge qu'après autorisation de l'accès au réseau local : choisissez Autoriser dans l'invite, ou activez-le dans les paramètres du site à côté de la barre d'adresse. Brave Shields peut aussi le bloquer. Safari bloque les connexions à localhost ; utilisez Chrome, Edge ou Firefox."
   },
   "assistant": {
     "title": "Assistant",
@@ -1073,7 +1076,9 @@
     "sessionsGone": "Les sessions de cette tâche ne sont plus chargées.",
     "needWorkspace": "Choisissez un espace de travail dans Agent Lab pour relancer cette tâche par fichiers.",
     "bridgeLostBeforeStart": "Le bridge s'est déconnecté avant le début de la tâche.",
-    "jobFailed": "Échec de la tâche de l'agent"
+    "jobFailed": "Échec de la tâche de l'agent",
+    "bridgeBlocked": "Votre navigateur a empêché ce site de se connecter au bridge de votre ordinateur (accès au réseau local).",
+    "bridgeUnreachableOrBlocked": "Connexion au bridge impossible. Vérifiez qu'il est lancé et choisissez Autoriser si Chrome demande si ce site peut accéder aux applis de votre appareil."
   },
   "busy": {
     "scanning": "Analyse de {{name}}…",

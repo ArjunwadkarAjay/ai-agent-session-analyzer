@@ -59,6 +59,9 @@ export function BridgeSetup({ compact }: { compact?: boolean }) {
   const c = useConnection();
   const [help, setHelp] = React.useState(false);
   const cmd = bridgeCommand();
+  React.useEffect(() => {
+    void useConnection.getState().checkLocalNetwork();
+  }, []);
 
   if (c.status === 'connected')
     return (
@@ -119,7 +122,21 @@ export function BridgeSetup({ compact }: { compact?: boolean }) {
           </div>
         </li>
       </ol>
-      {c.error && (
+      {c.localNetwork === 'denied' ? (
+        <Callout tone="warning" icon={<AlertTriangle />} title={t('connect.lnaDeniedTitle')}>
+          <span data-testid="lna-denied">{t('connect.lnaDeniedBody')}</span>
+          <Button size="xs" variant="outline" className="mt-2" onClick={() => void c.connect()} loading={c.status === 'connecting'}>
+            {t('common.retry')}
+          </Button>
+        </Callout>
+      ) : (
+        c.localNetwork === 'prompt' && (
+          <p className="flex gap-1.5 text-xs leading-relaxed text-muted-foreground" data-testid="lna-prompt">
+            <Info className="mt-px size-3.5 shrink-0" /> {t('connect.lnaPrompt')}
+          </p>
+        )
+      )}
+      {c.error && c.localNetwork !== 'denied' && (
         <p className="text-xs text-critical" role="alert">
           {c.error}
         </p>

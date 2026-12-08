@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { runPrompt, AcpChat } from '../lib/acp.mjs';
+import { pairingUrl } from '../lib/pairing.mjs';
 
 const VERSION = '0.2.0';
 const PROTOCOL = 2;
@@ -118,8 +119,8 @@ function originAllowed(origin) {
 /* ───────── agents ───────── */
 /** ACP adapters for each agent. Commands can be overridden with env vars. */
 const AGENTS = [
-  { id: 'claude-code', name: 'Claude Code', probe: 'claude', command: ['npx', '-y', '@zed-industries/claude-code-acp'] },
-  { id: 'codex', name: 'Codex CLI', probe: 'codex', command: ['npx', '-y', '@zed-industries/codex-acp'] },
+  { id: 'claude-code', name: 'Claude Code', probe: 'claude', command: ['npx', '-y', '@agentclientprotocol/claude-agent-acp'] },
+  { id: 'codex', name: 'Codex CLI', probe: 'codex', command: ['npx', '-y', '@agentclientprotocol/codex-acp'] },
   { id: 'opencode', name: 'OpenCode', probe: 'opencode', command: ['opencode', 'acp'] },
   { id: 'gemini', name: 'Gemini CLI', probe: 'gemini', command: ['gemini', '--experimental-acp'] },
   { id: 'copilot-cli', name: 'Copilot CLI', probe: 'copilot', command: ['copilot', '--acp'] },
@@ -248,8 +249,7 @@ function recorder(agentId) {
 // controller and result after a WebSocket disconnect so a page reload can
 // reconnect and recover the result instead of cancelling the ACP process.
 const jobRuns = new Map(); // job id → { state, ac, text?, liveOutput?, activity?, stopReason?, error? }
-const wss = new WebSocketServer({ host: '127.0.0.1', port: PORT, maxPayload: 64 * 1024 * 1024 });
-wss.on('connection', (ws, req) => {
+function onConnection(ws, req) {
   const origin = req.headers.origin ?? '';
   if (!originAllowed(origin)) {
     console.log(`✗ refused connection from ${origin} (start with --origin ${origin} to allow it)`);
@@ -444,7 +444,7 @@ wss.on('connection', (ws, req) => {
     for (const ac of runningChats.values()) ac.abort('socket-closed');
     chats.clear();
   });
-});
+}
 
 function openBrowser(url) {
   const [cmd, ...rest] = process.platform === 'darwin' ? ['open', url] : process.platform === 'win32' ? ['cmd', '/c', 'start', '""', url] : ['xdg-open', url];
@@ -459,24 +459,18 @@ function openBrowser(url) {
 
 const tilde = (p) => (p && p.startsWith(HOME) ? '~' + p.slice(HOME.length) : p);
 
-function pairingUrl(app, bridgeUrl, token) {
-  const hashAt = app.indexOf('#');
-  const base = (hashAt >= 0 ? app.slice(0, hashAt) : app).replace(/\/?$/, '/');
-  const hash = hashAt >= 0 ? app.slice(hashAt) : '#/';
-  const separator = hash.includes('?') ? '&' : '?';
-  return `${base}${hash}${separator}bridge=${encodeURIComponent(bridgeUrl)}&token=${encodeURIComponent(token)}`;
-}
 
-wss.on('listening', () => {
-  // Use localhost in the browser-facing link. Browsers treat it as a local
-  // secure-context exception more consistently when the app is served over
-  // HTTPS, while the server remains bound to loopback only.
+function printBanner(hosts) {
+  // The browser-facing link uses localhost; the server listens on both loopback
+  // addresses (see listen() below) so it works whichever one localhost resolves to.
   const url = `ws://localhost:${PORT}`;
   const pair = pairingUrl(APP, url, TOKEN);
-  console.log(`\nagent-session-analyzer-bridge ${VERSION} listening on ${url}`);
+  console.log(`\nagent-session-analyzer-bridge ${VERSION} listening on ${url} (${hosts.join(', ')})`);
   console.log(`Agents run in: ${CWD}\n`);
   console.log('Open this link to pair the app (it connects automatically):');
   console.log(`  ${pair}\n`);
+  console.log('Chrome asks whether the site may access apps and devices on this computer (Local Network Access).');
+  console.log('Choose Allow, otherwise the browser blocks the connection.\n');
   console.log(`Or paste the pairing token in the app: ${TOKEN}\n`);
   const skills = detectSkills();
   for (const a of agentList()) {
@@ -491,8 +485,22 @@ wss.on('listening', () => {
   }
   if (RECORD) console.log(`\nACP transcripts are recorded to ${tilde(REC_DIR)}`);
   if (OPEN) openBrowser(pair);
-});
-wss.on('error', (e) => {
-  console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is in use. Is the bridge already running? Use --port <n> to pick another.` : `bridge error: ${e.message}`);
-  process.exit(1);
-});
+}
+/* Listen on both loopback addresses. Browsers resolve `localhost` to ::1 first on
+ * macOS and Windows, so an IPv4-only server makes the first attempt fail. The bridge
+ * stays loopback-only; ::1 is skipped quietly where IPv6 is unavailable. */
+function listen(host, required) {
+  return new Promise((resolve) => {
+    const server = new WebSocketServer({ host, port: PORT, maxPayload: 64 * 1024 * 1024 });
+    server.on('connection', onConnection);
+    server.on('listening', () => resolve(server));
+    server.on('error', (e) => {
+      if (!required && ['EAFNOSUPPORT', 'EADDRNOTAVAIL', 'EINVAL'].includes(e.code)) return resolve(null);
+      console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is in use. Is the bridge already running? Use --port <n> to pick another.` : `bridge error: ${e.message}`);
+      process.exit(1);
+    });
+  });
+}
+const v4 = await listen('127.0.0.1', true);
+const v6 = await listen('::1', false);
+printBanner([v4 && '127.0.0.1', v6 && '[::1]'].filter(Boolean));

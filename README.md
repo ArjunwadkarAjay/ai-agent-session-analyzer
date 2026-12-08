@@ -80,7 +80,7 @@ npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer
 It runs straight from this repository; nothing is published to npm. (`npx agent-session-bridge` is a different, unrelated package.)
 
 The bridge:
-- starts a WebSocket server on `127.0.0.1:47321` (the pairing link uses `localhost`), protected by a pairing token;
+- starts a WebSocket server on `localhost:47321`, protected by a pairing token. It listens on both loopback addresses, `127.0.0.1` and `::1`, so `localhost` works however your OS resolves it. The app also falls back between `localhost` and `127.0.0.1` on its own;
 - prints a pairing link and opens it in your browser, which connects the app automatically;
 - runs your agent over the [Agent Client Protocol](https://agentclientprotocol.com) (Claude Code, Codex, OpenCode, Gemini, Copilot or Pi) in the folder you started it from, for the assistant chat and for batch jobs;
 - serves session folders the browser cannot pick;
@@ -88,7 +88,14 @@ The bridge:
 
 While the bridge is running, its terminal output also shows ACP activity for each agent, including process startup, tool calls and status, thinking/response progress, permission decisions, stderr, cancellations, failures and elapsed time. Prompt and response contents are not printed; use the recorded ACP transcripts when full exchange details are needed.
 
-Options: `--cwd <dir>`, `--port <n>`, `--app <url>` (when you host the app elsewhere, or run it locally), `--origin <url>`, `--no-open` and `--no-record`. If `--app` includes a HashRouter route such as `https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab`, the pairing link keeps that route. ACP adapter commands can be overridden with `ASA_ACP_<AGENT>` environment variables.
+Options: `--cwd <dir>`, `--port <n>`, `--app <url>` (when you host the app elsewhere, or run it locally), `--origin <url>`, `--no-open` and `--no-record`. If `--app` includes a HashRouter route such as `https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab`, the pairing link keeps that route. Claude Code and Codex run through the maintained ACP adapters `@agentclientprotocol/claude-agent-acp` and `@agentclientprotocol/codex-acp`; the older `@zed-industries/*` packages are deprecated. ACP adapter commands can be overridden with `ASA_ACP_<AGENT>` environment variables.
+
+**Using the GitHub Pages app with the bridge (Chrome's Local Network Access).** The deployed app is a public HTTPS site. Chrome lets such a site open a WebSocket to your own computer only after you allow it.
+- When the app connects, Chrome asks whether the site may access apps and devices on this computer. Choose **Allow**.
+- If you dismissed or blocked the prompt, click the site-settings icon left of the address bar and set **Local network access** (or **Apps on this device**) to **Allow**. The app notices the change and reconnects by itself.
+- Without that permission, Chrome refuses the connection whether the address is `localhost` or `127.0.0.1`. The app then tells you what to do instead of just "cannot reach".
+- Brave Shields can also block the connection.
+- Safari blocks `ws://localhost` from HTTPS pages, so use Chrome, Edge or Firefox for the bridge.
 
 ### 3. Or use an API key
 

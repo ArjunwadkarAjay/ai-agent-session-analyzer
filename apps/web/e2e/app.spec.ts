@@ -183,6 +183,50 @@ test('bridge: one-click pairing link connects; agent runs in the launch folder a
   }
 });
 
+test('deployed GitHub Pages app: bridge WebSocket needs Local Network Access, then ACP chat works', async ({ page, context }) => {
+  // Serve this build at the real GitHub Pages origin so Chrome applies the same rules as the
+  // deployed site: an HTTPS public origin opening ws://localhost needs Local Network Access.
+  const ORIGIN = 'https://arjunwadkarajay.github.io';
+  await context.route(`${ORIGIN}/ai-agent-session-analyzer/**`, async (route) => {
+    const p = new URL(route.request().url()).pathname.replace('/ai-agent-session-analyzer/', '/');
+    await route.fulfill({ response: await route.fetch({ url: `http://localhost:4173${p}` }) });
+  });
+  const port = 47100 + Math.floor(Math.random() * 300);
+  const stub = path.join(here, '../../../packages/bridge/test/stub-agent.mjs');
+  const proc: ChildProcess = spawn('node', [path.join(here, '../../../packages/bridge/bin/bridge.mjs'), '--port', String(port), '--token', 'gh-token', '--no-open', '--no-record'], {
+    cwd: fs.mkdtempSync(path.join(os.tmpdir(), 'asa-e2e-gh-')),
+    env: { ...process.env, ASA_HOME: fs.mkdtempSync(path.join(os.tmpdir(), 'asa-e2e-ghh-')), ASA_ACP_CLAUDE_CODE: `node ${stub}` },
+  });
+  try {
+    const pairUrl = await new Promise<string>((res, rej) => {
+      let out = '';
+      proc.stdout!.on('data', (d) => {
+        out += d.toString();
+        const m = out.match(/(https:\/\/arjunwadkarajay\.github\.io\/ai-agent-session-analyzer\/#\/lab\?bridge=ws%3A%2F%2Flocalhost\S+)/);
+        if (m) res(m[1]);
+      });
+      proc.on('exit', () => rej(new Error(out)));
+    });
+    // Without the permission the browser refuses the socket. Depending on the Chrome build the
+    // permission starts as "ask" (generic error that says to choose Allow) or "denied" (callout
+    // explaining where to allow it); either way the user is told what to do.
+    await page.goto(pairUrl);
+    await expect(page.getByTestId('lna-denied').or(page.getByRole('alert'))).toContainText(/Allow/);
+    // The user allows access ("Apps on this device"); the app notices and reconnects on its own.
+    await context.grantPermissions(['local-network-access'], { origin: ORIGIN });
+    const connected = page.getByTestId('bridge-connected');
+    await expect(connected).toBeVisible({ timeout: 20_000 });
+    // ACP over the WebSocket: the assistant's message reaches the agent and the reply streams back.
+    await page.getByRole('button', { name: 'Assistant' }).click();
+    const panel = page.getByTestId('assistant-panel');
+    await panel.getByPlaceholder('Ask about this session…').fill('hello');
+    await panel.getByRole('button', { name: 'Send' }).click();
+    await expect(panel.getByTestId('assistant-message')).toContainText('verdict');
+  } finally {
+    proc.kill();
+  }
+});
+
 test('theme mode and accent persist across reloads', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Appearance & language' }).click();

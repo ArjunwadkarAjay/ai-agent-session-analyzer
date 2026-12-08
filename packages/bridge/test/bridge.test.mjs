@@ -13,8 +13,19 @@ const stub = ['node', path.join(here, 'stub-agent.mjs')];
 const BIN = path.join(here, '../bin/bridge.mjs');
 
 /** Start the bridge in `cwd` with a fake HOME; resolves once it is listening. */
+/** Ask the OS for a free port (random picks occasionally collided between bridges). */
+async function freePort() {
+  const net = await import('node:net');
+  return new Promise((res) => {
+    const srv = net.createServer().listen(0, '127.0.0.1', () => {
+      const { port } = srv.address();
+      srv.close(() => res(port));
+    });
+  });
+}
+
 async function startBridge({ cwd, home, extra = [] }) {
-  const port = 47000 + Math.floor(Math.random() * 900);
+  const port = await freePort();
   const proc = spawn('node', [BIN, '--port', String(port), '--token', 'secret', '--no-record', '--no-open', ...extra], {
     cwd,
     env: { ...process.env, ASA_HOME: home, ASA_ACP_CLAUDE_CODE: stub.join(' ') },
@@ -180,4 +191,31 @@ test('skills visibility: project skills only from that folder, global skills fro
   assert.equal(s['claude-code'].project, null);
   assert.ok(s['claude-code'].global);
   assert.ok(s.codex.global);
+});
+
+test('bridge listens on IPv4 and IPv6 loopback so "localhost" works either way', async (t) => {
+  const net = await import('node:net');
+  const v6 = await new Promise((res) => { const srv = net.createServer().listen(0, '::1', () => srv.close(() => res(true))).on('error', () => res(false)); });
+  const b = await startBridge({ cwd: here, home: tmp('asa-home-') });
+  try {
+    assert.match(b.output(), new RegExp(`listening on ws://localhost:${b.port} \\(127\\.0\\.0\\.1${v6 ? ', \\[::1\\]' : ''}\\)`));
+    for (const host of v6 ? ['127.0.0.1', '[::1]'] : ['127.0.0.1']) {
+      const ws = new WebSocket(`ws://${host}:${b.port}`);
+      await new Promise((res, rej) => { ws.on('open', res); ws.on('error', rej); });
+      ws.send(JSON.stringify({ type: 'hello', token: 'secret' }));
+      const m = await new Promise((res) => ws.once('message', (raw) => res(JSON.parse(raw))));
+      assert.equal(m.type, 'ready', host);
+      ws.close();
+    }
+    if (!v6) t.diagnostic('IPv6 unavailable here; checked 127.0.0.1 only');
+  } finally {
+    b.proc.kill();
+  }
+});
+
+test('default ACP adapters use the maintained @agentclientprotocol packages', () => {
+  const src = fs.readFileSync(BIN, 'utf8');
+  assert.match(src, /@agentclientprotocol\/claude-agent-acp/);
+  assert.match(src, /@agentclientprotocol\/codex-acp/);
+  assert.doesNotMatch(src, /@zed-industries\/(claude-code|codex)-acp/);
 });

@@ -904,7 +904,6 @@
     "trouble": "Keine Verbindung?",
     "t1": "Verwende den Befehl oben. `npx agent-session-bridge` ist ein anderes, nicht verwandtes npm-Paket.",
     "t2": "Lass das Terminal offen; die Bridge stoppt, wenn du es schließt. Sie lauscht nur auf 127.0.0.1.",
-    "t3": "Wenn Chrome fragt, ob der Zugriff auf Geräte im lokalen Netzwerk erlaubt werden soll, wähle Zulassen. Safari blockiert eventuell Verbindungen zu localhost; nutze Chrome, Edge oder Firefox.",
     "t4": "Port schon belegt? Füge --port 47400 hinzu und trage denselben Port unter Einstellungen → URL der lokalen Bridge ein.",
     "t5": "Hostest du die App woanders? Starte die Bridge mit --app <deine App-URL> (oder --origin <url>).",
     "forAgents": "Agenten",
@@ -920,7 +919,11 @@
     "aiConnected": "KI verbunden",
     "noAi": "Keine KI verbunden",
     "openLab": "Klicke, um das Agent Lab zu öffnen.",
-    "configureAi": "Einen KI-Anbieter oder lokalen Agenten einrichten"
+    "configureAi": "Einen KI-Anbieter oder lokalen Agenten einrichten",
+    "lnaDeniedTitle": "Chrome blockiert den Zugriff auf die Bridge",
+    "lnaDeniedBody": "Dieser Seite wurde der Zugriff auf Apps auf deinem Computer verweigert. Klicke links neben der Adressleiste auf das Symbol für Website-Einstellungen, setze „Zugriff auf lokales Netzwerk“ (oder „Apps auf diesem Gerät“) auf Zulassen und versuche es erneut.",
+    "lnaPrompt": "Beim Verbinden fragt Chrome, ob diese Seite auf Apps und Geräte auf deinem Computer zugreifen darf. Wähle Zulassen, sonst ist die Bridge nicht erreichbar.",
+    "t3": "Chrome lässt diese Seite erst nach deiner Erlaubnis für den Zugriff auf das lokale Netzwerk zur Bridge: Wähle Zulassen in der Abfrage oder aktiviere es in den Website-Einstellungen neben der Adressleiste. Auch Brave Shields können es blockieren. Safari blockiert Verbindungen zu localhost; nutze Chrome, Edge oder Firefox."
   },
   "assistant": {
     "title": "Assistent",
@@ -1073,7 +1076,9 @@
     "sessionsGone": "Die Sitzungen dieses Jobs sind nicht mehr geladen.",
     "needWorkspace": "Wähle im Agent Lab einen Arbeitsbereich, um diesen Datei-Job erneut auszuführen.",
     "bridgeLostBeforeStart": "Die Bridge wurde getrennt, bevor der Job startete.",
-    "jobFailed": "Agent-Job fehlgeschlagen"
+    "jobFailed": "Agent-Job fehlgeschlagen",
+    "bridgeBlocked": "Dein Browser hat dieser Seite die Verbindung zur Bridge auf deinem Computer verweigert (Zugriff auf lokales Netzwerk).",
+    "bridgeUnreachableOrBlocked": "Keine Verbindung zur Bridge. Prüfe, ob sie läuft, und wähle Zulassen, wenn Chrome fragt, ob diese Seite auf Apps auf deinem Gerät zugreifen darf."
   },
   "busy": {
     "scanning": "{{name}} wird durchsucht…",
