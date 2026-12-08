@@ -37,6 +37,50 @@ export interface BridgeInfo {
   agents: BridgeAgent[];
 }
 
+/** Why a connection attempt failed, so the UI can say what to do instead of a generic error. */
+export type BridgeErrorCode = 'unreachable' | 'blocked' | 'origin' | 'token' | 'timeout';
+export class BridgeError extends Error {
+  constructor(
+    public code: BridgeErrorCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export type LocalNetworkState = 'granted' | 'denied' | 'prompt' | 'unsupported';
+
+/**
+ * Chrome's Local Network Access: a public HTTPS site (like the GitHub Pages app) needs the
+ * user's permission before it may open a WebSocket to this computer. Chrome names it
+ * `loopback-network` (newer) or `local-network-access` (older); other browsers don't have it.
+ */
+export async function localNetworkPermission(): Promise<{ state: LocalNetworkState; status?: PermissionStatus }> {
+  if (typeof navigator === 'undefined' || !navigator.permissions?.query) return { state: 'unsupported' };
+  for (const name of ['loopback-network', 'local-network-access']) {
+    try {
+      const status = await navigator.permissions.query({ name } as unknown as PermissionDescriptor);
+      return { state: status.state as LocalNetworkState, status };
+    } catch {
+      /* unknown permission name in this browser */
+    }
+  }
+  return { state: 'unsupported' };
+}
+
+/** ws://localhost:P ↔ ws://127.0.0.1:P (the other spelling of the same loopback bridge). */
+export function alternateLoopback(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.hostname === 'localhost') u.hostname = '127.0.0.1';
+    else if (u.hostname === '127.0.0.1' || u.hostname === '[::1]') u.hostname = 'localhost';
+    else return null;
+    return u.toString().replace(/\/$/, '');
+  } catch {
+    return null;
+  }
+}
+
 type Pending = { onUpdate?: (u: any) => void; resolve: (v: any) => void; reject: (e: Error) => void };
 
 export class BridgeClient {
@@ -45,8 +89,44 @@ export class BridgeClient {
   info: BridgeInfo | null = null;
   private pending = new Map<string, Pending>();
   onClose?: () => void;
+  /** The URL that actually connected (may be the loopback alternate of the one asked for). */
+  url = '';
 
+  /**
+   * Connect and authenticate. If the address is unreachable, retry once on the other loopback
+   * spelling (localhost ↔ 127.0.0.1). Failures are classified as BridgeError codes.
+   */
   async connect(url: string, token: string): Promise<BridgeAgent[]> {
+    // While Chrome shows its Local Network Access prompt the handshake waits for the user's
+    // answer, so give them time instead of timing out after a few seconds.
+    const waitMs = (await localNetworkPermission()).state === 'prompt' ? 60_000 : 6000;
+    try {
+      const agents = await this.connectOnce(url, token, waitMs);
+      this.url = url;
+      return agents;
+    } catch (e) {
+      const alt = alternateLoopback(url);
+      if (!(e instanceof BridgeError) || e.code !== 'unreachable' || !alt) throw await this.classify(e);
+      try {
+        const agents = await this.connectOnce(alt, token, 6000);
+        this.url = alt;
+        return agents;
+      } catch (e2) {
+        throw await this.classify(e2);
+      }
+    }
+  }
+
+  /** A refused socket on a public HTTPS page is usually Chrome's Local Network Access check. */
+  private async classify(e: unknown): Promise<Error> {
+    if (!(e instanceof BridgeError) || e.code !== 'unreachable') return e as Error;
+    const { state } = await localNetworkPermission();
+    if (state === 'denied') return new BridgeError('blocked', i18n.t('errors.bridgeBlocked'));
+    if (state === 'prompt') return new BridgeError('unreachable', i18n.t('errors.bridgeUnreachableOrBlocked'));
+    return e;
+  }
+
+  private connectOnce(url: string, token: string, waitMs: number): Promise<BridgeAgent[]> {
     this.close();
     return new Promise((resolve, reject) => {
       let ws: WebSocket;
@@ -58,21 +138,21 @@ export class BridgeClient {
       }
       this.ws = ws;
       const timer = setTimeout(() => {
-        reject(new Error(i18n.t('errors.bridgeNoAnswer')));
+        reject(new BridgeError('timeout', i18n.t('errors.bridgeNoAnswer')));
         try {
           ws.close();
         } catch {
           /* ignore */
         }
-      }, 6000);
+      }, waitMs);
       ws.onopen = () => ws.send(JSON.stringify({ type: 'hello', token }));
       ws.onerror = () => {
         clearTimeout(timer);
-        reject(new Error(i18n.t('errors.bridgeUnreachable', { url })));
+        reject(new BridgeError('unreachable', i18n.t('errors.bridgeUnreachable', { url })));
       };
       ws.onclose = (ev) => {
         clearTimeout(timer);
-        if (ev.code === 1008) reject(new Error(i18n.t('errors.bridgeOrigin', { origin: location.origin })));
+        if (ev.code === 1008) reject(new BridgeError('origin', i18n.t('errors.bridgeOrigin', { origin: location.origin })));
         for (const p of this.pending.values()) p.reject(new Error(i18n.t('errors.bridgeDisconnected')));
         this.pending.clear();
         this.onClose?.();
@@ -93,7 +173,7 @@ export class BridgeClient {
         }
         if (msg.type === 'unauthorized') {
           clearTimeout(timer);
-          reject(new Error(i18n.t('errors.bridgeToken')));
+          reject(new BridgeError('token', i18n.t('errors.bridgeToken')));
           return;
         }
         const p = msg.id ? this.pending.get(msg.id) : undefined;

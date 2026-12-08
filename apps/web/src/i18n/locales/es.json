@@ -904,7 +904,6 @@
     "trouble": "¿No conecta?",
     "t1": "Usa el comando de arriba. `npx agent-session-bridge` es otro paquete de npm sin relación.",
     "t2": "Mantén la terminal abierta; el bridge se detiene al cerrarla. Solo escucha en 127.0.0.1.",
-    "t3": "Si Chrome pide permitir el acceso a dispositivos de tu red local, elige Permitir. Safari puede bloquear conexiones a localhost; usa Chrome, Edge o Firefox.",
     "t4": "¿El puerto ya está en uso? Añade --port 47400 y pon el mismo puerto en Configuración → URL del bridge local.",
     "t5": "¿Alojas la app en otro sitio? Inicia el bridge con --app <URL de tu app> (o --origin <url>).",
     "forAgents": "Agentes",
@@ -920,7 +919,11 @@
     "aiConnected": "IA conectada",
     "noAi": "Sin IA conectada",
     "openLab": "Haz clic para abrir Agent Lab.",
-    "configureAi": "Configura un proveedor de IA o un agente local"
+    "configureAi": "Configura un proveedor de IA o un agente local",
+    "lnaDeniedTitle": "Chrome está bloqueando el acceso al bridge",
+    "lnaDeniedBody": "Se denegó a este sitio el acceso a las apps de tu equipo. Haz clic en el icono de configuración del sitio a la izquierda de la barra de direcciones, cambia «Acceso a la red local» (o «Apps de este dispositivo») a Permitir y vuelve a intentarlo.",
+    "lnaPrompt": "Al conectar, Chrome pregunta si este sitio puede acceder a apps y dispositivos de tu equipo. Elige Permitir o no se podrá llegar al bridge.",
+    "t3": "Chrome solo deja que este sitio llegue al bridge después de permitir el acceso a la red local: elige Permitir en el aviso o actívalo en la configuración del sitio junto a la barra de direcciones. Brave Shields también puede bloquearlo. Safari bloquea las conexiones a localhost; usa Chrome, Edge o Firefox."
   },
   "assistant": {
     "title": "Asistente",
@@ -1073,7 +1076,9 @@
     "sessionsGone": "Las sesiones de este trabajo ya no están cargadas.",
     "needWorkspace": "Elige un espacio de trabajo en Agent Lab para reintentar este trabajo por archivos.",
     "bridgeLostBeforeStart": "El bridge se desconectó antes de que empezara el trabajo.",
-    "jobFailed": "Falló el trabajo del agente"
+    "jobFailed": "Falló el trabajo del agente",
+    "bridgeBlocked": "Tu navegador impidió que este sitio se conecte al bridge de tu equipo (acceso a la red local).",
+    "bridgeUnreachableOrBlocked": "No se pudo conectar con el bridge. Comprueba que esté en ejecución y elige Permitir si Chrome pregunta si este sitio puede acceder a apps de tu dispositivo."
   },
   "busy": {
     "scanning": "Escaneando {{name}}…",

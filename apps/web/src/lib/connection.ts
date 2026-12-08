@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import i18n from 'i18next';
-import { bridge, type BridgeAgent, type SkillVisibility } from './bridge';
+import { bridge, BridgeError, localNetworkPermission, type BridgeAgent, type BridgeErrorCode, type LocalNetworkState, type SkillVisibility } from './bridge';
 import { lsGet, lsSet } from './db';
 import { useStore } from './store';
 
@@ -22,6 +22,11 @@ interface ConnState {
   skills?: Record<string, SkillVisibility>;
   token: string;
   error?: string;
+  /** Why the last attempt failed (drives the help shown next to the error). */
+  errorCode?: BridgeErrorCode;
+  /** Chrome's Local Network Access permission for this site. */
+  localNetwork: LocalNetworkState;
+  checkLocalNetwork(): Promise<LocalNetworkState>;
   connect(url?: string, token?: string, opts?: { silent?: boolean }): Promise<boolean>;
   disconnect(): void;
   setEngine(e: Engine): void;
@@ -66,6 +71,7 @@ const writeAutoConnect = (enabled: boolean) => {
 let retry = 0;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let manualClose = false;
+let watchingPermission = false;
 
 export const useConnection = create<ConnState>((set, get) => ({
   engine: lsGet<Engine>('asa-engine', 'api'),
@@ -73,6 +79,23 @@ export const useConnection = create<ConnState>((set, get) => ({
   agents: [],
   agent: lsGet('asa-bridge-agent', 'claude-code'),
   token: readToken(),
+  localNetwork: 'unsupported',
+
+  async checkLocalNetwork() {
+    const { state, status } = await localNetworkPermission();
+    set({ localNetwork: state });
+    // When the user allows access in Chrome's prompt or site settings, retry right away.
+    if (status && !watchingPermission) {
+      watchingPermission = true;
+      status.onchange = () => {
+        const next = status.state as LocalNetworkState;
+        set({ localNetwork: next });
+        const st = get();
+        if (next === 'granted' && st.status === 'error' && st.token) void st.connect();
+      };
+    }
+    return state;
+  },
 
   async connect(url, token, opts = {}) {
     // React Strict Mode and multiple mounted consumers can both request the
@@ -89,12 +112,14 @@ export const useConnection = create<ConnState>((set, get) => ({
       set({ status: 'error', error: i18n.t('errors.pasteToken') });
       return false;
     }
-    set({ status: 'connecting', error: undefined, token: tok });
+    set({ status: 'connecting', error: undefined, errorCode: undefined, token: tok });
     writeToken(tok);
     manualClose = false;
     try {
       const agents = await bridge.connect(u, tok);
       retry = 0;
+      // Remember the loopback spelling that actually worked (localhost vs 127.0.0.1).
+      if (bridge.url && bridge.url !== useStore.getState().settings.bridgeUrl) useStore.getState().setSettings({ bridgeUrl: bridge.url });
       const info = bridge.info;
       const current = get().agent;
       const agent = agents.find((a) => a.id === current && a.available) ? current : (agents.find((a) => a.available)?.id ?? current);
@@ -116,8 +141,10 @@ export const useConnection = create<ConnState>((set, get) => ({
       };
       return true;
     } catch (e: any) {
-      set({ status: 'error', error: e?.message ?? String(e) });
-      if (/rejected the pairing token/.test(e?.message ?? '')) writeToken('');
+      const code = e instanceof BridgeError ? e.code : undefined;
+      set({ status: 'error', error: e?.message ?? String(e), errorCode: code });
+      void get().checkLocalNetwork();
+      if (code === 'token') writeToken('');
       else if (opts.silent) {
         // Do not retry a stale session token on every page load when the
         // optional local bridge is not running. The user can reconnect from

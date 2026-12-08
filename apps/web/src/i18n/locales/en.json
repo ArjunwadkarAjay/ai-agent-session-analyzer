@@ -904,7 +904,6 @@
     "trouble": "Not connecting?",
     "t1": "Use the command above. `npx agent-session-bridge` is a different, unrelated npm package.",
     "t2": "Keep the terminal open; the bridge stops when you close it. It only listens on 127.0.0.1.",
-    "t3": "If Chrome asks to allow access to devices on your local network, choose Allow. Safari may block connections to localhost; use Chrome, Edge or Firefox.",
     "t4": "Port already in use? Add --port 47400 and set the same port in Settings → Local bridge URL.",
     "t5": "Hosting the app somewhere else? Start the bridge with --app <your app URL> (or --origin <url>).",
     "forAgents": "Agents",
@@ -920,7 +919,11 @@
     "aiConnected": "AI connected",
     "noAi": "No AI connected",
     "openLab": "Click to open Agent Lab.",
-    "configureAi": "Configure an AI provider or local agent"
+    "configureAi": "Configure an AI provider or local agent",
+    "lnaDeniedTitle": "Chrome is blocking access to the bridge",
+    "lnaDeniedBody": "This site was denied access to apps on your computer. Click the site settings icon left of the address bar, set “Local network access” (or “Apps on this device”) to Allow, then try again.",
+    "lnaPrompt": "When you connect, Chrome asks whether this site may access apps and devices on your computer. Choose Allow, or the bridge can't be reached.",
+    "t3": "Chrome only lets this site reach the bridge after you allow Local Network Access: choose Allow in the prompt, or enable it in the site settings next to the address bar. Brave Shields can block it too. Safari blocks connections to localhost; use Chrome, Edge or Firefox."
   },
   "assistant": {
     "title": "Assistant",
@@ -1073,7 +1076,9 @@
     "sessionsGone": "The sessions for this job are no longer loaded.",
     "needWorkspace": "Choose a workspace in Agent Lab to retry this file job.",
     "bridgeLostBeforeStart": "The bridge disconnected before the job started.",
-    "jobFailed": "Agent job failed"
+    "jobFailed": "Agent job failed",
+    "bridgeBlocked": "Your browser blocked this site from connecting to the bridge on your computer (Local Network Access).",
+    "bridgeUnreachableOrBlocked": "Could not connect to the bridge. Check that it is running, and choose Allow if Chrome asks to let this site access apps on your device."
   },
   "busy": {
     "scanning": "Scanning {{name}}…",
