@@ -890,7 +890,6 @@
     "engine": "引擎",
     "engineBridge": "本地代理",
     "engineApi": "API 密钥",
-    "step1": "使用此命令启动 bridge，然后在浏览器中打开应用：",
     "step2": "复制终端中打印的配对令牌，粘贴到这里并连接：",
     "connected": "Bridge 已连接",
     "folder": "代理运行目录",
@@ -923,7 +922,13 @@
     "lnaDeniedTitle": "Chrome 正在阻止访问 bridge",
     "lnaDeniedBody": "此网站访问你电脑上应用的权限被拒绝。点击地址栏左侧的网站设置图标，将“本地网络访问”（或“此设备上的应用”）设为“允许”，然后重试。",
     "lnaPrompt": "连接时，Chrome 会询问是否允许此网站访问你电脑上的应用和设备。请选择“允许”，否则无法连接 bridge。",
-    "t3": "只有在你允许本地网络访问后，Chrome 才会让此网站连接 bridge：在弹出提示中选择“允许”，或在地址栏旁的网站设置中开启。Brave Shields 也可能阻止。Safari 会阻止连接 localhost，请使用 Chrome、Edge 或 Firefox。"
+    "t3": "只有在你允许本地网络访问后，Chrome 才会让此网站连接 bridge：在弹出提示中选择“允许”，或在地址栏旁的网站设置中开启。Brave Shields 也可能阻止。Safari 会阻止连接 localhost，请使用 Chrome、Edge 或 Firefox。",
+    "step1": "在项目文件夹中启动 bridge，然后在该终端按 o + Enter 打开配对链接，它会自动连接：",
+    "safariTitle": "Safari 无法连接本地 bridge",
+    "safariBody": "Safari 会阻止安全网站连接你电脑上的应用，而且没有允许的设置，因此配对链接和令牌在这里都无法使用。请在 Chrome、Edge 或 Firefox 中打开此页面来使用本地代理，或改用 API 密钥。",
+    "useApiKey": "改用 API 密钥",
+    "lnaSettingsHint": "网站无法打开浏览器设置。请把这个地址复制到地址栏，将“本地网络访问”设为“允许”，然后重试：",
+    "lnaAsk": "允许访问"
   },
   "assistant": {
     "title": "助手",
@@ -1078,7 +1083,8 @@
     "bridgeLostBeforeStart": "任务开始前 bridge 已断开。",
     "jobFailed": "代理任务失败",
     "bridgeBlocked": "浏览器阻止了此网站连接你电脑上的 bridge（本地网络访问）。",
-    "bridgeUnreachableOrBlocked": "无法连接 bridge。请确认它正在运行；如果 Chrome 询问是否允许此网站访问你设备上的应用，请选择“允许”。"
+    "bridgeUnreachableOrBlocked": "无法连接 bridge。请确认它正在运行；如果 Chrome 询问是否允许此网站访问你设备上的应用，请选择“允许”。",
+    "safariBlocked": "Safari 阻止了与本地 bridge 的连接。请使用 Chrome、Edge 或 Firefox，或使用 API 密钥。"
   },
   "busy": {
     "scanning": "正在扫描 {{name}}…",

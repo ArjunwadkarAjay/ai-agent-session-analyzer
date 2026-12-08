@@ -890,7 +890,6 @@
     "engine": "Engine",
     "engineBridge": "Lokaler Agent",
     "engineApi": "API-Schlüssel",
-    "step1": "Starte die Bridge mit diesem Befehl und öffne anschließend die App im Browser:",
     "step2": "Kopiere das im Terminal ausgegebene Kopplungs-Token, füge es hier ein und verbinde dich:",
     "connected": "Bridge verbunden",
     "folder": "Agent läuft in",
@@ -923,7 +922,13 @@
     "lnaDeniedTitle": "Chrome blockiert den Zugriff auf die Bridge",
     "lnaDeniedBody": "Dieser Seite wurde der Zugriff auf Apps auf deinem Computer verweigert. Klicke links neben der Adressleiste auf das Symbol für Website-Einstellungen, setze „Zugriff auf lokales Netzwerk“ (oder „Apps auf diesem Gerät“) auf Zulassen und versuche es erneut.",
     "lnaPrompt": "Beim Verbinden fragt Chrome, ob diese Seite auf Apps und Geräte auf deinem Computer zugreifen darf. Wähle Zulassen, sonst ist die Bridge nicht erreichbar.",
-    "t3": "Chrome lässt diese Seite erst nach deiner Erlaubnis für den Zugriff auf das lokale Netzwerk zur Bridge: Wähle Zulassen in der Abfrage oder aktiviere es in den Website-Einstellungen neben der Adressleiste. Auch Brave Shields können es blockieren. Safari blockiert Verbindungen zu localhost; nutze Chrome, Edge oder Firefox."
+    "t3": "Chrome lässt diese Seite erst nach deiner Erlaubnis für den Zugriff auf das lokale Netzwerk zur Bridge: Wähle Zulassen in der Abfrage oder aktiviere es in den Website-Einstellungen neben der Adressleiste. Auch Brave Shields können es blockieren. Safari blockiert Verbindungen zu localhost; nutze Chrome, Edge oder Firefox.",
+    "step1": "Starte die Bridge in deinem Projektordner. Drücke dann im Terminal o + Enter, um den Kopplungslink zu öffnen; er verbindet automatisch:",
+    "safariTitle": "Safari kann sich nicht mit der lokalen Bridge verbinden",
+    "safariBody": "Safari verhindert, dass sichere Websites sich mit Apps auf deinem Computer verbinden, und bietet keine Einstellung dafür. Daher funktionieren hier weder der Kopplungslink noch das Token. Öffne diese Seite in Chrome, Edge oder Firefox, um deinen lokalen Agenten zu nutzen, oder verwende stattdessen einen API-Schlüssel.",
+    "useApiKey": "Stattdessen API-Schlüssel nutzen",
+    "lnaSettingsHint": "Websites können keine Browser-Einstellungen öffnen. Kopiere diese Adresse in die Adressleiste, setze „Zugriff auf lokales Netzwerk“ auf Zulassen und versuche es erneut:",
+    "lnaAsk": "Zugriff erlauben"
   },
   "assistant": {
     "title": "Assistent",
@@ -1078,7 +1083,8 @@
     "bridgeLostBeforeStart": "Die Bridge wurde getrennt, bevor der Job startete.",
     "jobFailed": "Agent-Job fehlgeschlagen",
     "bridgeBlocked": "Dein Browser hat dieser Seite die Verbindung zur Bridge auf deinem Computer verweigert (Zugriff auf lokales Netzwerk).",
-    "bridgeUnreachableOrBlocked": "Keine Verbindung zur Bridge. Prüfe, ob sie läuft, und wähle Zulassen, wenn Chrome fragt, ob diese Seite auf Apps auf deinem Gerät zugreifen darf."
+    "bridgeUnreachableOrBlocked": "Keine Verbindung zur Bridge. Prüfe, ob sie läuft, und wähle Zulassen, wenn Chrome fragt, ob diese Seite auf Apps auf deinem Gerät zugreifen darf.",
+    "safariBlocked": "Safari hat die Verbindung zur lokalen Bridge blockiert. Nutze Chrome, Edge oder Firefox oder einen API-Schlüssel."
   },
   "busy": {
     "scanning": "{{name}} wird durchsucht…",

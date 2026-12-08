@@ -219,3 +219,12 @@ test('default ACP adapters use the maintained @agentclientprotocol packages', ()
   assert.match(src, /@agentclientprotocol\/codex-acp/);
   assert.doesNotMatch(src, /@zed-industries\/(claude-code|codex)-acp/);
 });
+
+test('pairing link is printed, not opened, by default; --open opts in', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const help = execFileSync('node', [BIN, '--help'], { encoding: 'utf8' });
+  assert.match(help, /--open\s+Open the pairing link/);
+  assert.match(help, /press o \+ Enter/);
+  const src = fs.readFileSync(BIN, 'utf8');
+  assert.match(src, /const OPEN = args\.includes\('--open'\)/);
+});

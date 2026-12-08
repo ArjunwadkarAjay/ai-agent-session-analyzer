@@ -8,6 +8,7 @@ import { Button, Badge, Input, Callout } from '@/components/ui/primitives';
 import { Segmented, Switch, NativeSelect } from '@/components/ui/overlay';
 import { CopyButton } from '@/components/content';
 import { cn } from '@/lib/utils';
+import { isWebKitOnlyBrowser, siteSettingsUrl } from '@/lib/browser';
 
 /** A readable command card with a clear copy affordance. */
 export function CommandLine({ command, className, testId }: { command: string; className?: string; testId?: string }) {
@@ -59,6 +60,8 @@ export function BridgeSetup({ compact }: { compact?: boolean }) {
   const c = useConnection();
   const [help, setHelp] = React.useState(false);
   const cmd = bridgeCommand();
+  const webkitOnly = isWebKitOnlyBrowser();
+  const settingsUrl = siteSettingsUrl();
   React.useEffect(() => {
     void useConnection.getState().checkLocalNetwork();
   }, []);
@@ -101,6 +104,14 @@ export function BridgeSetup({ compact }: { compact?: boolean }) {
 
   return (
     <div className="space-y-3">
+      {webkitOnly && (
+        <Callout tone="warning" icon={<AlertTriangle />} title={t('connect.safariTitle')}>
+          <span data-testid="safari-unsupported">{t('connect.safariBody')}</span>
+          <Button size="xs" variant="outline" className="mt-2" onClick={() => c.setEngine('api')}>
+            {t('connect.useApiKey')}
+          </Button>
+        </Callout>
+      )}
       <ol className="space-y-3 text-sm">
         <li>
           <div className="mb-1.5 flex gap-2">
@@ -122,21 +133,39 @@ export function BridgeSetup({ compact }: { compact?: boolean }) {
           </div>
         </li>
       </ol>
-      {c.localNetwork === 'denied' ? (
+      {webkitOnly ? null : c.localNetwork === 'denied' ? (
         <Callout tone="warning" icon={<AlertTriangle />} title={t('connect.lnaDeniedTitle')}>
           <span data-testid="lna-denied">{t('connect.lnaDeniedBody')}</span>
+          {settingsUrl && (
+            <span className="mt-2 block">
+              <span className="block text-xs text-muted-foreground">{t('connect.lnaSettingsHint')}</span>
+              <span className="mt-1 flex items-center gap-1 rounded-ui-sm border border-border bg-card px-2 py-1">
+                <code className="ltr min-w-0 flex-1 truncate font-mono text-[11px]" dir="ltr" data-testid="lna-settings-url">
+                  {settingsUrl}
+                </code>
+                <CopyButton text={settingsUrl} label={t('common.copy')} />
+              </span>
+            </span>
+          )}
           <Button size="xs" variant="outline" className="mt-2" onClick={() => void c.connect()} loading={c.status === 'connecting'}>
             {t('common.retry')}
           </Button>
         </Callout>
       ) : (
-        c.localNetwork === 'prompt' && (
-          <p className="flex gap-1.5 text-xs leading-relaxed text-muted-foreground" data-testid="lna-prompt">
-            <Info className="mt-px size-3.5 shrink-0" /> {t('connect.lnaPrompt')}
-          </p>
+        c.localNetwork === 'prompt' &&
+        c.status !== 'connecting' && (
+          <div className="flex flex-wrap items-center gap-2 rounded-ui-sm border border-border bg-muted/40 p-2.5" data-testid="lna-prompt">
+            <Info className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">{t('connect.lnaPrompt')}</span>
+            {c.token && (
+              <Button size="xs" onClick={() => void c.connect()}>
+                {t('connect.lnaAsk')}
+              </Button>
+            )}
+          </div>
         )
       )}
-      {c.error && c.localNetwork !== 'denied' && (
+      {c.error && c.localNetwork !== 'denied' && !webkitOnly && (
         <p className="text-xs text-critical" role="alert">
           {c.error}
         </p>

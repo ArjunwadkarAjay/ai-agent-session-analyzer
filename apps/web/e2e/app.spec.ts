@@ -212,6 +212,11 @@ test('deployed GitHub Pages app: bridge WebSocket needs Local Network Access, th
     // explaining where to allow it); either way the user is told what to do.
     await page.goto(pairUrl);
     await expect(page.getByTestId('lna-denied').or(page.getByRole('alert'))).toContainText(/Allow/);
+    // When access was already blocked, the app shows this site's settings page address to copy
+    // (websites can't open chrome:// pages themselves).
+    if (await page.getByTestId('lna-denied').isVisible()) {
+      await expect(page.getByTestId('lna-settings-url')).toHaveText('chrome://settings/content/siteDetails?site=https%3A%2F%2Farjunwadkarajay.github.io');
+    }
     // The user allows access ("Apps on this device"); the app notices and reconnects on its own.
     await context.grantPermissions(['local-network-access'], { origin: ORIGIN });
     const connected = page.getByTestId('bridge-connected');
@@ -224,6 +229,31 @@ test('deployed GitHub Pages app: bridge WebSocket needs Local Network Access, th
     await expect(panel.getByTestId('assistant-message')).toContainText('verdict');
   } finally {
     proc.kill();
+  }
+});
+
+test('Safari and iPhone/iPad browsers are told to use another browser or an API key', async ({ browser }) => {
+  const UAS: [string, string, boolean][] = [
+    ['Safari (Mac)', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 15_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15', true],
+    ['Chrome on iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1', true],
+    ['Firefox (Mac)', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 15.6; rv:146.0) Gecko/20100101 Firefox/146.0', false],
+  ];
+  for (const [name, userAgent, blocked] of UAS) {
+    const ctx = await browser.newContext({ userAgent, locale: 'en-US' });
+    await ctx.route('https://raw.githubusercontent.com/BerriAI/litellm/**', (r) => r.fulfill({ json: {} }));
+    const page = await ctx.newPage();
+    await page.goto('/#/lab');
+    await page.getByRole('radio', { name: 'Local agent' }).click();
+    const notice = page.getByTestId('safari-unsupported');
+    if (blocked) {
+      await expect(notice, name).toContainText('Chrome, Edge or Firefox');
+      await page.getByRole('button', { name: 'Use an API key instead' }).click();
+      await expect(page.getByRole('radio', { name: 'API key' })).toHaveAttribute('aria-checked', 'true');
+    } else {
+      await expect(page.getByTestId('bridge-command'), name).toBeVisible();
+      await expect(notice, name).toHaveCount(0);
+    }
+    await ctx.close();
   }
 });
 

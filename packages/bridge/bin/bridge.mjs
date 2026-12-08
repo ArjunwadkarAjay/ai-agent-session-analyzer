@@ -40,7 +40,8 @@ Options:
   --token <t>        Pairing token (default: random)
   --app <url>        App URL used for the pairing link (default ${DEFAULT_APP})
   --origin <a,b>     Extra allowed browser origins ('*' allows any)
-  --no-open          Do not open the pairing link in the browser
+  --open             Open the pairing link in the browser right away
+                     (by default it is only printed; press o + Enter to open it)
   --no-record        Do not record ACP transcripts
 
 Environment overrides for agent commands (space separated):
@@ -53,7 +54,9 @@ const TOKEN = flag('token', process.env.ASA_BRIDGE_TOKEN ?? crypto.randomBytes(1
 const APP = flag('app', process.env.ASA_APP_URL ?? DEFAULT_APP);
 const EXTRA_ORIGINS = (flag('origin', process.env.ASA_BRIDGE_ORIGINS ?? '') || '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
 const RECORD = !args.includes('--no-record');
-const OPEN = !args.includes('--no-open') && !process.env.CI;
+// The pairing link is printed, not opened, unless --open is given. Press o + Enter to open it.
+// (--no-open is still accepted for older scripts; it is now the default.)
+const OPEN = args.includes('--open') && !args.includes('--no-open') && !process.env.CI;
 const CWD = path.resolve(flag('cwd', process.cwd()));
 const HOME = process.env.ASA_HOME ?? os.homedir();
 const REC_DIR = path.join(HOME, '.asa', 'acp-recordings');
@@ -467,8 +470,9 @@ function printBanner(hosts) {
   const pair = pairingUrl(APP, url, TOKEN);
   console.log(`\nagent-session-analyzer-bridge ${VERSION} listening on ${url} (${hosts.join(', ')})`);
   console.log(`Agents run in: ${CWD}\n`);
-  console.log('Open this link to pair the app (it connects automatically):');
+  console.log('Pairing link (connects the app automatically):');
   console.log(`  ${pair}\n`);
+  if (process.stdin.isTTY) console.log('Press o + Enter to open it in your browser, or copy it into Chrome, Edge or Firefox.\n');
   console.log('Chrome asks whether the site may access apps and devices on this computer (Local Network Access).');
   console.log('Choose Allow, otherwise the browser blocks the connection.\n');
   console.log(`Or paste the pairing token in the app: ${TOKEN}\n`);
@@ -485,6 +489,21 @@ function printBanner(hosts) {
   }
   if (RECORD) console.log(`\nACP transcripts are recorded to ${tilde(REC_DIR)}`);
   if (OPEN) openBrowser(pair);
+  listenForKeys(pair);
+}
+
+/** Line-based terminal shortcuts: `o` + Enter opens the pairing link, `q` + Enter quits. */
+function listenForKeys(pair) {
+  if (!process.stdin.isTTY) return;
+  process.stdin.setEncoding('utf8');
+  process.stdin.on('data', (line) => {
+    const key = String(line).trim().toLowerCase();
+    if (key === 'o') {
+      console.log(`Opening ${pair}`);
+      openBrowser(pair);
+    } else if (key === 'q') process.exit(0);
+    else if (key) console.log('Press o + Enter to open the pairing link, or q + Enter to quit.');
+  });
 }
 /* Listen on both loopback addresses. Browsers resolve `localhost` to ::1 first on
  * macOS and Windows, so an IPv4-only server makes the first attempt fail. The bridge

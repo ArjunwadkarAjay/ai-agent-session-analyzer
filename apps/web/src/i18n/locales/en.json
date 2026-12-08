@@ -890,7 +890,6 @@
     "engine": "Engine",
     "engineBridge": "Local agent",
     "engineApi": "API key",
-    "step1": "Start the bridge with this command, then open the app in your browser:",
     "step2": "Copy the pairing token printed in your terminal, paste it here, and connect:",
     "connected": "Bridge connected",
     "folder": "Agent runs in",
@@ -923,7 +922,13 @@
     "lnaDeniedTitle": "Chrome is blocking access to the bridge",
     "lnaDeniedBody": "This site was denied access to apps on your computer. Click the site settings icon left of the address bar, set “Local network access” (or “Apps on this device”) to Allow, then try again.",
     "lnaPrompt": "When you connect, Chrome asks whether this site may access apps and devices on your computer. Choose Allow, or the bridge can't be reached.",
-    "t3": "Chrome only lets this site reach the bridge after you allow Local Network Access: choose Allow in the prompt, or enable it in the site settings next to the address bar. Brave Shields can block it too. Safari blocks connections to localhost; use Chrome, Edge or Firefox."
+    "t3": "Chrome only lets this site reach the bridge after you allow Local Network Access: choose Allow in the prompt, or enable it in the site settings next to the address bar. Brave Shields can block it too. Safari blocks connections to localhost; use Chrome, Edge or Firefox.",
+    "step1": "Start the bridge in your project folder. Then press o + Enter in that terminal to open the pairing link; it connects automatically:",
+    "safariTitle": "Safari can't connect to the local bridge",
+    "safariBody": "Safari blocks secure websites from connecting to apps on your computer, and has no setting to allow it, so neither the pairing link nor the token works here. Open this page in Chrome, Edge or Firefox to use your local agent, or use an API key instead.",
+    "useApiKey": "Use an API key instead",
+    "lnaSettingsHint": "Websites can't open browser settings. Copy this address into the address bar, set “Local network access” to Allow, then retry:",
+    "lnaAsk": "Allow access"
   },
   "assistant": {
     "title": "Assistant",
@@ -1078,7 +1083,8 @@
     "bridgeLostBeforeStart": "The bridge disconnected before the job started.",
     "jobFailed": "Agent job failed",
     "bridgeBlocked": "Your browser blocked this site from connecting to the bridge on your computer (Local Network Access).",
-    "bridgeUnreachableOrBlocked": "Could not connect to the bridge. Check that it is running, and choose Allow if Chrome asks to let this site access apps on your device."
+    "bridgeUnreachableOrBlocked": "Could not connect to the bridge. Check that it is running, and choose Allow if Chrome asks to let this site access apps on your device.",
+    "safariBlocked": "Safari blocked the connection to the local bridge. Use Chrome, Edge or Firefox, or an API key."
   },
   "busy": {
     "scanning": "Scanning {{name}}…",
