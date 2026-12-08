@@ -210,8 +210,12 @@ export function InsightsView({ session, onOpen }: { session: Session; onOpen: (i
   const ai = useAiAvailability();
   const agent = useConnection((s) => s.agent);
   const [busy, setBusy] = React.useState<string | null>(null);
-  const activeJob = useActiveJob(session.id, 'optimize');
+  const optimizeJob = useActiveJob(session.id, 'optimize');
+  const summarizeJob = useActiveJob(session.id, 'summarize');
+  const activeJob = optimizeJob ?? summarizeJob;
   const run = async (kind: 'summary' | 'optimize') => {
+    // No API key but a local agent is connected: route through the agent instead of leaving the button dead.
+    if (!apiKey && ai.bridgeReady) return void runWithAgent(kind === 'summary' ? 'summarize' : 'optimize');
     setBusy(kind);
     try {
       const r = kind === 'summary' ? await summarizeSession(session) : await optimizeSession(session);
@@ -223,16 +227,16 @@ export function InsightsView({ session, onOpen }: { session: Session; onOpen: (i
     }
   };
   const items = [...(session.insights ?? [])].reverse();
-  const runWithAgent = async () => {
+  const runWithAgent = async (type: 'optimize' | 'summarize' = 'optimize') => {
     if (!ai.bridgeReady) {
       useConnection.getState().setEngine(ai.apiReady ? 'api' : 'bridge');
       nav(`/jobs`);
       return;
     }
-    setBusy('agent');
+    setBusy(type === 'summarize' ? 'summary' : 'optimize');
     try {
       const redact = useStore.getState().settings.redact;
-      const job = await enqueueAgentJob('optimize', session, agent, redact);
+      const job = await enqueueAgentJob(type, session, agent, redact);
       if (job.state === 'done') toast.success(t('lab.complete'));
     } catch (e: any) {
       toast.error(t('insights.failed'), { description: e.message });
@@ -243,13 +247,10 @@ export function InsightsView({ session, onOpen }: { session: Session; onOpen: (i
   return (
     <div className="scroll-thin h-full overflow-y-auto p-4 sm:p-6">
       <Header title={t('insights.title')} desc={t('insights.desc')}>
-        <Button variant="outline" size="sm" onClick={() => void runWithAgent()} loading={busy === 'agent'} disabled={!!busy}>
-          <Terminal /> {t('insights.viaAgent')}
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => run('summary')} disabled={!apiKey || !!busy} loading={busy === 'summary'}>
+        <Button variant="outline" size="sm" onClick={() => run('summary')} disabled={!(apiKey || ai.bridgeReady) || !!busy} loading={busy === 'summary'}>
           {busy !== 'summary' && <FileText />} {t('insights.summarize')}
         </Button>
-        <Button size="sm" onClick={() => run('optimize')} disabled={!apiKey || !!busy} loading={busy === 'optimize'}>
+        <Button size="sm" onClick={() => run('optimize')} disabled={!(apiKey || ai.bridgeReady) || !!busy} loading={busy === 'optimize'}>
           {busy !== 'optimize' && <Wand2 />} {t('insights.optimize')}
         </Button>
       </Header>
