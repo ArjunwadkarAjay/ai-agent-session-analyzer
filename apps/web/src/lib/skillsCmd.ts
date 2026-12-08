@@ -24,6 +24,7 @@ export const SKILL_AGENTS: SkillAgent[] = [
   { id: 'pi', cli: 'pi', name: 'Pi', project: '.agents/skills', global: '~/.agents/skills' },
   { id: 'copilot-cli', cli: 'github-copilot', name: 'Copilot', project: '.agents/skills', global: '~/.copilot/skills' },
   { id: 'gemini', cli: 'gemini-cli', name: 'Gemini CLI', project: '.agents/skills', global: '~/.gemini/skills' },
+  { id: 'cursor', cli: 'cursor', name: 'Cursor CLI', project: '.agents/skills', global: '~/.cursor/skills' },
 ];
 
 export type SkillScope = 'global' | 'project';

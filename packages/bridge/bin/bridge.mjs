@@ -128,9 +128,15 @@ const AGENTS = [
   { id: 'gemini', name: 'Gemini CLI', probe: 'gemini', command: ['gemini', '--experimental-acp'] },
   { id: 'copilot-cli', name: 'Copilot CLI', probe: 'copilot', command: ['copilot', '--acp'] },
   { id: 'pi', name: 'Pi', probe: 'pi', command: ['npx', '-y', 'pi-acp'] },
+  // Cursor's CLI speaks ACP natively (`agent acp`). Its installer adds both `cursor-agent` and the
+  // generic `agent`; prefer the unambiguous name when it is on PATH.
+  { id: 'cursor', name: 'Cursor CLI', probe: ['cursor-agent', 'agent'], command: (bin) => [bin, 'acp'] },
 ].map((a) => {
   const env = process.env[`ASA_ACP_${a.id.toUpperCase().replace(/-/g, '_')}`];
-  return { ...a, command: env ? env.split(' ').filter(Boolean) : a.command, overridden: !!env };
+  const probes = [a.probe].flat();
+  const bin = probes.find(which) ?? probes[0];
+  const command = typeof a.command === 'function' ? a.command(bin) : a.command;
+  return { ...a, probe: bin, command: env ? env.split(' ').filter(Boolean) : command, overridden: !!env };
 });
 
 function which(bin) {
@@ -153,6 +159,7 @@ const SKILL_DIRS = {
   gemini: { project: ['.agents/skills', '.gemini/skills'], global: ['.gemini/skills'] },
   'copilot-cli': { project: ['.agents/skills', '.github/skills'], global: ['.copilot/skills'] },
   pi: { project: ['.agents/skills', '.pi/skills'], global: ['.agents/skills', '.pi/agent/skills'] },
+  cursor: { project: ['.agents/skills', '.cursor/skills', '.claude/skills'], global: ['.cursor/skills', '.claude/skills'] },
 };
 const MARKER = 'asa-run-job';
 

@@ -62,7 +62,7 @@ The five analysis skills live in [`skills/`](skills) and install with the standa
 npx skills add ArjunwadkarAjay/ai-agent-session-analyzer -a claude-code -g -y
 ```
 
-Swap or repeat `-a` for other agents (`codex`, `opencode`, `pi`, `github-copilot`, `gemini-cli`). Agent Lab builds the command for you.
+Swap or repeat `-a` for other agents (`codex`, `opencode`, `pi`, `github-copilot`, `gemini-cli`, `cursor`). Agent Lab builds the command for you.
 
 | Scope | Where it installs (Claude Code) | Seen by the agent when… |
 |---|---|---|
@@ -82,13 +82,13 @@ It runs straight from this repository; nothing is published to npm. (`npx agent-
 The bridge:
 - starts a WebSocket server on `localhost:47321`, protected by a pairing token. It listens on both loopback addresses, `127.0.0.1` and `::1`, so `localhost` works however your OS resolves it. The app also falls back between `localhost` and `127.0.0.1` on its own;
 - prints a pairing link that connects the app automatically. It doesn't open the browser by itself: press **o + Enter** in the terminal to open the link (**q + Enter** quits), or start with `--open` to open it right away;
-- runs your agent over the [Agent Client Protocol](https://agentclientprotocol.com) (Claude Code, Codex, OpenCode, Gemini, Copilot or Pi) in the folder you started it from, for the assistant chat and for batch jobs;
+- runs your agent over the [Agent Client Protocol](https://agentclientprotocol.com) (Claude Code, Codex, OpenCode, Gemini, Copilot, Pi or Cursor CLI) in the folder you started it from, for the assistant chat and for batch jobs;
 - serves session folders the browser cannot pick;
 - records ACP transcripts to `~/.asa/acp-recordings/`.
 
 While the bridge is running, its terminal output also shows ACP activity for each agent, including process startup, tool calls and status, thinking/response progress, permission decisions, stderr, cancellations, failures and elapsed time. Prompt and response contents are not printed; use the recorded ACP transcripts when full exchange details are needed.
 
-Options: `--cwd <dir>`, `--port <n>`, `--app <url>` (when you host the app elsewhere, or run it locally), `--origin <url>`, `--open` and `--no-record`. If `--app` includes a HashRouter route such as `https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab`, the pairing link keeps that route. Claude Code and Codex run through the maintained ACP adapters `@agentclientprotocol/claude-agent-acp` and `@agentclientprotocol/codex-acp`; the older `@zed-industries/*` packages are deprecated. ACP adapter commands can be overridden with `ASA_ACP_<AGENT>` environment variables.
+Options: `--cwd <dir>`, `--port <n>`, `--app <url>` (when you host the app elsewhere, or run it locally), `--origin <url>`, `--open` and `--no-record`. If `--app` includes a HashRouter route such as `https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab`, the pairing link keeps that route. Claude Code and Codex run through the maintained ACP adapters `@agentclientprotocol/claude-agent-acp` and `@agentclientprotocol/codex-acp`; the older `@zed-industries/*` packages are deprecated. Cursor CLI runs through its built-in ACP server (`cursor-agent acp`, or `agent acp`); log in with `cursor-agent login` first. ACP adapter commands can be overridden with `ASA_ACP_<AGENT>` environment variables.
 
 **Using the GitHub Pages app with the bridge (Chrome's Local Network Access).** The deployed app is a public HTTPS site. Chrome lets such a site open a WebSocket to your own computer only after you allow it.
 - When the app connects, Chrome asks whether the site may access apps and devices on this computer. Choose **Allow**.
