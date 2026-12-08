@@ -52,6 +52,19 @@ The project already has installable analysis skills, session import and analysis
 - **Human agency:** recommendations and changes should be understandable and reviewable; automation should respect the connected agent's permissions.
 - **Incremental compatibility:** begin with published skill metadata and discovery, then add task interoperability and report links without making the current browser app depend on a hosted backend.
 
+## Experiments to revisit
+
+Results from experiments that were run on synthetic data only. Revisit them once real session data is available.
+
+### Loop detection threshold
+
+- **Current rule:** a loop is a tool call repeated three or more times in a session (`packages/core/src/metrics.ts`).
+- **Tested on synthetic data:** a naive two-repeat rule is noisy (precision about 0.33, recall 1.00). Counting a two-repeat only when no file change happens between the calls improves precision to about 0.52.
+- **Candidate rule:** a two-repeat with no file change between the calls, where the later call still failed. On synthetic data this reached precision about 0.90 and recall 1.00, with the remaining false alarms from flaky reruns and retests.
+- **Known issue before using it:** a failed edit counts as a file change, both in the triage "file changed" links and in the between-calls check. Fix this first.
+- **Open question:** the synthetic stuck cases always fail. Real stuck loops may repeat calls that pass, and the candidate rule would miss those.
+- **To check:** run the current and candidate rules over real session transcripts, with the sub-agent blind review as the labelling step, and compare precision and recall on real data.
+
 ## Protocol references
 
 - [A2A Protocol Specification](https://a2a-protocol.org/latest/specification/)
