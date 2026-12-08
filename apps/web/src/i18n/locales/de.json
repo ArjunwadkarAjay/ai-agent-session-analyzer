@@ -377,7 +377,9 @@
     "cacheWrite": "Cache-Schreiben",
     "uncached": "ungecacht",
     "output": "Ausgabe",
-    "costHint": "Geschätzte Kosten verwenden LiteLLM-Listenpreise (Einstellungen → Preise)."
+    "costHint": "Geschätzte Kosten verwenden LiteLLM-Listenpreise (Einstellungen → Preise).",
+    "loopEdit": "Datei geändert",
+    "loopLast": "letzter Aufruf"
   },
   "evals": {
     "title": "LLM als Gutachter",

@@ -268,7 +268,7 @@ export default function JobsPage() {
                 <StatusIcon state={job.state} />
                 <span className="font-medium">{t(`lab.jobs.${job.type}`)}</span>
                 <Badge variant="outline">{job.runner}</Badge>
-                <span className="min-w-32 flex-1 text-xs text-muted-foreground">{t(`lab.states.${job.state}`, { defaultValue: job.state })} · {t('common.sessionsCount', { count: job.sessionIds.length })}{job.agent ? ` · ${job.agent}` : ''}{job.message ? ` · ${job.message}` : ''}</span>
+                <span className="min-w-32 flex-1 text-xs text-muted-foreground">{t(`lab.states.${job.state}`, { defaultValue: job.state })} · {t('common.sessionsCount', { count: job.sessionIds.length })}{job.agent ? ` · ${job.agent}` : ''}{job.message ? ` · ${job.message}` : ''}{job.state === 'running' && job.activity?.length ? <span className="ltr mt-0.5 block truncate font-mono text-[11px] text-foreground/70">{job.activity[job.activity.length - 1].replace(/^Thinking:\s*/, '')}</span> : null}</span>
                 <span className="text-xs text-muted-foreground">{f.relative(job.createdAt)}</span>
                 {(job.activity?.length || job.liveOutput) && <Button size="xs" variant="ghost" title={t('jobs.showActivity')} aria-label={t('jobs.showActivity')} aria-expanded={expanded} onClick={toggleDetails}><Activity /></Button>}
                 {(job.state === 'waiting' || job.state === 'running') && job.runner === 'bridge' && <Button size="xs" variant="ghost" onClick={() => void cancelBridgeJob(job.id).then(refresh)}>{t('common.cancel')}</Button>}
@@ -284,7 +284,7 @@ export default function JobsPage() {
   );
 }
 
-function JobDetails({ job, inline = false, showResult = true, showActivity = true }: { job: JobRecord; inline?: boolean; showResult?: boolean; showActivity?: boolean }) {
+export function JobDetails({ job, inline = false, showResult = true, showActivity = true }: { job: JobRecord; inline?: boolean; showResult?: boolean; showActivity?: boolean }) {
   const { t } = useTranslation();
   const active = job.state === 'waiting' || job.state === 'running';
   return <Card className={`border-dashed ${inline ? 'bg-muted/20' : ''}`}><CardBody className="space-y-3 pt-4">

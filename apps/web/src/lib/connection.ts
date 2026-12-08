@@ -100,8 +100,9 @@ export const useConnection = create<ConnState>((set, get) => ({
   async connect(url, token, opts = {}) {
     // React Strict Mode and multiple mounted consumers can both request the
     // initial connection. Never replace a live socket while a connection is
-    // already being established; BridgeClient.connect() closes the previous
-    // socket, and the bridge aborts jobs owned by that socket.
+    // already being established; BridgeClient.connect() replaces the previous
+    // socket. The bridge keeps batch runs alive across socket closes, so jobs
+    // are recovered with reconcileBridgeJobs() rather than restarted.
     if (get().status === 'connecting') return false;
     if (get().status === 'connected' && bridge.connected) return true;
     clearTimeout(retryTimer);
@@ -130,14 +131,17 @@ export const useConnection = create<ConnState>((set, get) => ({
       lsSet('asa-engine', 'bridge');
       writeAutoConnect(true);
       set({ engine: 'bridge', status: 'connected', agents, agent, cwd: info?.cwd, home: info?.home, version: info?.version, skills: info?.skills, error: undefined });
+      // Bring stored bridge jobs up to date (after a reload or a dropped connection).
+      // Dynamic import keeps jobs.ts, which depends on the store, out of this module's load path.
+      void import('./jobs').then((m) => m.reconcileBridgeJobs()).catch(() => undefined);
       bridge.onClose = () => {
         if (manualClose) return;
         set({ status: 'error', error: i18n.t('errors.reconnecting') });
-        // reconnect with backoff (bridge restarted, laptop slept…)
-        if (retry < 6) {
-          const delay = Math.min(15000, 1000 * 2 ** retry++);
-          retryTimer = setTimeout(() => void get().connect(u, tok, { silent: true }), delay);
-        } else set({ error: i18n.t('errors.restartBridge') });
+        // Reconnect with capped, jittered backoff and never give up: the bridge keeps its jobs
+        // running, so the page only has to find it again (restart, laptop sleep, network change).
+        const delay = Math.min(15000, 1000 * 2 ** Math.min(retry++, 4)) * (0.75 + Math.random() * 0.5);
+        if (retry > 6) set({ error: i18n.t('errors.restartBridge') });
+        retryTimer = setTimeout(() => void get().connect(u, tok, { silent: true }), delay);
       };
       return true;
     } catch (e: any) {
@@ -150,8 +154,8 @@ export const useConnection = create<ConnState>((set, get) => ({
         // optional local bridge is not running. The user can reconnect from
         // Agent Lab after starting the bridge.
         writeAutoConnect(false);
-        if (retry > 0 && retry < 6) {
-          const delay = Math.min(15000, 1000 * 2 ** retry++);
+        if (retry > 0) {
+          const delay = Math.min(15000, 1000 * 2 ** Math.min(retry++, 4)) * (0.75 + Math.random() * 0.5);
           retryTimer = setTimeout(() => void get().connect(u, tok, { silent: true }), delay);
         }
       }
@@ -231,4 +235,17 @@ export function useAiAvailability() {
   const bridgeReady = bridgeStatus === 'connected' && agents.some((a) => a.available);
   const apiReady = Boolean(apiKey.trim());
   return { bridgeReady, apiReady, configured: bridgeReady || apiReady };
+}
+
+// After sleep or a network change, retry immediately instead of waiting out the backoff.
+if (typeof window !== 'undefined') {
+  const wake = () => {
+    const st = useConnection.getState();
+    if (st.status === 'error' && st.token && !manualClose && retry > 0) {
+      clearTimeout(retryTimer);
+      void st.connect(undefined, undefined, { silent: true });
+    }
+  };
+  window.addEventListener('online', wake);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && wake());
 }

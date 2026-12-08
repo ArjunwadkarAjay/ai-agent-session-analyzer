@@ -377,7 +377,9 @@
     "cacheWrite": "écriture du cache",
     "uncached": "hors cache",
     "output": "sortie",
-    "costHint": "Les coûts estimés utilisent les prix catalogue LiteLLM (Paramètres → Tarifs)."
+    "costHint": "Les coûts estimés utilisent les prix catalogue LiteLLM (Paramètres → Tarifs).",
+    "loopEdit": "fichier modifié",
+    "loopLast": "dernier appel"
   },
   "evals": {
     "title": "LLM comme juge",

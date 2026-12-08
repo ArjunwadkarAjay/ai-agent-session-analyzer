@@ -8,11 +8,29 @@ import type { FileDiff } from '@asa/core';
 import { cn, copyText } from '@/lib/utils';
 import { Tip } from './ui/overlay';
 
-export function Markdown({ children, className }: { children: string; className?: string }) {
+/** Turn [#event-id] citations into links the Markdown renderer keeps (relative hash URLs survive sanitising). */
+export const linkCitations = (md: string) => md.replace(/\[#([A-Za-z0-9_.:\-]+)\](?!\()/g, (_m, id) => `[#${id}](#cite-${encodeURIComponent(id)})`);
+
+/** `onCite` makes [#event-id] references clickable chips; without it they stay plain text. */
+export function Markdown({ children, className, onCite }: { children: string; className?: string; onCite?: (id: string) => void }) {
   return (
     <div className={cn('prose-asa', className)}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: ({ node, ...p }) => <a {...p} target="_blank" rel="noopener noreferrer" /> }}>
-        {children}
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          a: ({ node, href, children: label, ...p }) =>
+            onCite && href?.startsWith('#cite-') ? (
+              <button type="button" onClick={() => onCite(decodeURIComponent(href.slice(6)))} className="ltr mx-0.5 inline-flex cursor-pointer items-center rounded border border-border bg-muted px-1 font-mono text-[11px] leading-4 text-foreground no-underline hover:border-border-strong" data-testid="citation">
+                {label}
+              </button>
+            ) : (
+              <a href={href} {...p} target="_blank" rel="noopener noreferrer">
+                {label}
+              </a>
+            ),
+        }}
+      >
+        {onCite ? linkCitations(children) : children}
       </ReactMarkdown>
     </div>
   );

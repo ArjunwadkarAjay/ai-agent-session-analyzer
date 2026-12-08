@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Share2, GitCompare, GitBranch, FolderGit2, Trash2, ListTree, GanttChart, MessagesSquare, FileStack, BarChart3, Gavel, Sparkles, MoreHorizontal, Terminal, FileJson, Calendar } from 'lucide-react';
+import { Share2, GitCompare, GitBranch, FolderGit2, Trash2, ListTree, GanttChart, MessagesSquare, FileStack, BarChart3, Gavel, Sparkles, MoreHorizontal, Terminal, FileJson, Calendar, FileDown, AlertTriangle } from 'lucide-react';
 import { buildSpanTree, SESSION_SCHEMA, type Span } from '@asa/core';
 import { useStore, useMetrics } from '@/lib/store';
 import { Button, Badge, EmptyState } from '@/components/ui/primitives';
@@ -37,6 +37,10 @@ export default function SessionDetailPage() {
   const [params, setParams] = useSearchParams();
   const session = useStore((s) => s.sessions[sid]);
   const compare = useStore((s) => s.compare);
+  const imported = useStore((s) => {
+    const src = s.sessionSource[sid];
+    return !!src && s.sources.some((x) => x.id === src && x.kind === 'import');
+  });
   const m = useMetrics(session);
   const root = React.useMemo(() => (session ? buildSpanTree(session) : null), [session]);
   const [selected, setSelected] = React.useState('root');
@@ -125,6 +129,25 @@ export default function SessionDetailPage() {
                   {x}
                 </Badge>
               ))}
+              {imported && (
+                <Badge variant="info">
+                  <FileDown /> {t('sessions.importedTag')}
+                </Badge>
+              )}
+              {m.loops.length > 0 && (
+                <button type="button" onClick={() => setTab('metrics')} className="cursor-pointer">
+                  <Badge variant="warning">
+                    <AlertTriangle /> {t('sessions.loop')}
+                  </Badge>
+                </button>
+              )}
+              {lastEval && (
+                <button type="button" onClick={() => setTab('evals')} className="cursor-pointer">
+                  <Badge variant={lastEval.verdict === 'success' ? 'good' : lastEval.verdict === 'failure' ? 'critical' : 'warning'}>
+                    <Gavel /> {L.verdict(lastEval.verdict)}
+                  </Badge>
+                </button>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -235,7 +258,7 @@ export default function SessionDetailPage() {
           <EvalsView session={session} onOpen={openEvent} />
         </TabsContent>
         <TabsContent value="insights" className="h-full">
-          <InsightsView session={session} />
+          <InsightsView session={session} onOpen={openEvent} />
         </TabsContent>
       </Tabs>
       <ExportDialog session={session} open={exportOpen} onOpenChange={setExportOpen} />

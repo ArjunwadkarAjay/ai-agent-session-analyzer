@@ -11,7 +11,8 @@ import { Markdown } from '@/components/content';
 import { useStore } from '@/lib/store';
 import { useAiAvailability, useConnection } from '@/lib/connection';
 import { judgeSession, summarizeSession, optimizeSession } from '@/lib/llm';
-import { enqueueAgentJob } from '@/lib/jobs';
+import { enqueueAgentJob, loadJobs, type JobRecord } from '@/lib/jobs';
+import { JobDetails } from '@/pages/Jobs';
 import { useFormat } from '@/i18n';
 
 function EvidenceLinks({ ids, onOpen }: { ids?: string[]; onOpen: (id: string) => void }) {
@@ -48,7 +49,7 @@ export function EvalCard({ ev, onOpen }: { ev: EvalResult; onOpen: (id: string) 
         }
       />
       <CardBody className="space-y-5">
-        <Markdown>{ev.summary}</Markdown>
+        <Markdown onCite={onOpen}>{ev.summary}</Markdown>
         <div className="grid gap-3 sm:grid-cols-2">
           {ev.criteria.map((c) => (
             <div key={c.id} className="rounded-ui border border-border p-3">
@@ -93,6 +94,27 @@ export function EvalCard({ ev, onOpen }: { ev: EvalResult; onOpen: (id: string) 
   );
 }
 
+/** The newest queued or running local-agent job of this type for the session, refreshed while it streams. */
+function useActiveJob(sessionId: string, type: JobRecord['type']) {
+  const [job, setJob] = React.useState<JobRecord | null>(null);
+  React.useEffect(() => {
+    let on = true;
+    const tick = () =>
+      void loadJobs().then((all) => {
+        if (!on) return;
+        const mine = all.filter((j) => j.type === type && j.runner === 'bridge' && j.sessionIds.includes(sessionId)).sort((a, b) => b.createdAt - a.createdAt)[0];
+        setJob(mine && (mine.state === 'waiting' || mine.state === 'running') ? mine : null);
+      });
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => {
+      on = false;
+      window.clearInterval(timer);
+    };
+  }, [sessionId, type]);
+  return job;
+}
+
 function Header({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
@@ -113,6 +135,7 @@ export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: 
   const ai = useAiAvailability();
   const agent = useConnection((s) => s.agent);
   const [busy, setBusy] = React.useState(false);
+  const activeJob = useActiveJob(session.id, 'judge');
   const run = async () => {
     setBusy(true);
     try {
@@ -156,6 +179,7 @@ export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: 
         </Button>
         {apiKey ? keyBtn : <Tip content={t('evals.noKey')}><span>{keyBtn}</span></Tip>}
       </Header>
+      {activeJob && <div className="mb-4"><JobDetails job={activeJob} inline /></div>}
       {evals.length ? (
         <div className="space-y-4">
           {evals.map((e) => (
@@ -178,7 +202,7 @@ export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: 
   );
 }
 
-export function InsightsView({ session }: { session: Session }) {
+export function InsightsView({ session, onOpen }: { session: Session; onOpen: (id: string) => void }) {
   const { t } = useTranslation();
   const f = useFormat();
   const nav = useNavigate();
@@ -186,7 +210,12 @@ export function InsightsView({ session }: { session: Session }) {
   const ai = useAiAvailability();
   const agent = useConnection((s) => s.agent);
   const [busy, setBusy] = React.useState<string | null>(null);
+  const optimizeJob = useActiveJob(session.id, 'optimize');
+  const summarizeJob = useActiveJob(session.id, 'summarize');
+  const activeJob = optimizeJob ?? summarizeJob;
   const run = async (kind: 'summary' | 'optimize') => {
+    // No API key but a local agent is connected: route through the agent instead of leaving the button dead.
+    if (!apiKey && ai.bridgeReady) return void runWithAgent(kind === 'summary' ? 'summarize' : 'optimize');
     setBusy(kind);
     try {
       const r = kind === 'summary' ? await summarizeSession(session) : await optimizeSession(session);
@@ -198,16 +227,16 @@ export function InsightsView({ session }: { session: Session }) {
     }
   };
   const items = [...(session.insights ?? [])].reverse();
-  const runWithAgent = async () => {
+  const runWithAgent = async (type: 'optimize' | 'summarize' = 'optimize') => {
     if (!ai.bridgeReady) {
       useConnection.getState().setEngine(ai.apiReady ? 'api' : 'bridge');
       nav(`/jobs`);
       return;
     }
-    setBusy('agent');
+    setBusy(type === 'summarize' ? 'summary' : 'optimize');
     try {
       const redact = useStore.getState().settings.redact;
-      const job = await enqueueAgentJob('optimize', session, agent, redact);
+      const job = await enqueueAgentJob(type, session, agent, redact);
       if (job.state === 'done') toast.success(t('lab.complete'));
     } catch (e: any) {
       toast.error(t('insights.failed'), { description: e.message });
@@ -218,23 +247,21 @@ export function InsightsView({ session }: { session: Session }) {
   return (
     <div className="scroll-thin h-full overflow-y-auto p-4 sm:p-6">
       <Header title={t('insights.title')} desc={t('insights.desc')}>
-        <Button variant="outline" size="sm" onClick={() => void runWithAgent()} loading={busy === 'agent'} disabled={!!busy}>
-          <Terminal /> {t('insights.viaAgent')}
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => run('summary')} disabled={!apiKey || !!busy} loading={busy === 'summary'}>
+        <Button variant="outline" size="sm" onClick={() => run('summary')} disabled={!(apiKey || ai.bridgeReady) || !!busy} loading={busy === 'summary'}>
           {busy !== 'summary' && <FileText />} {t('insights.summarize')}
         </Button>
-        <Button size="sm" onClick={() => run('optimize')} disabled={!apiKey || !!busy} loading={busy === 'optimize'}>
+        <Button size="sm" onClick={() => run('optimize')} disabled={!(apiKey || ai.bridgeReady) || !!busy} loading={busy === 'optimize'}>
           {busy !== 'optimize' && <Wand2 />} {t('insights.optimize')}
         </Button>
       </Header>
+      {activeJob && <div className="mb-4"><JobDetails job={activeJob} inline /></div>}
       {items.length ? (
         <div className="space-y-4">
           {items.map((i) => (
             <Card key={i.id}>
               <CardHeader title={t(`insights.kinds.${i.kind}`, { defaultValue: i.kind })} description={`${i.source} · ${f.date(i.createdAt)}`} />
               <CardBody>
-                <Markdown>{i.markdown}</Markdown>
+                <Markdown onCite={onOpen}>{i.markdown}</Markdown>
               </CardBody>
             </Card>
           ))}
