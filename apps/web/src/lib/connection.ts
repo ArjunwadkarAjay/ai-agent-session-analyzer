@@ -100,8 +100,9 @@ export const useConnection = create<ConnState>((set, get) => ({
   async connect(url, token, opts = {}) {
     // React Strict Mode and multiple mounted consumers can both request the
     // initial connection. Never replace a live socket while a connection is
-    // already being established; BridgeClient.connect() closes the previous
-    // socket, and the bridge aborts jobs owned by that socket.
+    // already being established; BridgeClient.connect() replaces the previous
+    // socket. The bridge keeps batch runs alive across socket closes, so jobs
+    // are recovered with reconcileBridgeJobs() rather than restarted.
     if (get().status === 'connecting') return false;
     if (get().status === 'connected' && bridge.connected) return true;
     clearTimeout(retryTimer);
@@ -130,6 +131,9 @@ export const useConnection = create<ConnState>((set, get) => ({
       lsSet('asa-engine', 'bridge');
       writeAutoConnect(true);
       set({ engine: 'bridge', status: 'connected', agents, agent, cwd: info?.cwd, home: info?.home, version: info?.version, skills: info?.skills, error: undefined });
+      // Bring stored bridge jobs up to date (after a reload or a dropped connection).
+      // Dynamic import keeps jobs.ts, which depends on the store, out of this module's load path.
+      void import('./jobs').then((m) => m.reconcileBridgeJobs()).catch(() => undefined);
       bridge.onClose = () => {
         if (manualClose) return;
         set({ status: 'error', error: i18n.t('errors.reconnecting') });

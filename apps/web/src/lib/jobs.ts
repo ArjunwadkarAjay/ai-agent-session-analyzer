@@ -27,7 +27,7 @@ import { BUNDLED_SKILLS } from '@asa/skills';
 import { writeFile, readFileText } from './fs';
 import { getMetrics, useStore } from './store';
 import { kvGet, kvSet } from './db';
-import { bridge } from './bridge';
+import { bridge, BridgeError } from './bridge';
 import { judgeSession, summarizeSession, optimizeSession, recommendSkills } from './llm';
 
 export interface JobRecord {
@@ -171,16 +171,27 @@ export async function loadJobs(): Promise<JobRecord[]> {
   return (await kvGet<JobRecord[]>('jobs')) ?? [];
 }
 
-export async function saveJob(job: JobRecord) {
-  const jobs = await loadJobs();
-  const i = jobs.findIndex((j) => j.id === job.id);
-  if (i >= 0) jobs[i] = job;
-  else jobs.unshift(job);
-  await kvSet('jobs', jobs.slice(0, 50));
+// Every write to the stored job list goes through this chain. Each save reads the list it is
+// about to change, so two overlapping saves would otherwise overwrite each other's update.
+let jobWrites: Promise<void> = Promise.resolve();
+function queueJobWrite(write: () => Promise<void>): Promise<void> {
+  const next = jobWrites.then(write);
+  jobWrites = next.catch(() => undefined);
+  return next;
 }
 
-export async function restoreJobs(jobs: JobRecord[]) {
-  await kvSet('jobs', jobs.slice(0, 50));
+export function saveJob(job: JobRecord): Promise<void> {
+  return queueJobWrite(async () => {
+    const jobs = await loadJobs();
+    const i = jobs.findIndex((j) => j.id === job.id);
+    if (i >= 0) jobs[i] = job;
+    else jobs.unshift(job);
+    await kvSet('jobs', jobs.slice(0, 50));
+  });
+}
+
+export function restoreJobs(jobs: JobRecord[]): Promise<void> {
+  return queueJobWrite(() => kvSet('jobs', jobs.slice(0, 50)));
 }
 
 /** Retry a previously recorded job with its original sessions. */
@@ -237,6 +248,8 @@ export async function retryJob(job: JobRecord, sessions: Session[], agent: strin
 let bridgeQueue: Promise<void> = Promise.resolve();
 const cancelledBridgeJobs = new Set<string>();
 const bridgeRequestIds = new Map<string, string>();
+/** Bridge jobs queued or running in this page. Reconciliation leaves them to their own runner. */
+const activeBridgeJobs = new Set<string>();
 
 async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session[], redact: RedactOptions): Promise<JobRecord> {
   if (cancelledBridgeJobs.has(job.id)) {
@@ -290,6 +303,13 @@ async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session
       await saveJob(cancelled);
       return cancelled;
     }
+    // The socket dropped mid-run. The bridge keeps the run going, so leave the job running and
+    // let reconcileBridgeJobs() collect its result once the connection is back.
+    if (e instanceof BridgeError && e.code === 'disconnected') {
+      const waiting = { ...running, message: i18n.t('errors.reconnecting') };
+      await saveJob(waiting);
+      return waiting;
+    }
     const failed = { ...running, state: 'error' as const, finishedAt: Date.now(), message: e?.message ?? String(e) };
     await saveJob(failed);
     return failed;
@@ -299,7 +319,10 @@ async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session
 /** Queue a local-agent job; its promise and execution survive Lab navigation. */
 export function enqueueBridgeJob(job: JobRecord, agent: string, sessions: Session[], redact: RedactOptions): Promise<JobRecord> {
   const queued = { ...job, runner: 'bridge' as const, state: 'waiting' as const, agent, message: i18n.t('jobs.status.queued') };
+  activeBridgeJobs.add(job.id);
   const task = bridgeQueue.then(async () => executeBridgeJob(queued, agent, sessions, redact));
+  const release = () => void activeBridgeJobs.delete(job.id);
+  void task.then(release, release);
   bridgeQueue = task.then(() => undefined, () => undefined);
   void saveJob(queued);
   return task;
@@ -332,18 +355,54 @@ export async function cancelBridgeJob(id: string): Promise<JobRecord | null> {
   return cancelled;
 }
 
-/** Recover a bridge-owned run after the browser has been reloaded. */
+/**
+ * Ask the bridge for a bridge-owned job and bring the stored record up to date.
+ * If the bridge cannot be reached right now, the stored record is returned unchanged.
+ */
 export async function pollBridgeJob(job: JobRecord): Promise<JobRecord> {
+  let status: any;
   try {
-    const status = await bridge.request({ type: 'job-status', jobId: job.id });
-    if (status.state === 'running') return { ...job, state: 'running', message: i18n.t('jobs.status.working'), liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity };
-    if (status.state === 'error') return { ...job, state: 'error', finishedAt: Date.now(), message: status.message ?? i18n.t('errors.jobFailed'), liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity };
-    if (status.state === 'done' && typeof status.text === 'string') {
-      const result = extractJson(status.text);
-      return await applyResult({ ...job, state: 'running', liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity }, { agent: `${job.agent ?? 'agent'} (bridge)`, result });
-    }
+    status = await bridge.request({ type: 'job-status', jobId: job.id });
   } catch {
-    // The bridge may still be reconnecting, or the job may not have started.
+    return job;
   }
-  return job;
+  const common = { liveOutput: status.liveOutput ?? job.liveOutput, activity: status.activity ?? job.activity };
+  // The bridge restarted and no longer knows this job, so it can never finish.
+  if (status.state === 'unknown') return { ...job, ...common, state: 'error', finishedAt: Date.now(), message: i18n.t('errors.restartBridge') };
+  if (status.state === 'error') return { ...job, ...common, state: 'error', finishedAt: Date.now(), message: status.message ?? i18n.t('errors.jobFailed') };
+
+  const steps: { state: string; text?: string }[] = Array.isArray(status.steps) ? status.steps : [];
+  const expected = job.type === 'recommend-skills' ? 1 : job.sessionIds.length;
+  if (status.state === 'running') return { ...job, ...common, state: 'running', message: i18n.t('jobs.status.working') };
+  // Every step the bridge knows about has finished, but the connection dropped before this page
+  // sent the remaining steps. Those steps will never run, so the job cannot complete.
+  if (steps.length < expected) return { ...job, ...common, state: 'error', finishedAt: Date.now(), message: i18n.t('errors.restartBridge') };
+
+  // Every step finished: rebuild the same result shape that executeBridgeJob builds.
+  try {
+    const results: Record<string, any> = {};
+    let recResult: any;
+    if (job.type === 'recommend-skills') recResult = extractJson(steps[0].text ?? '');
+    else steps.forEach((s, i) => (results[job.sessionIds[i]] = job.type === 'judge' ? extractJson(s.text ?? '') : { markdown: s.text ?? '' }));
+    return await applyResult({ ...job, ...common, state: 'running' }, { agent: `${job.agent ?? 'agent'} (bridge)`, results, result: recResult });
+  } catch (e: any) {
+    return { ...job, ...common, state: 'error', finishedAt: Date.now(), message: e?.message ?? String(e) };
+  }
+}
+
+/**
+ * Bring stored bridge jobs up to date after a reload or reconnect. Jobs that this page is
+ * still running are skipped, because their own runner will save their result.
+ */
+export async function reconcileBridgeJobs() {
+  if (!bridge.connected) return;
+  for (const job of await loadJobs()) {
+    if (job.runner !== 'bridge' || (job.state !== 'running' && job.state !== 'waiting')) continue;
+    if (activeBridgeJobs.has(job.id)) continue;
+    const next = await pollBridgeJob(job);
+    if (next.state === job.state && next.message === job.message) continue;
+    // Re-read before saving: the user may have cancelled the job while the bridge was being asked.
+    const fresh = (await loadJobs()).find((j) => j.id === job.id);
+    if (fresh && fresh.state === job.state) await saveJob(next);
+  }
 }

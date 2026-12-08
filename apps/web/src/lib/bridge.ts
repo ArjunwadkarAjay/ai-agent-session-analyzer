@@ -39,7 +39,7 @@ export interface BridgeInfo {
 }
 
 /** Why a connection attempt failed, so the UI can say what to do instead of a generic error. */
-export type BridgeErrorCode = 'unreachable' | 'blocked' | 'origin' | 'token' | 'timeout';
+export type BridgeErrorCode = 'unreachable' | 'blocked' | 'origin' | 'token' | 'timeout' | 'disconnected';
 export class BridgeError extends Error {
   constructor(
     public code: BridgeErrorCode,
@@ -154,8 +154,13 @@ export class BridgeClient {
       };
       ws.onclose = (ev) => {
         clearTimeout(timer);
+        // A socket that was replaced by a newer connect() must not fail the current requests
+        // or trigger a reconnect. `this.ws` is null after a deliberate close(), which still counts.
+        if (this.ws !== ws && this.ws !== null) return;
         if (ev.code === 1008) reject(new BridgeError('origin', i18n.t('errors.bridgeOrigin', { origin: location.origin })));
-        for (const p of this.pending.values()) p.reject(new Error(i18n.t('errors.bridgeDisconnected')));
+        // The bridge keeps batch runs alive after a drop, so callers can recover them later
+        // instead of treating the job as failed.
+        for (const p of this.pending.values()) p.reject(new BridgeError('disconnected', i18n.t('errors.bridgeDisconnected')));
         this.pending.clear();
         this.onClose?.();
       };
@@ -246,6 +251,10 @@ export class BridgeClient {
   }
 
   close() {
+    // No socket can answer the requests still waiting on this one, so fail them as recoverable
+    // disconnects. Their jobs are collected from the bridge later instead of hanging forever.
+    for (const p of this.pending.values()) p.reject(new BridgeError('disconnected', i18n.t('errors.bridgeDisconnected')));
+    this.pending.clear();
     try {
       this.ws?.close();
     } catch {
