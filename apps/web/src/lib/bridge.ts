@@ -1,4 +1,5 @@
 import i18n from 'i18next';
+import { isWebKitOnlyBrowser } from './browser';
 /**
  * Client for the optional local bridge (`npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`):
  * a tiny localhost WebSocket server that spawns ACP agents (Claude Code, Codex, OpenCode, Gemini…)
@@ -120,6 +121,7 @@ export class BridgeClient {
   /** A refused socket on a public HTTPS page is usually Chrome's Local Network Access check. */
   private async classify(e: unknown): Promise<Error> {
     if (!(e instanceof BridgeError) || e.code !== 'unreachable') return e as Error;
+    if (isWebKitOnlyBrowser()) return new BridgeError('blocked', i18n.t('errors.safariBlocked'));
     const { state } = await localNetworkPermission();
     if (state === 'denied') return new BridgeError('blocked', i18n.t('errors.bridgeBlocked'));
     if (state === 'prompt') return new BridgeError('unreachable', i18n.t('errors.bridgeUnreachableOrBlocked'));

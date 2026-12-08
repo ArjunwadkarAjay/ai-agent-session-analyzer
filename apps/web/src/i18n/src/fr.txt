@@ -803,7 +803,6 @@ pour la trace interactive
 Moteur
 Agent local
 Clé API
-Lancez le bridge avec cette commande, puis ouvrez l'application dans votre navigateur :
 Copiez le jeton d'appairage affiché dans le terminal, collez-le ici, puis connectez-vous :
 Bridge connecté
 L'agent s'exécute dans
@@ -837,6 +836,12 @@ Chrome bloque l'accès au bridge
 Ce site s'est vu refuser l'accès aux applis de votre ordinateur. Cliquez sur l'icône des paramètres du site à gauche de la barre d'adresse, réglez « Accès au réseau local » (ou « Applis sur cet appareil ») sur Autoriser, puis réessayez.
 Lors de la connexion, Chrome demande si ce site peut accéder aux applis et appareils de votre ordinateur. Choisissez Autoriser, sinon le bridge est injoignable.
 Chrome ne laisse ce site joindre le bridge qu'après autorisation de l'accès au réseau local : choisissez Autoriser dans l'invite, ou activez-le dans les paramètres du site à côté de la barre d'adresse. Brave Shields peut aussi le bloquer. Safari bloque les connexions à localhost ; utilisez Chrome, Edge ou Firefox.
+Lancez le bridge dans le dossier de votre projet. Puis appuyez sur o + Entrée dans ce terminal pour ouvrir le lien d'appairage ; la connexion est automatique :
+Safari ne peut pas se connecter au bridge local
+Safari empêche les sites sécurisés de se connecter aux applis de votre ordinateur et n'offre aucun réglage pour l'autoriser : ni le lien d'appairage ni le jeton ne fonctionnent ici. Ouvrez cette page dans Chrome, Edge ou Firefox pour utiliser votre agent local, ou utilisez une clé API.
+Utiliser une clé API à la place
+Les sites web ne peuvent pas ouvrir les paramètres du navigateur. Copiez cette adresse dans la barre d'adresse, réglez « Accès au réseau local » sur Autoriser, puis réessayez :
+Autoriser l'accès
 ## assistant
 Assistant
 Demander à l'IA
@@ -978,6 +983,7 @@ Le bridge s'est déconnecté avant le début de la tâche.
 Échec de la tâche de l'agent
 Votre navigateur a empêché ce site de se connecter au bridge de votre ordinateur (accès au réseau local).
 Connexion au bridge impossible. Vérifiez qu'il est lancé et choisissez Autoriser si Chrome demande si ce site peut accéder aux applis de votre appareil.
+Safari a bloqué la connexion au bridge local. Utilisez Chrome, Edge ou Firefox, ou une clé API.
 ## busy
 Analyse de {{name}}…
 Analyse de {{name}}… {{count}} fichiers

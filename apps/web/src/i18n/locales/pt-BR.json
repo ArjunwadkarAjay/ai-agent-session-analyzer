@@ -890,7 +890,6 @@
     "engine": "Motor",
     "engineBridge": "Agente local",
     "engineApi": "Chave de API",
-    "step1": "Inicie o bridge com este comando e depois abra o aplicativo no navegador:",
     "step2": "Copie o token de pareamento exibido no terminal, cole-o aqui e conecte:",
     "connected": "Bridge conectado",
     "folder": "O agente roda em",
@@ -923,7 +922,13 @@
     "lnaDeniedTitle": "O Chrome está bloqueando o acesso ao bridge",
     "lnaDeniedBody": "Este site teve o acesso aos apps do seu computador negado. Clique no ícone de configurações do site à esquerda da barra de endereço, mude “Acesso à rede local” (ou “Apps neste dispositivo”) para Permitir e tente de novo.",
     "lnaPrompt": "Ao conectar, o Chrome pergunta se este site pode acessar apps e dispositivos do seu computador. Escolha Permitir, senão o bridge não pode ser alcançado.",
-    "t3": "O Chrome só deixa este site chegar ao bridge depois que você permite o acesso à rede local: escolha Permitir no aviso ou ative nas configurações do site ao lado da barra de endereço. O Brave Shields também pode bloquear. O Safari bloqueia conexões com localhost; use Chrome, Edge ou Firefox."
+    "t3": "O Chrome só deixa este site chegar ao bridge depois que você permite o acesso à rede local: escolha Permitir no aviso ou ative nas configurações do site ao lado da barra de endereço. O Brave Shields também pode bloquear. O Safari bloqueia conexões com localhost; use Chrome, Edge ou Firefox.",
+    "step1": "Inicie o bridge na pasta do seu projeto. Depois pressione o + Enter nesse terminal para abrir o link de pareamento; ele conecta sozinho:",
+    "safariTitle": "O Safari não consegue se conectar ao bridge local",
+    "safariBody": "O Safari impede que sites seguros se conectem a apps no seu computador e não tem nenhuma configuração para permitir, então nem o link de pareamento nem o token funcionam aqui. Abra esta página no Chrome, Edge ou Firefox para usar seu agente local, ou use uma chave de API.",
+    "useApiKey": "Usar uma chave de API",
+    "lnaSettingsHint": "Sites não podem abrir as configurações do navegador. Copie este endereço na barra de endereço, mude “Acesso à rede local” para Permitir e tente de novo:",
+    "lnaAsk": "Permitir acesso"
   },
   "assistant": {
     "title": "Assistente",
@@ -1078,7 +1083,8 @@
     "bridgeLostBeforeStart": "O bridge desconectou antes de o job começar.",
     "jobFailed": "O job do agente falhou",
     "bridgeBlocked": "Seu navegador impediu este site de se conectar ao bridge no seu computador (acesso à rede local).",
-    "bridgeUnreachableOrBlocked": "Não foi possível conectar ao bridge. Verifique se ele está rodando e escolha Permitir se o Chrome perguntar se este site pode acessar apps do seu dispositivo."
+    "bridgeUnreachableOrBlocked": "Não foi possível conectar ao bridge. Verifique se ele está rodando e escolha Permitir se o Chrome perguntar se este site pode acessar apps do seu dispositivo.",
+    "safariBlocked": "O Safari bloqueou a conexão com o bridge local. Use Chrome, Edge ou Firefox, ou uma chave de API."
   },
   "busy": {
     "scanning": "Verificando {{name}}…",

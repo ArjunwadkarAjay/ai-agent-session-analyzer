@@ -803,7 +803,6 @@ für die interaktive Trace-Ansicht
 Engine
 Lokaler Agent
 API-Schlüssel
-Starte die Bridge mit diesem Befehl und öffne anschließend die App im Browser:
 Kopiere das im Terminal ausgegebene Kopplungs-Token, füge es hier ein und verbinde dich:
 Bridge verbunden
 Agent läuft in
@@ -837,6 +836,12 @@ Chrome blockiert den Zugriff auf die Bridge
 Dieser Seite wurde der Zugriff auf Apps auf deinem Computer verweigert. Klicke links neben der Adressleiste auf das Symbol für Website-Einstellungen, setze „Zugriff auf lokales Netzwerk“ (oder „Apps auf diesem Gerät“) auf Zulassen und versuche es erneut.
 Beim Verbinden fragt Chrome, ob diese Seite auf Apps und Geräte auf deinem Computer zugreifen darf. Wähle Zulassen, sonst ist die Bridge nicht erreichbar.
 Chrome lässt diese Seite erst nach deiner Erlaubnis für den Zugriff auf das lokale Netzwerk zur Bridge: Wähle Zulassen in der Abfrage oder aktiviere es in den Website-Einstellungen neben der Adressleiste. Auch Brave Shields können es blockieren. Safari blockiert Verbindungen zu localhost; nutze Chrome, Edge oder Firefox.
+Starte die Bridge in deinem Projektordner. Drücke dann im Terminal o + Enter, um den Kopplungslink zu öffnen; er verbindet automatisch:
+Safari kann sich nicht mit der lokalen Bridge verbinden
+Safari verhindert, dass sichere Websites sich mit Apps auf deinem Computer verbinden, und bietet keine Einstellung dafür. Daher funktionieren hier weder der Kopplungslink noch das Token. Öffne diese Seite in Chrome, Edge oder Firefox, um deinen lokalen Agenten zu nutzen, oder verwende stattdessen einen API-Schlüssel.
+Stattdessen API-Schlüssel nutzen
+Websites können keine Browser-Einstellungen öffnen. Kopiere diese Adresse in die Adressleiste, setze „Zugriff auf lokales Netzwerk“ auf Zulassen und versuche es erneut:
+Zugriff erlauben
 ## assistant
 Assistent
 KI fragen
@@ -978,6 +983,7 @@ Die Bridge wurde getrennt, bevor der Job startete.
 Agent-Job fehlgeschlagen
 Dein Browser hat dieser Seite die Verbindung zur Bridge auf deinem Computer verweigert (Zugriff auf lokales Netzwerk).
 Keine Verbindung zur Bridge. Prüfe, ob sie läuft, und wähle Zulassen, wenn Chrome fragt, ob diese Seite auf Apps auf deinem Gerät zugreifen darf.
+Safari hat die Verbindung zur lokalen Bridge blockiert. Nutze Chrome, Edge oder Firefox oder einen API-Schlüssel.
 ## busy
 {{name}} wird durchsucht…
 {{name}} wird durchsucht… {{count}} Dateien
