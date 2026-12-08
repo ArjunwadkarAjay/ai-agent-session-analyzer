@@ -154,9 +154,18 @@ export function MetricsView({ session, m, onOpen }: { session: Session; m: Sessi
             <Row icon={<Database />} label={t('metrics.compactions')} value={m.compactions} warn={m.compactions > 1} />
             <Row icon={<AlertTriangle />} label={t('metrics.apiErrors')} value={m.apiErrors} warn={m.apiErrors > 0} />
             {m.loops.slice(0, 3).map((l) => (
-              <button key={l.signature} onClick={() => onOpen(l.eventIds[0])} className="ltr block w-full cursor-pointer truncate rounded-ui-sm bg-warning-bg px-2 py-1 text-start font-mono text-[11px] text-warning hover:underline" title={l.signature}>
-                {l.count}× {l.signature.slice(0, 90)}
-              </button>
+              <div key={l.signature} className="space-y-1">
+                <button onClick={() => onOpen(l.eventIds[0])} className="ltr block w-full cursor-pointer truncate rounded-ui-sm bg-warning-bg px-2 py-1 text-start font-mono text-[11px] text-warning hover:underline" title={l.signature}>
+                  {l.count}× {l.signature.slice(0, 90)}
+                </button>
+                {/* Jump to the ends of the loop and to the call that changed a file, to see which step mattered. */}
+                <div className="flex gap-3 ps-2 text-[11px]">
+                  {l.editEventIds[0] && (
+                    <button type="button" onClick={() => onOpen(l.editEventIds[0])} className="cursor-pointer text-primary hover:underline">{t('metrics.loopEdit')}</button>
+                  )}
+                  <button type="button" onClick={() => onOpen(l.eventIds[l.eventIds.length - 1])} className="cursor-pointer text-primary hover:underline">{t('metrics.loopLast')}</button>
+                </div>
+              </div>
             ))}
           </CardBody>
         </Card>

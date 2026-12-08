@@ -110,7 +110,14 @@ function metricsBlock(m: SessionMetrics) {
       toolCalls: m.toolCalls,
       toolErrors: m.toolErrors,
       denied: m.toolDenied,
-      loops: m.loops.slice(0, 5).map((l) => ({ tool: l.tool, count: l.count })),
+      loops: m.loops.slice(0, 5).map((l) => ({
+        tool: l.tool,
+        count: l.count,
+        firstCall: l.eventIds[0],
+        lastCall: l.eventIds[l.eventIds.length - 1],
+        fileChangingCalls: l.editEventIds,
+        filesChanged: l.files,
+      })),
       filesEdited: m.filesEdited.length,
       testRuns: m.testRuns,
       testFailures: m.testFailures,
@@ -169,11 +176,18 @@ export function summaryPrompt(s: Session): string {
 export const OPTIMIZE_SYSTEM = `You are an expert in getting the best results from AI coding agents (Claude Code, Codex, OpenCode, Pi, Copilot).
 Given one session transcript and its metrics, produce Markdown with:
 ## Biggest wastes (tokens/time, with [#event-id] evidence)
+## Loop triage (only if the metrics list loops)
 ## Prompting improvements (how the user could have asked better)
 ## Project memory rules (concrete lines to add to CLAUDE.md / AGENTS.md)
 ## Tooling & config (permissions, MCP servers, hooks, models)
 ## Skills to create (name + one-line purpose)
-Keep each bullet concrete and actionable.`;
+Keep each bullet concrete and actionable.
+
+Loop triage, one bullet per loop in the metrics, in this order:
+1. Read the loop's first call and last call, and the file-changing calls (fileChangingCalls). Work out which call actually changed the file, and whether the loop ended in a fix or stalled.
+2. Decide the fix, and say which one: "skill" if the same multi-step procedure keeps being rediscovered across the work; "project rule" if the agent lacked a standing convention (CLAUDE.md / AGENTS.md); "task instruction" if the request was ambiguous or missing a check; or "no change" if the loop was harmless.
+3. Cite the event ids that justify the decision, and say what would confirm it. Mark a guess as a guess.
+Do not recommend a skill for a loop that a clearer instruction or a project rule would fix.`;
 
 export function optimizePrompt(s: Session, m = computeMetrics(s)): string {
   return `## Metrics\n${metricsBlock(m)}\n\n## Transcript\n${transcriptForLlm(s, 100_000)}`;

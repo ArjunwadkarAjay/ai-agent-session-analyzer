@@ -377,7 +377,9 @@
     "cacheWrite": "キャッシュ書き込み",
     "uncached": "キャッシュなし",
     "output": "出力",
-    "costHint": "推定コストには LiteLLM の定価を使います（設定 → 料金）。"
+    "costHint": "推定コストには LiteLLM の定価を使います（設定 → 料金）。",
+    "loopEdit": "ファイル変更",
+    "loopLast": "最後の呼び出し"
   },
   "evals": {
     "title": "LLM による評価",

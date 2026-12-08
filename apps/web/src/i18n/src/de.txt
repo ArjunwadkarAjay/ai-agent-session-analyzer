@@ -348,6 +348,8 @@ Cache-Schreiben
 ungecacht
 Ausgabe
 Geschätzte Kosten verwenden LiteLLM-Listenpreise (Einstellungen → Preise).
+Datei geändert
+letzter Aufruf
 ## evals
 LLM als Gutachter
 Bewertet 7 Kriterien von 1 bis 5, fällt ein Urteil und benennt Fehlermuster. Begründungen verweisen auf Ereignis-IDs, die du für den Beleg anklicken kannst.

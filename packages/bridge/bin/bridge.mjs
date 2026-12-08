@@ -251,7 +251,9 @@ function recorder(agentId) {
 // Batch runs are owned by the bridge, not by a browser tab. Keep their
 // controller and result after a WebSocket disconnect so a page reload can
 // reconnect and recover the result instead of cancelling the ACP process.
-const jobRuns = new Map(); // job id → { state, ac, text?, liveOutput?, activity?, stopReason?, error? }
+// A job holds one step per ACP request (one per session, or one for recommend-skills), so a
+// reloaded page can recover every step's result. Steps are kept in memory until the bridge exits.
+const jobRuns = new Map(); // job id → { ac, liveOutput, activity, steps: [{ requestId, state, text?, stopReason?, message? }] }
 function onConnection(ws, req) {
   const origin = req.headers.origin ?? '';
   if (!originAllowed(origin)) {
@@ -314,19 +316,39 @@ function onConnection(ws, req) {
 
     if (msg.type === 'job-status') {
       const jobId = String(msg.jobId ?? '').replace(/:\d+$/, '');
-      const run = jobRuns.get(jobId);
-      if (!run) return send({ type: 'error', id: msg.id, message: 'Job is not known to this bridge.' });
-      send({ type: 'done', id: msg.id, jobId, state: run.state, text: run.text, liveOutput: run.liveOutput, activity: run.activity, stopReason: run.stopReason, message: run.error });
+      const job = jobRuns.get(jobId);
+      // "unknown" is a normal answer, not an error: the bridge may have restarted and forgotten the job.
+      if (!job) return send({ type: 'done', id: msg.id, jobId, state: 'unknown', steps: [] });
+      const failed = job.steps.find((s) => s.state === 'error');
+      const state = job.steps.some((s) => s.state === 'running') ? 'running' : failed ? 'error' : 'done';
+      send({
+        type: 'done',
+        id: msg.id,
+        jobId,
+        state,
+        steps: job.steps.map(({ requestId, state: stepState, text, stopReason, message }) => ({ requestId, state: stepState, text, stopReason, message })),
+        liveOutput: job.liveOutput,
+        activity: job.activity,
+        message: failed?.message,
+      });
       return;
     }
 
     if (msg.type === 'run') {
       const agent = AGENTS.find((a) => a.id === msg.agent);
       if (!agent) return send({ type: 'error', id: msg.id, message: `Unknown agent ${msg.agent}` });
-      const ac = new AbortController();
       const jobId = String(msg.id).replace(/:\d+$/, '');
-      const run = { state: 'running', ac, liveOutput: '', activity: [] };
-      jobRuns.set(jobId, run);
+      let job = jobRuns.get(jobId);
+      if (!job) {
+        job = { ac: null, liveOutput: '', activity: [], steps: [] };
+        jobRuns.set(jobId, job);
+      }
+      // A cancelled step aborts the job's controller; later steps of the same job get a fresh one.
+      if (!job.ac || job.ac.signal.aborted) job.ac = new AbortController();
+      const ac = job.ac;
+      const step = { requestId: msg.id, state: 'running' };
+      job.steps.push(step);
+      const run = job;
       const rec = recorder(agent.id);
       const startedAt = Date.now();
       bridgeLog(`▶ ${agent.name}: job ${msg.id} (${String(msg.prompt ?? '').length} prompt chars, cwd ${CWD})`);
@@ -345,14 +367,14 @@ function onConnection(ws, req) {
           onStderr: (text) => acpStderr(agent, msg.id, text),
           onLog: (event, details) => acpLog(agent, msg.id, event, details),
         });
-        run.state = 'done';
-        run.text = r.text;
-        run.stopReason = r.stopReason;
+        step.state = 'done';
+        step.text = r.text;
+        step.stopReason = r.stopReason;
         send({ type: 'done', id: msg.id, text: r.text, stopReason: r.stopReason });
         bridgeLog(`✓ ${agent.name}: job ${msg.id} done (${r.stopReason ?? 'end'}, ${Date.now() - startedAt}ms, ${r.text.length} response chars)`);
       } catch (e) {
-        run.state = 'error';
-        run.error = e.message;
+        step.state = 'error';
+        step.message = e.message;
         send({ type: 'error', id: msg.id, message: e.message });
         bridgeLog(`✗ ${agent.name}: job ${msg.id} failed after ${Date.now() - startedAt}ms: ${e.message}`);
       } finally {

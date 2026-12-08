@@ -8,7 +8,12 @@ export interface LoopFinding {
   signature: string;
   tool: string;
   count: number;
+  /** every matching tool call, in order: the first and last are the ends of the loop */
   eventIds: string[];
+  /** the matching calls that changed a file (edit, delete or move), in order */
+  editEventIds: string[];
+  /** files those calls changed */
+  files: string[];
 }
 
 export interface SessionMetrics {
@@ -157,9 +162,13 @@ export function computeMetrics(session: Session, opts: { prices?: Price[]; catal
         if (ev.status === 'denied') toolDenied++;
         if (prevTool && prevTool.status === 'failed' && prevTool.name === ev.name) retryChains++;
         const sig = signature(ev);
-        const lf = sigCounts.get(sig) ?? { signature: sig, tool: ev.name, count: 0, eventIds: [] };
+        const lf = sigCounts.get(sig) ?? { signature: sig, tool: ev.name, count: 0, eventIds: [], editEventIds: [], files: [] };
         lf.count++;
         lf.eventIds.push(ev.id);
+        if (ev.kind === 'edit' || ev.kind === 'delete' || ev.kind === 'move') {
+          lf.editEventIds.push(ev.id);
+          for (const f of ev.files ?? []) if (!lf.files.includes(f)) lf.files.push(f);
+        }
         sigCounts.set(sig, lf);
         if (consecutive.sig === sig) consecutive.n++;
         else consecutive = { sig, n: 1 };

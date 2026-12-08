@@ -377,7 +377,9 @@
     "cacheWrite": "缓存写入",
     "uncached": "未缓存",
     "output": "输出",
-    "costHint": "估算成本使用 LiteLLM 标价（设置 → 定价）。"
+    "costHint": "估算成本使用 LiteLLM 标价（设置 → 定价）。",
+    "loopEdit": "修改文件",
+    "loopLast": "最后一次调用"
   },
   "evals": {
     "title": "LLM 评审",

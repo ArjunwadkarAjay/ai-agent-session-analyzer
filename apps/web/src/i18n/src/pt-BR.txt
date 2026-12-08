@@ -348,6 +348,8 @@ escrita de cache
 sem cache
 saída
 Custos estimados usam preços de tabela do LiteLLM (Configurações → Preços).
+arquivo alterado
+última chamada
 ## evals
 LLM como juiz
 Dá notas de 1 a 5 para 7 critérios, emite um veredito e identifica modos de falha. As justificativas citam ids de eventos que você pode clicar para ver as evidências.

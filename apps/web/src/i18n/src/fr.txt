@@ -348,6 +348,8 @@ lecture du cache
 hors cache
 sortie
 Les coûts estimés utilisent les prix catalogue LiteLLM (Paramètres → Tarifs).
+fichier modifié
+dernier appel
 ## evals
 LLM comme juge
 Note 7 critères de 1 à 5, rend un verdict et étiquette les modes d'échec. Les justifications citent des ids d'événements sur lesquels cliquer pour voir les preuves.

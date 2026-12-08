@@ -377,7 +377,9 @@
     "cacheWrite": "캐시 쓰기",
     "uncached": "캐시 안 됨",
     "output": "출력",
-    "costHint": "추정 비용은 LiteLLM 정가를 사용합니다(설정 → 가격)."
+    "costHint": "추정 비용은 LiteLLM 정가를 사용합니다(설정 → 가격).",
+    "loopEdit": "파일 변경",
+    "loopLast": "마지막 호출"
   },
   "evals": {
     "title": "LLM 평가자",
