@@ -106,7 +106,7 @@ test('bridge authenticates, reports its folder and runs jobs and chats there', a
     await c.open;
     c.send({ type: 'hello', token: 'secret' });
     const ready = await c.wait((m) => m.type === 'ready');
-    assert.equal(ready.protocol, 2);
+    assert.equal(ready.protocol, 3);
     assert.equal(fs.realpathSync(ready.cwd), fs.realpathSync(project));
     assert.ok(ready.agents.some((a) => a.id === 'claude-code' && a.available));
     assert.equal(ready.skills['claude-code'].visible, false);
@@ -197,6 +197,42 @@ test('a batch job keeps running after its socket closes, and a reconnect collect
     }
     assert.equal(status.state, 'done', 'the bridge finished the job without the first socket');
     assert.match(status.steps[0].text, /verdict/);
+    c.ws.close();
+  } finally {
+    b.proc.kill();
+  }
+});
+
+test('job-start runs every step inside the bridge even if the socket closes after sending it', async () => {
+  const project = tmp('asa-proj-');
+  const home = tmp('asa-home-');
+  const b = await startBridge({ cwd: project, home });
+  try {
+    const a = client(b.port, 'http://localhost:5173');
+    await a.open;
+    a.send({ type: 'hello', token: 'secret' });
+    await a.wait((m) => m.type === 'ready');
+    a.send({ type: 'job-start', id: 'js', jobId: 'js', agent: 'claude-code', prompts: ['one', 'two', 'three'] });
+    a.ws.close();
+
+    const c = client(b.port, 'http://localhost:5173');
+    await c.open;
+    c.send({ type: 'hello', token: 'secret' });
+    await c.wait((m) => m.type === 'ready');
+    let status;
+    for (let i = 0; i < 200; i++) {
+      c.send({ type: 'job-status', id: `p${i}`, jobId: 'js' });
+      status = await c.wait((m) => m.id === `p${i}`);
+      if (status.state !== 'running') break;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    assert.equal(status.state, 'done');
+    assert.equal(status.steps.length, 3, 'all steps ran without the first socket');
+    // Re-sending a known job attaches instead of running it again.
+    c.send({ type: 'job-start', id: 'js2', jobId: 'js', agent: 'claude-code', prompts: ['one', 'two', 'three'] });
+    assert.equal((await c.wait((m) => m.id === 'js2')).type, 'done');
+    c.send({ type: 'job-status', id: 'again', jobId: 'js' });
+    assert.equal((await c.wait((m) => m.id === 'again')).steps.length, 3);
     c.ws.close();
   } finally {
     b.proc.kill();

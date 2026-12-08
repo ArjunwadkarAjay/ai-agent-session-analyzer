@@ -90,6 +90,8 @@ export class BridgeClient {
   info: BridgeInfo | null = null;
   private pending = new Map<string, Pending>();
   onClose?: () => void;
+  private heartbeat?: ReturnType<typeof setInterval>;
+  private lastSeen = 0;
   /** The URL that actually connected (may be the loopback alternate of the one asked for). */
   url = '';
 
@@ -154,6 +156,7 @@ export class BridgeClient {
       };
       ws.onclose = (ev) => {
         clearTimeout(timer);
+        if (this.ws === ws || this.ws === null) clearInterval(this.heartbeat);
         // A socket that was replaced by a newer connect() must not fail the current requests
         // or trigger a reconnect. `this.ws` is null after a deliberate close(), which still counts.
         if (this.ws !== ws && this.ws !== null) return;
@@ -171,8 +174,10 @@ export class BridgeClient {
         } catch {
           return;
         }
+        this.lastSeen = Date.now();
         if (msg.type === 'ready') {
           clearTimeout(timer);
+          this.startHeartbeat(ws);
           this.agents = msg.agents ?? [];
           this.info = msg;
           resolve(this.agents);
@@ -197,6 +202,33 @@ export class BridgeClient {
     });
   }
 
+  /** Browsers do not notice a dead socket after sleep or a network change, so ping and close on silence. */
+  private startHeartbeat(ws: WebSocket) {
+    clearInterval(this.heartbeat);
+    this.lastSeen = Date.now();
+    this.heartbeat = setInterval(() => {
+      if (this.ws !== ws || ws.readyState !== WebSocket.OPEN) return;
+      if (Date.now() - this.lastSeen > 35_000) {
+        try {
+          ws.close();
+        } catch {
+          /* ignore */
+        }
+        return;
+      }
+      try {
+        ws.send(JSON.stringify({ type: 'ping' }));
+      } catch {
+        /* closing */
+      }
+    }, 15_000);
+  }
+
+  /** True when the bridge can run all steps of a job itself (protocol 3+). */
+  get runsJobs() {
+    return (this.info?.protocol ?? 0) >= 3;
+  }
+
   get connected() {
     return this.ws?.readyState === WebSocket.OPEN && this.agents.length >= 0 && !!this.info;
   }
@@ -212,6 +244,11 @@ export class BridgeClient {
 
   run(agent: string, prompt: string, onUpdate?: (u: any) => void, id?: string): Promise<{ text: string; stopReason?: string }> {
     return this.request({ type: 'run', agent, prompt, id }, onUpdate);
+  }
+
+  /** Hand the bridge every step of a job. It keeps running them if this socket drops. */
+  startJob(agent: string, jobId: string, prompts: string[], onUpdate?: (u: any) => void): Promise<void> {
+    return this.request({ type: 'job-start', agent, jobId, prompts, id: jobId }, onUpdate);
   }
 
   async chatOpen(agent: string): Promise<string> {
@@ -255,6 +292,7 @@ export class BridgeClient {
     // disconnects. Their jobs are collected from the bridge later instead of hanging forever.
     for (const p of this.pending.values()) p.reject(new BridgeError('disconnected', i18n.t('errors.bridgeDisconnected')));
     this.pending.clear();
+    clearInterval(this.heartbeat);
     try {
       this.ws?.close();
     } catch {

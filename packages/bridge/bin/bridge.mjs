@@ -17,7 +17,7 @@ import { runPrompt, AcpChat } from '../lib/acp.mjs';
 import { pairingUrl } from '../lib/pairing.mjs';
 
 const VERSION = '0.2.0';
-const PROTOCOL = 2;
+const PROTOCOL = 3;
 const DEFAULT_APP = 'https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab';
 const SKILLS_REPO = 'ArjunwadkarAjay/ai-agent-session-analyzer';
 
@@ -254,6 +254,59 @@ function recorder(agentId) {
 // A job holds one step per ACP request (one per session, or one for recommend-skills), so a
 // reloaded page can recover every step's result. Steps are kept in memory until the bridge exits.
 const jobRuns = new Map(); // job id → { ac, liveOutput, activity, steps: [{ requestId, state, text?, stopReason?, message? }] }
+
+/** Run every step of a batch job inside the bridge, so a dropped socket never leaves steps unsent.
+ * Calling it again for a known job just returns that job, so a client can safely re-send it. */
+function startJob(agent, jobId, prompts) {
+  let job = jobRuns.get(jobId);
+  if (!job) {
+    job = { ac: null, liveOutput: '', activity: [], steps: [] };
+    jobRuns.set(jobId, job);
+  }
+  if (job.promise) return job;
+  job.subs = new Map(); // send fn → request id of the socket watching this job
+  const emit = (m) => { for (const [send, id] of job.subs) send({ ...m, id }); };
+  job.promise = (async () => {
+    for (let i = 0; i < prompts.length; i++) {
+      if (!job.ac || job.ac.signal.aborted) job.ac = new AbortController();
+      const requestId = `${jobId}:${i}`;
+      const step = { requestId, state: 'running' };
+      job.steps.push(step);
+      const rec = recorder(agent.id);
+      const startedAt = Date.now();
+      bridgeLog(`▶ ${agent.name}: job ${requestId} (${prompts[i].length} prompt chars, cwd ${CWD})`);
+      try {
+        const r = await runPrompt(agent.command, prompts[i], {
+          cwd: CWD,
+          signal: job.ac.signal,
+          onUpdate: (u) => {
+            logUpdate(agent, requestId, u);
+            if (u?.sessionUpdate === 'agent_message_chunk' && u.content?.type === 'text') job.liveOutput += u.content.text ?? '';
+            if (u?.sessionUpdate === 'agent_thought_chunk' && u.content?.type === 'text') job.activity = [...job.activity, `Thinking: ${u.content.text}`].slice(-80);
+            if (u?.sessionUpdate === 'tool_call' || u?.sessionUpdate === 'tool_call_update') job.activity = [...job.activity, `${u.sessionUpdate === 'tool_call' ? 'Tool' : 'Tool update'}: ${u.title ?? u.toolCall?.title ?? u.kind ?? 'working'}`].slice(-80);
+            emit({ type: 'update', update: u });
+          },
+          onMessage: (dir, m) => rec?.write(JSON.stringify({ ts: new Date().toISOString(), dir, message: m }) + '\n'),
+          onStderr: (text) => acpStderr(agent, requestId, text),
+          onLog: (event, details) => acpLog(agent, requestId, event, details),
+        });
+        step.state = 'done';
+        step.text = r.text;
+        step.stopReason = r.stopReason;
+        bridgeLog(`✓ ${agent.name}: job ${requestId} done (${r.stopReason ?? 'end'}, ${Date.now() - startedAt}ms, ${r.text.length} response chars)`);
+      } catch (e) {
+        step.state = 'error';
+        step.message = e.message;
+        bridgeLog(`✗ ${agent.name}: job ${requestId} failed after ${Date.now() - startedAt}ms: ${e.message}`);
+        break; // later steps depend on this run; the job is failed
+      } finally {
+        rec?.end();
+      }
+    }
+  })();
+  return job;
+}
+
 function onConnection(ws, req) {
   const origin = req.headers.origin ?? '';
   if (!originAllowed(origin)) {
@@ -262,6 +315,7 @@ function onConnection(ws, req) {
     return;
   }
   let authed = false;
+  const watched = new Set(); // jobs this socket is subscribed to
   const runningChats = new Map(); // chat request id → AbortController
   const chats = new Map(); // chat id → { chat, rec }
   const send = (m) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
@@ -331,6 +385,25 @@ function onConnection(ws, req) {
         activity: job.activity,
         message: failed?.message,
       });
+      return;
+    }
+
+    if (msg.type === 'ping') return send({ type: 'pong' });
+
+    if (msg.type === 'job-start') {
+      const agent = AGENTS.find((a) => a.id === msg.agent);
+      if (!agent) return send({ type: 'error', id: msg.id, message: `Unknown agent ${msg.agent}` });
+      const prompts = Array.isArray(msg.prompts) ? msg.prompts.map(String) : [];
+      if (!prompts.length) return send({ type: 'error', id: msg.id, message: 'No prompts to run.' });
+      const jobId = String(msg.jobId);
+      const job = startJob(agent, jobId, prompts);
+      job.subs.set(send, msg.id);
+      watched.add(job);
+      await job.promise;
+      job.subs.delete(send);
+      const failed = job.steps.find((s) => s.state === 'error');
+      if (failed) send({ type: 'error', id: msg.id, message: failed.message });
+      else send({ type: 'done', id: msg.id, jobId });
       return;
     }
 
@@ -459,7 +532,10 @@ function onConnection(ws, req) {
       }
     }
   });
+  ws.isAlive = true;
+  ws.on('pong', () => (ws.isAlive = true));
   ws.on('close', () => {
+    for (const job of watched) job.subs?.delete(send);
     // Do not abort batch runs here. Browser reloads/navigation close this
     // socket, but the bridge process must continue the job independently.
     for (const { chat, rec } of chats.values()) {
@@ -534,6 +610,15 @@ function listen(host, required) {
   return new Promise((resolve) => {
     const server = new WebSocketServer({ host, port: PORT, maxPayload: 64 * 1024 * 1024 });
     server.on('connection', onConnection);
+    // Drop half-open sockets (sleep, network change) so the page notices and reconnects.
+    const beat = setInterval(() => {
+      for (const c of server.clients) {
+        if (c.isAlive === false) { c.terminate(); continue; }
+        c.isAlive = false;
+        try { c.ping(); } catch { /* closing */ }
+      }
+    }, 15000);
+    beat.unref();
     server.on('listening', () => resolve(server));
     server.on('error', (e) => {
       if (!required && ['EAFNOSUPPORT', 'EADDRNOTAVAIL', 'EINVAL'].includes(e.code)) return resolve(null);

@@ -251,6 +251,11 @@ const bridgeRequestIds = new Map<string, string>();
 /** Bridge jobs queued or running in this page. Reconciliation leaves them to their own runner. */
 const activeBridgeJobs = new Set<string>();
 
+async function saveAndReturn(job: JobRecord) {
+  await saveJob(job);
+  return job;
+}
+
 async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session[], redact: RedactOptions): Promise<JobRecord> {
   if (cancelledBridgeJobs.has(job.id)) {
     cancelledBridgeJobs.delete(job.id);
@@ -270,25 +275,37 @@ async function executeBridgeJob(job: JobRecord, agent: string, sessions: Session
     let liveOutput = '';
     let activity: string[] = [];
     let lastPersist = 0;
+    const outputInstructions = job.type === 'recommend-skills' ? RECOMMEND_ACP_OUTPUT : 'Do not modify any files; answer directly.';
+    const fullPrompts = prompts.map((p) => `${systemFor(job.type)}\n\n${outputInstructions}\n\n${p.text}`);
+    const onUpdate = (u: any) => {
+      const kind = u?.sessionUpdate;
+      if (kind === 'agent_message_chunk' && u.content?.type === 'text') liveOutput += u.content.text ?? '';
+      if (kind === 'agent_thought_chunk' && u.content?.type === 'text') activity = [...activity, `Thinking: ${u.content.text}`].slice(-80);
+      if (kind === 'tool_call' || kind === 'tool_call_update') activity = [...activity, `${kind === 'tool_call' ? 'Tool' : 'Tool update'}: ${u.title ?? u.toolCall?.title ?? u.kind ?? 'working'}`].slice(-80);
+      const now = Date.now();
+      if (now - lastPersist > 250) {
+        lastPersist = now;
+        const snapshot = { ...running, message: i18n.t('jobs.status.working'), liveOutput, activity };
+        persistChain = persistChain.then(() => saveJob(snapshot));
+      }
+    };
+    if (bridge.runsJobs) {
+      // The bridge runs every step itself; if this socket drops, reconcileBridgeJobs() collects the result.
+      bridgeRequestIds.set(job.id, job.id);
+      await bridge.startJob(agent, job.id, fullPrompts, onUpdate);
+      bridgeRequestIds.delete(job.id);
+      await persistChain;
+      const done = await pollBridgeJob({ ...running, liveOutput, activity });
+      // If the status request itself failed, the job stays running and reconcile finishes it later.
+      return await saveAndReturn(done);
+    }
+    // Older bridges: send one step at a time.
     for (let i = 0; i < prompts.length; i++) {
       const p = prompts[i];
       await saveJob({ ...running, message: i18n.t('jobs.status.workingStep', { step: i + 1, total: prompts.length }) });
-      const outputInstructions = job.type === 'recommend-skills' ? RECOMMEND_ACP_OUTPUT : 'Do not modify any files; answer directly.';
-      const fullPrompt = `${systemFor(job.type)}\n\n${outputInstructions}\n\n${p.text}`;
       const requestId = `${job.id}:${i}`;
       bridgeRequestIds.set(job.id, requestId);
-      const r = await bridge.run(agent, fullPrompt, (u) => {
-        const kind = u?.sessionUpdate;
-        if (kind === 'agent_message_chunk' && u.content?.type === 'text') liveOutput += u.content.text ?? '';
-        if (kind === 'agent_thought_chunk' && u.content?.type === 'text') activity = [...activity, `Thinking: ${u.content.text}`].slice(-80);
-        if (kind === 'tool_call' || kind === 'tool_call_update') activity = [...activity, `${kind === 'tool_call' ? 'Tool' : 'Tool update'}: ${u.title ?? u.toolCall?.title ?? u.kind ?? 'working'}`].slice(-80);
-        const now = Date.now();
-        if (now - lastPersist > 250) {
-          lastPersist = now;
-          const snapshot = { ...running, message: i18n.t('jobs.status.workingStep', { step: i + 1, total: prompts.length }), liveOutput, activity };
-          persistChain = persistChain.then(() => saveJob(snapshot));
-        }
-      }, requestId);
+      const r = await bridge.run(agent, fullPrompts[i], onUpdate, requestId);
       bridgeRequestIds.delete(job.id);
       if (job.type === 'recommend-skills') recResult = extractJson(r.text);
       else results[p.sessionId!] = job.type === 'judge' ? extractJson(r.text) : { markdown: r.text };
@@ -371,7 +388,9 @@ export async function pollBridgeJob(job: JobRecord): Promise<JobRecord> {
   if (status.state === 'unknown') return { ...job, ...common, state: 'error', finishedAt: Date.now(), message: i18n.t('errors.restartBridge') };
   if (status.state === 'error') return { ...job, ...common, state: 'error', finishedAt: Date.now(), message: status.message ?? i18n.t('errors.jobFailed') };
 
-  const steps: { state: string; text?: string }[] = Array.isArray(status.steps) ? status.steps : [];
+  let steps: { state: string; text?: string }[] = Array.isArray(status.steps) ? status.steps : [];
+  // A bridge started before per-step results existed reports one run as top-level `text`.
+  if (!steps.length && status.state === 'done' && typeof status.text === 'string') steps = [{ state: 'done', text: status.text }];
   const expected = job.type === 'recommend-skills' ? 1 : job.sessionIds.length;
   if (status.state === 'running') return { ...job, ...common, state: 'running', message: i18n.t('jobs.status.working') };
   // Every step the bridge knows about has finished, but the connection dropped before this page
@@ -394,15 +413,21 @@ export async function pollBridgeJob(job: JobRecord): Promise<JobRecord> {
  * Bring stored bridge jobs up to date after a reload or reconnect. Jobs that this page is
  * still running are skipped, because their own runner will save their result.
  */
+let reconcileTimer: ReturnType<typeof setTimeout> | undefined;
 export async function reconcileBridgeJobs() {
+  clearTimeout(reconcileTimer);
   if (!bridge.connected) return;
+  let pending = false;
   for (const job of await loadJobs()) {
     if (job.runner !== 'bridge' || (job.state !== 'running' && job.state !== 'waiting')) continue;
     if (activeBridgeJobs.has(job.id)) continue;
     const next = await pollBridgeJob(job);
-    if (next.state === job.state && next.message === job.message) continue;
+    if (next.state === 'running' || next.state === 'waiting') pending = true;
+    if (next.state === job.state && next.message === job.message && next.liveOutput === job.liveOutput) continue;
     // Re-read before saving: the user may have cancelled the job while the bridge was being asked.
     const fresh = (await loadJobs()).find((j) => j.id === job.id);
     if (fresh && fresh.state === job.state) await saveJob(next);
   }
+  // Jobs the bridge is still running finish later; keep checking until they do.
+  if (pending) reconcileTimer = setTimeout(() => void reconcileBridgeJobs(), 2000);
 }
