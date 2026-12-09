@@ -150,6 +150,7 @@ pasta
 arquivos
 importação
 ponte
+Inicie e conecte o bridge local (Agent Lab) para carregar esses chats.
 ## drop
 Solte arquivos de sessão, pastas, um .zip ou um relatório exportado
 Detecta automaticamente Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, chat do VS Code e gravações ACP, além de exportações .html / .asa.json / OTLP deste app.
@@ -350,6 +351,13 @@ saída
 Custos estimados usam preços de tabela do LiteLLM (Configurações → Preços).
 arquivo alterado
 última chamada
+Afirmações de "passou" não verificadas
+disse que {{claim}} passa, nunca rodou
+disse que {{claim}} passa, última execução falhou
+disse que {{claim}} passa, arquivos mudaram depois
+última execução
+testes
+build
 ## evals
 LLM como juiz
 Dá notas de 1 a 5 para 7 critérios, emite um veredito e identifica modos de falha. As justificativas citam ids de eventos que você pode clicar para ver as evidências.
@@ -801,6 +809,7 @@ sessão
 Exportado pelo AI Agent Session Analyzer
 importe este arquivo em
 para o trace interativo
+afirmação(ões) de "passou" não verificada(s)
 ## connect
 Motor
 Agente local

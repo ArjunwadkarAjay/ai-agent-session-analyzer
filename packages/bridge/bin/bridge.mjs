@@ -15,6 +15,7 @@ import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { runPrompt, AcpChat } from '../lib/acp.mjs';
 import { pairingUrl } from '../lib/pairing.mjs';
+import { exportCursorSessions } from '../lib/cursor.mjs';
 
 const VERSION = '0.2.0';
 const PROTOCOL = 3;
@@ -128,9 +129,15 @@ const AGENTS = [
   { id: 'gemini', name: 'Gemini CLI', probe: 'gemini', command: ['gemini', '--experimental-acp'] },
   { id: 'copilot-cli', name: 'Copilot CLI', probe: 'copilot', command: ['copilot', '--acp'] },
   { id: 'pi', name: 'Pi', probe: 'pi', command: ['npx', '-y', 'pi-acp'] },
+  // Cursor's CLI speaks ACP natively (`agent acp`). Its installer adds both `cursor-agent` and the
+  // generic `agent`; prefer the unambiguous name when it is on PATH.
+  { id: 'cursor', name: 'Cursor CLI', probe: ['cursor-agent', 'agent'], command: (bin) => [bin, 'acp'] },
 ].map((a) => {
   const env = process.env[`ASA_ACP_${a.id.toUpperCase().replace(/-/g, '_')}`];
-  return { ...a, command: env ? env.split(' ').filter(Boolean) : a.command, overridden: !!env };
+  const probes = [a.probe].flat();
+  const bin = probes.find(which) ?? probes[0];
+  const command = typeof a.command === 'function' ? a.command(bin) : a.command;
+  return { ...a, probe: bin, command: env ? env.split(' ').filter(Boolean) : command, overridden: !!env };
 });
 
 function which(bin) {
@@ -153,6 +160,7 @@ const SKILL_DIRS = {
   gemini: { project: ['.agents/skills', '.gemini/skills'], global: ['.gemini/skills'] },
   'copilot-cli': { project: ['.agents/skills', '.github/skills'], global: ['.copilot/skills'] },
   pi: { project: ['.agents/skills', '.pi/skills'], global: ['.agents/skills', '.pi/agent/skills'] },
+  cursor: { project: ['.agents/skills', '.cursor/skills', '.claude/skills'], global: ['.cursor/skills', '.claude/skills'] },
 };
 const MARKER = 'asa-run-job';
 
@@ -524,6 +532,15 @@ function onConnection(ws, req) {
       return;
     }
     if (msg.type === 'read-sessions') {
+      // Cursor keeps all chats in one SQLite database that can reach tens of GB, so the bridge
+      // reads it here and sends one small file per conversation instead of the database.
+      if (msg.agent === 'cursor') {
+        try {
+          return send({ type: 'files', id: msg.id, files: await exportCursorSessions() });
+        } catch (e) {
+          return send({ type: 'error', id: msg.id, message: `Could not read Cursor history: ${e.message}` });
+        }
+      }
       if (!SESSION_ROOTS[msg.agent]) return send({ type: 'error', id: msg.id, message: `Unknown agent ${msg.agent}` });
       try {
         send({ type: 'files', id: msg.id, files: collect(msg.agent) });

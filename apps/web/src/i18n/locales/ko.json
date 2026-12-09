@@ -161,7 +161,8 @@
       "files": "파일",
       "import": "가져오기",
       "bridge": "브리지"
-    }
+    },
+    "bridgeOnly": "이 채팅을 불러오려면 로컬 브리지를 시작하고 연결하세요 (Agent Lab)."
   },
   "drop": {
     "title": "세션 파일, 폴더, .zip 또는 내보낸 보고서를 끌어다 놓으세요",
@@ -379,7 +380,14 @@
     "output": "출력",
     "costHint": "추정 비용은 LiteLLM 정가를 사용합니다(설정 → 가격).",
     "loopEdit": "파일 변경",
-    "loopLast": "마지막 호출"
+    "loopLast": "마지막 호출",
+    "unverifiedClaims": "검증되지 않은 '통과' 주장",
+    "claimNeverRan": "{{claim}} 통과라고 했지만 실행 없음",
+    "claimLastRunFailed": "{{claim}} 통과라고 했지만 마지막 실행 실패",
+    "claimStale": "{{claim}} 통과라고 했지만 이후 파일 변경",
+    "claimRun": "마지막 실행",
+    "claimTests": "테스트",
+    "claimBuild": "빌드"
   },
   "evals": {
     "title": "LLM 평가자",
@@ -886,7 +894,8 @@
     "session": "세션",
     "exportedBy": "AI Agent Session Analyzer에서 내보냄",
     "importHint": "이 파일 가져오기:",
-    "forTrace": "에서 인터랙티브 트레이스 보기"
+    "forTrace": "에서 인터랙티브 트레이스 보기",
+    "unverifiedClaims": "검증되지 않은 '통과' 주장"
   },
   "connect": {
     "engine": "엔진",

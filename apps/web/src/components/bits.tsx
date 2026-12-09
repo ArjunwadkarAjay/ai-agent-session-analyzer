@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bot, BookOpen, FilePen, Terminal, Search, Globe, Brain, Wrench, Trash2, MoveRight, ToggleLeft, CircleCheck, CircleAlert, CircleX, Ban, Loader, Sparkles, Code2, GitPullRequest, Boxes, Radio, MessageSquare } from 'lucide-react';
+import { Bot, BookOpen, FilePen, Terminal, Search, Globe, Brain, Wrench, Trash2, MoveRight, ToggleLeft, CircleCheck, CircleAlert, CircleX, Ban, Loader, Sparkles, Code2, GitPullRequest, Boxes, Radio, MessageSquare, MousePointer2 } from 'lucide-react';
 import type { AgentId, ToolKind, ToolStatus } from '@asa/core';
 import { cn } from '@/lib/utils';
 import { Tip } from './ui/overlay';
@@ -12,6 +12,7 @@ export const AGENT_META: Record<AgentId, { name: string; short: string; icon: Re
   pi: { name: 'Pi', short: 'Pi', icon: Bot, dot: '#8b5cf6' },
   'copilot-cli': { name: 'Copilot CLI', short: 'Copilot', icon: GitPullRequest, dot: '#3b82f6' },
   'vscode-copilot': { name: 'VS Code Copilot Chat', short: 'VS Code', icon: MessageSquare, dot: '#0ea5e9' },
+  cursor: { name: 'Cursor', short: 'Cursor', icon: MousePointer2, dot: '#71717a' },
   acp: { name: 'ACP recording', short: 'ACP', icon: Radio, dot: '#ec4899' },
   unknown: { name: 'Imported trace', short: 'Trace', icon: Bot, dot: '#a1a1aa' },
 };

@@ -161,7 +161,8 @@
       "files": "ファイル",
       "import": "インポート",
       "bridge": "ブリッジ"
-    }
+    },
+    "bridgeOnly": "これらのチャットを読み込むには、ローカルブリッジを起動して接続してください（Agent Lab）。"
   },
   "drop": {
     "title": "セッションファイル、フォルダー、.zip、またはエクスポートしたレポートをドロップ",
@@ -379,7 +380,14 @@
     "output": "出力",
     "costHint": "推定コストには LiteLLM の定価を使います（設定 → 料金）。",
     "loopEdit": "ファイル変更",
-    "loopLast": "最後の呼び出し"
+    "loopLast": "最後の呼び出し",
+    "unverifiedClaims": "裏付けのない「成功」発言",
+    "claimNeverRan": "{{claim}}成功と発言、実行なし",
+    "claimLastRunFailed": "{{claim}}成功と発言、直近の実行は失敗",
+    "claimStale": "{{claim}}成功と発言、その後ファイル変更あり",
+    "claimRun": "直近の実行",
+    "claimTests": "テスト",
+    "claimBuild": "ビルド"
   },
   "evals": {
     "title": "LLM による評価",
@@ -886,7 +894,8 @@
     "session": "セッション",
     "exportedBy": "AI Agent Session Analyzer でエクスポート",
     "importHint": "このファイルのインポート先:",
-    "forTrace": "でインタラクティブなトレースを表示"
+    "forTrace": "でインタラクティブなトレースを表示",
+    "unverifiedClaims": "裏付けのない「成功」発言"
   },
   "connect": {
     "engine": "エンジン",

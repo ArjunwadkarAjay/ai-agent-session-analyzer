@@ -161,7 +161,8 @@
       "files": "archivos",
       "import": "importación",
       "bridge": "puente"
-    }
+    },
+    "bridgeOnly": "Inicia y conecta el bridge local (Agent Lab) para cargar estos chats."
   },
   "drop": {
     "title": "Suelta archivos de sesión, carpetas, un .zip o un informe exportado",
@@ -379,7 +380,14 @@
     "output": "salida",
     "costHint": "Los costos estimados usan precios de lista de LiteLLM (Configuración → Precios).",
     "loopEdit": "archivo modificado",
-    "loopLast": "última llamada"
+    "loopLast": "última llamada",
+    "unverifiedClaims": "Afirmaciones de «pasa» sin verificar",
+    "claimNeverRan": "dijo que {{claim}} pasa, nunca se ejecutó",
+    "claimLastRunFailed": "dijo que {{claim}} pasa, la última ejecución falló",
+    "claimStale": "dijo que {{claim}} pasa, archivos cambiados después",
+    "claimRun": "última ejecución",
+    "claimTests": "tests",
+    "claimBuild": "build"
   },
   "evals": {
     "title": "LLM como juez",
@@ -886,7 +894,8 @@
     "session": "sesión",
     "exportedBy": "Exportado con AI Agent Session Analyzer",
     "importHint": "importa este archivo en",
-    "forTrace": "para ver la traza interactiva"
+    "forTrace": "para ver la traza interactiva",
+    "unverifiedClaims": "afirmación(es) de «pasa» sin verificar"
   },
   "connect": {
     "engine": "Motor",

@@ -65,6 +65,17 @@ Results from experiments that were run on synthetic data only. Revisit them once
 - **Open question:** the synthetic stuck cases always fail. Real stuck loops may repeat calls that pass, and the candidate rule would miss those.
 - **To check:** run the current and candidate rules over real session transcripts, with the sub-agent blind review as the labelling step, and compare precision and recall on real data.
 
+
+### Cursor history (added from feedback)
+
+- The importer follows the community-documented layout of `state.vscdb` (`composerData:<id>`, `bubbleId:<id>:<bubble>`). Check it against a real recent Cursor database and record any field changes in a fixture.
+- Older chats that Cursor keeps only in `agentKv:*` rows are not read yet.
+- Tokens are estimated when Cursor stores zeros. Compare the estimates against Cursor's usage dashboard to see how far off they are.
+
+### "Tests pass" claim check (added from feedback)
+
+- Measure false positives and misses on real sessions, as was done for the loop rule.
+
 ## Protocol references
 
 - [A2A Protocol Specification](https://a2a-protocol.org/latest/specification/)

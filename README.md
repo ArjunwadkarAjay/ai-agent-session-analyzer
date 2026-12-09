@@ -12,7 +12,7 @@ Inspect AI coding-agent session traces in a web UI, ask an in-app AI assistant a
 
 | | |
 |---|---|
-| **Multi-agent sources** | Claude Code · Codex CLI · OpenCode (SQLite + WAL) · Pi · GitHub Copilot CLI · VS Code Copilot Chat · ACP recordings. The app shows the default session folder for your OS and requests folder access with one click. Firefox and Safari get upload, drag-and-drop and `.zip` fallbacks. |
+| **Multi-agent sources** | Claude Code · Codex CLI · OpenCode (SQLite + WAL) · Pi · GitHub Copilot CLI · VS Code Copilot Chat · Cursor (through the local bridge) · ACP recordings. The app shows the default session folder for your OS and requests folder access with one click. Firefox and Safari get upload, drag-and-drop and `.zip` fallbacks. |
 | **Trace viewer** | Phoenix/MLflow-style span tree (session → turn → model call → tool call / sub-agent), with a span detail pane, a Gantt timeline that compresses idle gaps, a chat-style conversation view, a per-file diff view, keyboard navigation and a ⌘K command palette. |
 | **Metrics** | Tokens, cache-hit ratio, cost (reported by the agent, or estimated from [LiteLLM's price list](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json), fetched on every load), tool error and denial rates, loop and retry detection, read-before-edit, edit churn, verification after the last edit, corrections, interruptions and compactions. These feed a composite **quality score** with adjustable weights. |
 | **Compare** | Put 2–4 sessions side by side: a delta table, a radar chart of the score profile, and aligned tool-call sequences. |
@@ -49,8 +49,11 @@ Use a Chromium-based browser (Chrome, Edge, Arc, Brave) for persistent folder ac
 | Pi | `~/.pi/agent/sessions` | `%USERPROFILE%\.pi\agent\sessions` |
 | Copilot CLI | `~/.copilot/session-state` | `%USERPROFILE%\.copilot\session-state` |
 | VS Code Copilot Chat | mac `~/Library/Application Support/Code/User/workspaceStorage`, Linux `~/.config/Code/User/workspaceStorage` | `%APPDATA%\Code\User\workspaceStorage` |
+| Cursor | mac `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb`, Linux `~/.config/Cursor/User/globalStorage/state.vscdb` | `%APPDATA%\Cursor\User\globalStorage\state.vscdb` |
 
 Chrome's folder picker blocks `~/Library` and `%APPDATA%`. For VS Code on macOS or Windows, either copy the folder elsewhere (the app shows the command) or use the local bridge.
+
+Cursor keeps every chat in one SQLite database that can grow to tens of GB, so only the local bridge loads it (Node 22.5 or newer). The bridge reads it in place and sends one small file per chat. Recent Cursor versions store zero token counts locally, so tokens are then estimated from text length (about 4 characters per token) and the session says so. The format is undocumented and may change between Cursor versions.
 
 ## Connecting your coding agent
 
@@ -62,7 +65,7 @@ The five analysis skills live in [`skills/`](skills) and install with the standa
 npx skills add ArjunwadkarAjay/ai-agent-session-analyzer -a claude-code -g -y
 ```
 
-Swap or repeat `-a` for other agents (`codex`, `opencode`, `pi`, `github-copilot`, `gemini-cli`). Agent Lab builds the command for you.
+Swap or repeat `-a` for other agents (`codex`, `opencode`, `pi`, `github-copilot`, `gemini-cli`, `cursor`). Agent Lab builds the command for you.
 
 | Scope | Where it installs (Claude Code) | Seen by the agent when… |
 |---|---|---|
@@ -82,13 +85,13 @@ It runs straight from this repository; nothing is published to npm. (`npx agent-
 The bridge:
 - starts a WebSocket server on `localhost:47321`, protected by a pairing token. It listens on both loopback addresses, `127.0.0.1` and `::1`, so `localhost` works however your OS resolves it. The app also falls back between `localhost` and `127.0.0.1` on its own;
 - prints a pairing link that connects the app automatically. It doesn't open the browser by itself: press **o + Enter** in the terminal to open the link (**q + Enter** quits), or start with `--open` to open it right away;
-- runs your agent over the [Agent Client Protocol](https://agentclientprotocol.com) (Claude Code, Codex, OpenCode, Gemini, Copilot or Pi) in the folder you started it from, for the assistant chat and for batch jobs;
+- runs your agent over the [Agent Client Protocol](https://agentclientprotocol.com) (Claude Code, Codex, OpenCode, Gemini, Copilot, Pi or Cursor CLI) in the folder you started it from, for the assistant chat and for batch jobs;
 - serves session folders the browser cannot pick;
 - records ACP transcripts to `~/.asa/acp-recordings/`.
 
 While the bridge is running, its terminal output also shows ACP activity for each agent, including process startup, tool calls and status, thinking/response progress, permission decisions, stderr, cancellations, failures and elapsed time. Prompt and response contents are not printed; use the recorded ACP transcripts when full exchange details are needed.
 
-Options: `--cwd <dir>`, `--port <n>`, `--app <url>` (when you host the app elsewhere, or run it locally), `--origin <url>`, `--open` and `--no-record`. If `--app` includes a HashRouter route such as `https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab`, the pairing link keeps that route. Claude Code and Codex run through the maintained ACP adapters `@agentclientprotocol/claude-agent-acp` and `@agentclientprotocol/codex-acp`; the older `@zed-industries/*` packages are deprecated. ACP adapter commands can be overridden with `ASA_ACP_<AGENT>` environment variables.
+Options: `--cwd <dir>`, `--port <n>`, `--app <url>` (when you host the app elsewhere, or run it locally), `--origin <url>`, `--open` and `--no-record`. If `--app` includes a HashRouter route such as `https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab`, the pairing link keeps that route. Claude Code and Codex run through the maintained ACP adapters `@agentclientprotocol/claude-agent-acp` and `@agentclientprotocol/codex-acp`; the older `@zed-industries/*` packages are deprecated. Cursor CLI runs through its built-in ACP server (`cursor-agent acp`, or `agent acp`); log in with `cursor-agent login` first. ACP adapter commands can be overridden with `ASA_ACP_<AGENT>` environment variables.
 
 **Using the GitHub Pages app with the bridge (Chrome's Local Network Access).** The deployed app is a public HTTPS site. Chrome lets such a site open a WebSocket to your own computer only after you allow it.
 - When the app connects, Chrome asks whether the site may access apps and devices on this computer. Choose **Allow**.
@@ -118,6 +121,15 @@ packages/bridge   Optional local bridge (Node, ws, ACP over stdio); run with npx
 The normalised model uses **ACP** vocabulary (user / agent message, thought, `tool_call` with ACP `ToolKind`, plan). The derived span tree follows the **OpenTelemetry GenAI semantic conventions** (`invoke_agent` → `chat` → `execute_tool`).
 
 Vendor log formats are undocumented and change between releases, so each adapter is tolerant of version differences. The mappings draw on [agentparse](https://github.com/qoop-si/agentparse), [atrace](https://github.com/naveengovind/atrace) and [agent-session-otel](https://pypi.org/project/agent-session-otel/).
+
+### Documentation
+
+[`docs/`](docs/README.md) holds the architecture and requirements docs:
+- a [glossary](docs/terms.md)
+- C4 diagrams: [system context](docs/c4/level-1-system-context.md) and [containers](docs/c4/level-2-containers.md)
+- [architecture decision records](docs/adr/README.md)
+- [user flows](docs/user-flows/) written as use cases
+- [requirements in EARS notation](docs/ears/)
 
 ## Translations
 

@@ -153,6 +153,20 @@ export function MetricsView({ session, m, onOpen }: { session: Session; m: Sessi
             <Row icon={<Hand />} label={t('metrics.interruptions')} value={m.interruptions} warn={m.interruptions > 0} />
             <Row icon={<Database />} label={t('metrics.compactions')} value={m.compactions} warn={m.compactions > 1} />
             <Row icon={<AlertTriangle />} label={t('metrics.apiErrors')} value={m.apiErrors} warn={m.apiErrors > 0} />
+            <Row icon={<FlaskConical />} label={t('metrics.unverifiedClaims')} value={m.unverifiedClaims.length} warn={m.unverifiedClaims.length > 0} />
+            {/* "Tests pass" said by the agent, checked against the commands it actually ran. */}
+            {m.unverifiedClaims.slice(0, 3).map((c) => (
+              <div key={`${c.eventId}-${c.claim}`} className="space-y-1">
+                <button onClick={() => onOpen(c.eventId)} className="block w-full cursor-pointer truncate rounded-ui-sm bg-warning-bg px-2 py-1 text-start text-[11px] text-warning hover:underline" title={c.text}>
+                  {t(c.kind === 'never_ran' ? 'metrics.claimNeverRan' : c.kind === 'last_run_failed' ? 'metrics.claimLastRunFailed' : 'metrics.claimStale', { claim: t(c.claim === 'tests' ? 'metrics.claimTests' : 'metrics.claimBuild') })}
+                </button>
+                {c.evidenceEventId && (
+                  <div className="flex gap-3 ps-2 text-[11px]">
+                    <button type="button" onClick={() => onOpen(c.evidenceEventId!)} className="cursor-pointer text-primary hover:underline">{t('metrics.claimRun')}</button>
+                  </div>
+                )}
+              </div>
+            ))}
             {m.loops.slice(0, 3).map((l) => (
               <div key={l.signature} className="space-y-1">
                 <button onClick={() => onOpen(l.eventIds[0])} className="ltr block w-full cursor-pointer truncate rounded-ui-sm bg-warning-bg px-2 py-1 text-start font-mono text-[11px] text-warning hover:underline" title={l.signature}>

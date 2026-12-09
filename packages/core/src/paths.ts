@@ -13,6 +13,8 @@ export interface AgentLocation {
   alternatives?: Partial<Record<OS, string[]>>;
   /** Chromium blocks some system folders in showDirectoryPicker */
   pickerBlocked?: Partial<Record<OS, string>>;
+  /** Only the local bridge can read this agent's history (the browser loads its exported files). */
+  bridgeOnly?: boolean;
   notes?: string;
 }
 
@@ -68,6 +70,23 @@ export const AGENT_LOCATIONS: AgentLocation[] = [
       windows: 'Chrome blocks %APPDATA% in the folder picker. Copy workspaceStorage elsewhere first, or use the local bridge.',
     },
   },
+  {
+    agent: 'cursor',
+    folder: {
+      macos: '~/Library/Application Support/Cursor/User/globalStorage',
+      linux: '~/.config/Cursor/User/globalStorage',
+      windows: '%APPDATA%\\Cursor\\User\\globalStorage',
+    },
+    layout: 'state.vscdb (SQLite: cursorDiskKV composerData:<id>, bubbleId:<id>:<bubble>) → loaded as <id>.cursor.json',
+    envOverride: 'CURSOR_USER_DIR',
+    bridgeOnly: true,
+    pickerBlocked: {
+      macos: 'Cursor keeps every chat in one SQLite database that can grow to tens of GB. Load it with the local bridge, which reads it in place and sends one small file per chat.',
+      linux: 'Cursor keeps every chat in one SQLite database that can grow to tens of GB. Load it with the local bridge, which reads it in place and sends one small file per chat.',
+      windows: 'Cursor keeps every chat in one SQLite database that can grow to tens of GB. Load it with the local bridge, which reads it in place and sends one small file per chat.',
+    },
+    notes: 'Recent Cursor versions store zero token counts locally; tokens are then estimated from text length (about 4 characters per token). The format is undocumented and may change between Cursor versions.',
+  },
 ];
 
 export function detectOS(nav: { userAgent?: string; platform?: string; userAgentData?: { platform?: string } } | undefined): OS {
@@ -85,7 +104,7 @@ export function revealHiddenHint(os: OS): string {
 
 /** Shell command that copies a picker-blocked folder somewhere pickable. */
 export function copyCommand(loc: AgentLocation, os: OS): string | undefined {
-  if (!loc.pickerBlocked?.[os]) return undefined;
+  if (!loc.pickerBlocked?.[os] || loc.bridgeOnly) return undefined;
   const src = loc.folder[os];
   if (os === 'windows') return `robocopy "${src}" "%USERPROFILE%\\Documents\\agent-sessions\\${loc.agent}" *.json *.jsonl /S`;
   return `mkdir -p ~/agent-sessions && rsync -a --include='*/' --include='*.json' --include='*.jsonl' --exclude='*' "${src.replace('~', '$HOME')}/" ~/agent-sessions/${loc.agent}/`;
