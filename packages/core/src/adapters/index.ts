@@ -8,6 +8,7 @@ import { piAdapter } from './pi';
 import { copilotCliAdapter } from './copilot';
 import { vscodeCopilotAdapter } from './vscode';
 import { acpAdapter } from './acp';
+import { cursorAdapter } from './cursor';
 
 export const ADAPTERS: Record<Exclude<AgentId, 'unknown'>, Adapter> = {
   'claude-code': claudeAdapter,
@@ -16,6 +17,7 @@ export const ADAPTERS: Record<Exclude<AgentId, 'unknown'>, Adapter> = {
   pi: piAdapter,
   'copilot-cli': copilotCliAdapter,
   'vscode-copilot': vscodeCopilotAdapter,
+  cursor: cursorAdapter,
   acp: acpAdapter,
 };
 
@@ -42,7 +44,7 @@ export async function parseAgentFiles(agent: Exclude<AgentId, 'unknown'>, files:
 export async function sniffAgent(file: SourceFile): Promise<Exclude<AgentId, 'unknown'> | null> {
   if (/opencode\.db$/.test(file.path)) return 'opencode';
   const head = (await file.text()).slice(0, 20000);
-  const order: Exclude<AgentId, 'unknown'>[] = ['acp', 'codex', 'pi', 'copilot-cli', 'vscode-copilot', 'opencode', 'claude-code'];
+  const order: Exclude<AgentId, 'unknown'>[] = ['acp', 'cursor', 'codex', 'pi', 'copilot-cli', 'vscode-copilot', 'opencode', 'claude-code'];
   for (const id of order) if (ADAPTERS[id].sniff?.(head, file.path)) return id;
   return null;
 }

@@ -15,7 +15,7 @@ export default function GetStartedPage() {
   return (
     <div className="mx-auto max-w-4xl py-6 sm:py-12">
       <div className="mb-6 flex items-center gap-1.5">
-        {(['claude-code', 'codex', 'opencode', 'pi', 'copilot-cli', 'vscode-copilot'] as const).map((a) => (
+        {(['claude-code', 'codex', 'opencode', 'pi', 'copilot-cli', 'vscode-copilot', 'cursor'] as const).map((a) => (
           <AgentIcon key={a} agent={a} size="sm" />
         ))}
       </div>

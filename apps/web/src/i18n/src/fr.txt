@@ -150,6 +150,7 @@ dossier
 fichiers
 import
 passerelle
+Lancez et connectez le bridge local (Agent Lab) pour charger ces chats.
 ## drop
 Déposez des fichiers de session, des dossiers, un .zip ou un rapport exporté
 Détecte automatiquement Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, le chat VS Code et les enregistrements ACP, ainsi que les exports .html / .asa.json / OTLP de cette app.
@@ -350,6 +351,13 @@ sortie
 Les coûts estimés utilisent les prix catalogue LiteLLM (Paramètres → Tarifs).
 fichier modifié
 dernier appel
+Affirmations « ça passe » non vérifiées
+{{claim}} annoncé(s) OK, jamais lancé(s)
+{{claim}} annoncé(s) OK, dernier lancement en échec
+{{claim}} annoncé(s) OK, fichiers modifiés depuis
+dernier lancement
+tests
+build
 ## evals
 LLM comme juge
 Note 7 critères de 1 à 5, rend un verdict et étiquette les modes d'échec. Les justifications citent des ids d'événements sur lesquels cliquer pour voir les preuves.
@@ -801,6 +809,7 @@ session
 Exporté avec AI Agent Session Analyzer
 importez ce fichier sur
 pour la trace interactive
+affirmation(s) « ça passe » non vérifiée(s)
 ## connect
 Moteur
 Agent local

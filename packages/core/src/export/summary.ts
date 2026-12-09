@@ -33,7 +33,7 @@ export function sessionSummary(s: Session, m: SessionMetrics, o: SummaryOptions 
     `Duration ${fmtDuration(m.durationMs)} (active ${fmtDuration(m.activeMs)}) · ${m.userPrompts} prompts · ${m.llmCalls} model calls`,
     `Tokens ${fmtTokens(m.totalTokens)} (cache hit ${Math.round(m.cacheHitRatio * 100)}%) · Cost ${fmtCost(m.cost)}${m.costSource === 'estimated' ? ' (est.)' : ''}`,
     `Tools ${m.toolCalls} calls, ${m.toolErrors} failed${m.toolDenied ? `, ${m.toolDenied} denied` : ''}${topTools ? ' · ' + topTools : ''}`,
-    `Files edited ${m.filesEdited.length} · tests run ${m.testRuns}${m.testFailures ? ` (${m.testFailures} failing)` : ''}`,
+    `Files edited ${m.filesEdited.length} · tests run ${m.testRuns}${m.testFailures ? ` (${m.testFailures} failing)` : ''}${m.unverifiedClaims.length ? ` · ${m.unverifiedClaims.length} unverified "pass" claim(s)` : ''}`,
     `Quality score ${m.scores.overall}/100 (reliability ${m.scores.reliability}, efficiency ${m.scores.efficiency}, process ${m.scores.process}, autonomy ${m.scores.autonomy})`,
     ev ? `LLM judge (${ev.judge}): ${ev.verdict} ${ev.overall}/100 – ${clip(ev.summary, 200)}` : '',
     '',

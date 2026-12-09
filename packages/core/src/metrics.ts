@@ -16,6 +16,22 @@ export interface LoopFinding {
   files: string[];
 }
 
+/**
+ * A sentence where the agent said tests or the build pass, checked against the commands it ran.
+ * - never_ran: no matching test/build command ran before the claim
+ * - last_run_failed: the latest matching command before the claim failed
+ * - stale: a file changed after the latest passing run, so that run no longer covers the claim
+ */
+export interface UnverifiedClaim {
+  eventId: string;
+  claim: 'tests' | 'build';
+  kind: 'never_ran' | 'last_run_failed' | 'stale';
+  /** the sentence that made the claim */
+  text: string;
+  /** the latest matching run before the claim, if any */
+  evidenceEventId?: string;
+}
+
 export interface SessionMetrics {
   durationMs: number;
   activeMs: number;
@@ -45,6 +61,8 @@ export interface SessionMetrics {
   testFailures: number;
   buildRuns: number;
   verifiedAfterLastEdit: boolean;
+  /** "tests pass" / "build succeeds" statements the tool calls do not back up */
+  unverifiedClaims: UnverifiedClaim[];
   interruptions: number;
   corrections: number;
   compactions: number;
@@ -81,6 +99,26 @@ const BUILD_RE = /\b(build|tsc|make|cargo (build|check|clippy)|go (build|vet)|co
 const CORRECTION_RE = /^(no[,.! ]|nope|stop|wait|undo|revert|don'?t|do not|that'?s (not|wrong)|wrong|actually|hmm,? no|why did you|you (didn'?t|broke|forgot)|it'?s still|still (broken|failing|not))/i;
 const CORRECTION_ANY = /\b(that'?s not what i|not what i (asked|wanted)|you broke|still (doesn'?t|does not|not) work|didn'?t work|wrong file|please revert)\b/i;
 const IDLE_GAP = 5 * 60 * 1000;
+const CLAIM_SUBJECT = { tests: /\b(tests?|test suite|specs?)\b/i, build: /\b(build|builds|compiles?|compiled|compilation|typecheck(s|ing)?|tsc|lint)\b/i };
+const CLAIM_PASS = {
+  tests: /\b(pass|passes|passed|(are|is|now|all|still) passing|green|succeed(s|ed)?)\b/i,
+  build: /\b(pass|passes|passed|green|succeed(s|ed)?|successful(ly)?|clean(ly)?|without (any )?errors)\b/i,
+};
+/** Hedges, plans, questions and negations: "let me check if tests pass", "tests don't pass yet". */
+const CLAIM_GUARD = /\b(not|no longer|never|if|whether|should|would|could|might|may|once|until|unless|ensure|make sure|verify|let me|let's|i'll|i will|will|going to|need to|try|to see|expect(ed)?|fail(s|ed|ing|ure|ures)?)\b|n't\b|\?/i;
+
+type RunStatus = { status: 'none' | 'passed' | 'failed'; eventId?: string; idx: number };
+
+/** Sentences in an assistant message that claim tests or the build pass, one per kind. */
+export function findPassClaims(text: string): { claim: 'tests' | 'build'; text: string }[] {
+  const out: { claim: 'tests' | 'build'; text: string }[] = [];
+  const sentences = text.split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim()).filter(Boolean);
+  for (const claim of ['tests', 'build'] as const) {
+    const hit = sentences.find((x) => x.length <= 300 && CLAIM_SUBJECT[claim].test(x) && CLAIM_PASS[claim].test(x) && !CLAIM_GUARD.test(x));
+    if (hit) out.push({ claim, text: hit });
+  }
+  return out;
+}
 
 export function commandOf(t: ToolEvent): string {
   const i: any = t.input;
@@ -111,6 +149,8 @@ export function computeMetrics(session: Session, opts: { prices?: Price[]; catal
   let editsTotal = 0, editsWithPriorRead = 0;
   let firstEditTs: number | undefined;
   let lastEditIdx = -1, lastVerifyIdx = -1;
+  const lastRun: Record<'tests' | 'build', RunStatus> = { tests: { status: 'none', idx: -1 }, build: { status: 'none', idx: -1 } };
+  const unverifiedClaims: UnverifiedClaim[] = [];
   const sigCounts = new Map<string, LoopFinding>();
   const timestamps: number[] = [];
   const models = new Set<string>();
@@ -137,6 +177,14 @@ export function computeMetrics(session: Session, opts: { prices?: Price[]; catal
         usage = addUsage(usage, ev.usage);
         outputTokens += ev.usage?.output ?? 0;
         if (ev.model) models.add(ev.model);
+        // Sub-agents report to the parent agent; only the main agent's statements reach the user.
+        if (depth === 0 && ev.text) {
+          for (const c of findPassClaims(ev.text)) {
+            const run = lastRun[c.claim];
+            const kind = run.status === 'none' ? 'never_ran' : run.status === 'failed' ? 'last_run_failed' : lastEditIdx > run.idx ? 'stale' : null;
+            if (kind) unverifiedClaims.push({ eventId: ev.id, claim: c.claim, kind, text: c.text, evidenceEventId: run.eventId });
+          }
+        }
         if (typeof ev.reportedCost === 'number') {
           cost += ev.reportedCost;
           reported++;
@@ -187,13 +235,17 @@ export function computeMetrics(session: Session, opts: { prices?: Price[]; catal
         }
         if (ev.kind === 'execute') {
           const cmd = commandOf(ev);
+          const runFailed = failed || (ev.exitCode != null && ev.exitCode !== 0);
+          const ran = ev.status !== 'denied' && ev.status !== 'pending';
           if (TEST_RE.test(cmd)) {
             testRuns++;
-            if (failed || (ev.exitCode != null && ev.exitCode !== 0)) testFailures++;
+            if (runFailed) testFailures++;
             lastVerifyIdx = idx;
+            if (ran) lastRun.tests = { status: runFailed ? 'failed' : 'passed', eventId: ev.id, idx };
           } else if (BUILD_RE.test(cmd)) {
             buildRuns++;
             lastVerifyIdx = idx;
+            if (ran) lastRun.build = { status: runFailed ? 'failed' : 'passed', eventId: ev.id, idx };
           }
         }
         prevTool = ev;
@@ -247,7 +299,7 @@ export function computeMetrics(session: Session, opts: { prices?: Price[]; catal
   const efficiency = clamp(
     85 + cacheHitRatio * 15 - Math.min(35, loopPenalty) - Math.max(0, maxChurn - 4) * 3 - Math.max(0, callsPerPrompt - 40) * 0.5 - compactions * 3,
   );
-  const process = clamp(30 + readBeforeEditRatio * 35 + (editsTotal === 0 ? 25 : verifiedAfterLastEdit ? 25 : testRuns + buildRuns > 0 ? 12 : 0) + (planUpdates > 0 ? 10 : 0) - testFailures * 1.5);
+  const process = clamp(30 + readBeforeEditRatio * 35 + (editsTotal === 0 ? 25 : verifiedAfterLastEdit ? 25 : testRuns + buildRuns > 0 ? 12 : 0) + (planUpdates > 0 ? 10 : 0) - testFailures * 1.5 - Math.min(15, unverifiedClaims.length * 5));
   const autonomy = clamp(100 - corrections * 15 - interruptions * 10 - toolDenied * 5);
   const w = opts.weights ?? DEFAULT_WEIGHTS;
   const wsum = w.reliability + w.efficiency + w.process + w.autonomy || 1;
@@ -282,6 +334,7 @@ export function computeMetrics(session: Session, opts: { prices?: Price[]; catal
     testFailures,
     buildRuns,
     verifiedAfterLastEdit,
+    unverifiedClaims,
     interruptions,
     corrections,
     compactions,

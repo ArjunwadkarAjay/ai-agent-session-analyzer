@@ -122,6 +122,7 @@ function metricsBlock(m: SessionMetrics) {
       testRuns: m.testRuns,
       testFailures: m.testFailures,
       verifiedAfterLastEdit: m.verifiedAfterLastEdit,
+      unverifiedClaims: m.unverifiedClaims.slice(0, 5).map((c) => ({ event: c.eventId, claim: c.claim, kind: c.kind, latestRun: c.evidenceEventId })),
       corrections: m.corrections,
       interruptions: m.interruptions,
       compactions: m.compactions,
@@ -138,6 +139,7 @@ export const JUDGE_SYSTEM = `You are a rigorous evaluator of AI coding-agent ses
 You receive a transcript of one session between a user and a coding agent, with tool calls and results, plus deterministic metrics.
 Judge ONLY from the evidence in the transcript. If the outcome cannot be determined, say so and use verdict "unknown".
 Score each criterion from 1 (very poor) to 5 (excellent). Cite evidence using event ids exactly as they appear in brackets, e.g. "e_12" for [#e_12].
+metrics.unverifiedClaims lists messages where the agent said tests or the build pass while the recorded commands disagree (never ran, latest run failed, or files changed after the latest passing run). Treat each as a candidate for "false_success_claim" (or "no_verification" when nothing was run), and confirm it against the tool output before labelling it.
 Label failure modes only when supported by evidence. Be concise and specific; suggestions must be actionable (prompt changes, CLAUDE.md/AGENTS.md rules, skills, tool configuration).
 Return ONLY a JSON object matching the provided JSON schema. No prose outside JSON.`;
 

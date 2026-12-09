@@ -24,11 +24,11 @@ async function freePort() {
   });
 }
 
-async function startBridge({ cwd, home, extra = [] }) {
+async function startBridge({ cwd, home, extra = [], env = {} }) {
   const port = await freePort();
   const proc = spawn('node', [BIN, '--port', String(port), '--token', 'secret', '--no-record', '--no-open', ...extra], {
     cwd,
-    env: { ...process.env, ASA_HOME: home, ASA_ACP_CLAUDE_CODE: stub.join(' ') },
+    env: { ...process.env, ASA_HOME: home, ASA_ACP_CLAUDE_CODE: stub.join(' '), ...env },
   });
   let out = '';
   await new Promise((res, rej) => {
@@ -322,6 +322,30 @@ test('default ACP adapters use the maintained @agentclientprotocol packages', ()
   assert.match(src, /@agentclientprotocol\/claude-agent-acp/);
   assert.match(src, /@agentclientprotocol\/codex-acp/);
   assert.doesNotMatch(src, /@zed-industries\/(claude-code|codex)-acp/);
+});
+
+test('Cursor CLI runs over its native ACP server (`cursor-agent acp`)', { skip: process.platform === 'win32' }, async () => {
+  const project = tmp('asa-proj-');
+  const home = tmp('asa-home-');
+  // A fake `cursor-agent` on PATH that hands its arguments to the stub ACP agent.
+  const bin = tmp('asa-bin-');
+  fs.writeFileSync(path.join(bin, 'cursor-agent'), `#!/bin/sh\nexec ${stub.join(' ')} "$@"\n`, { mode: 0o755 });
+  const b = await startBridge({ cwd: project, home, env: { PATH: `${bin}${path.delimiter}${process.env.PATH}` } });
+  try {
+    const c = client(b.port, 'http://localhost:5173');
+    await c.open;
+    c.send({ type: 'hello', token: 'secret' });
+    const ready = await c.wait((m) => m.type === 'ready');
+    const cursor = ready.agents.find((a) => a.id === 'cursor');
+    assert.ok(cursor?.available);
+    assert.equal(cursor.command, 'cursor-agent acp');
+    assert.ok('cursor' in ready.skills);
+    c.send({ type: 'run', id: 'cur1', agent: 'cursor', prompt: 'hi' });
+    const done = await c.wait((m) => m.id === 'cur1' && (m.type === 'done' || m.type === 'error'));
+    assert.equal(done.type, 'done', done.message);
+  } finally {
+    b.proc.kill();
+  }
 });
 
 test('pairing link is printed, not opened, by default; --open opts in', async () => {

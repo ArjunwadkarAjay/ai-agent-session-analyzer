@@ -161,7 +161,8 @@
       "files": "ফাইল",
       "import": "ইমপোর্ট",
       "bridge": "ব্রিজ"
-    }
+    },
+    "bridgeOnly": "এই চ্যাটগুলো লোড করতে লোকাল ব্রিজ চালু করে সংযোগ করুন (Agent Lab)।"
   },
   "drop": {
     "title": "সেশন ফাইল, ফোল্ডার, .zip বা এক্সপোর্ট করা রিপোর্ট এখানে ছেড়ে দিন",
@@ -379,7 +380,14 @@
     "output": "আউটপুট",
     "costHint": "আনুমানিক খরচে LiteLLM তালিকা মূল্য ব্যবহার হয় (সেটিংস → মূল্য)।",
     "loopEdit": "ফাইল পরিবর্তন",
-    "loopLast": "শেষ কল"
+    "loopLast": "শেষ কল",
+    "unverifiedClaims": "প্রমাণহীন \"পাস\" দাবি",
+    "claimNeverRan": "{{claim}} পাস বলেছে, কখনো চালানো হয়নি",
+    "claimLastRunFailed": "{{claim}} পাস বলেছে, শেষ রান ব্যর্থ",
+    "claimStale": "{{claim}} পাস বলেছে, পরে ফাইল বদলেছে",
+    "claimRun": "শেষ রান",
+    "claimTests": "টেস্ট",
+    "claimBuild": "বিল্ড"
   },
   "evals": {
     "title": "বিচারক হিসেবে LLM",
@@ -886,7 +894,8 @@
     "session": "সেশন",
     "exportedBy": "AI Agent Session Analyzer দিয়ে এক্সপোর্ট করা",
     "importHint": "এই ফাইলটি এখানে ইমপোর্ট করুন:",
-    "forTrace": "ইন্টারঅ্যাক্টিভ ট্রেস দেখার জন্য"
+    "forTrace": "ইন্টারঅ্যাক্টিভ ট্রেস দেখার জন্য",
+    "unverifiedClaims": "প্রমাণহীন \"পাস\" দাবি"
   },
   "connect": {
     "engine": "ইঞ্জিন",

@@ -135,6 +135,7 @@ export const HTML_LABELS = {
   autonomy: 'Autonomy',
   toolMix: 'Tool mix',
   loops: 'repeated-call loop(s)',
+  unverifiedClaims: 'unverified "pass" claim(s)',
   judge: 'LLM-as-judge',
   criterion: 'Criterion',
   score: 'Score',
@@ -220,7 +221,7 @@ ${card(T.filesEdited, String(m.filesEdited.length), `${m.testRuns} ${T.testRuns}
 </div>
 <section><h2>${esc(T.breakdown)}</h2>
 ${scoreBar(esc(T.reliability), m.scores.reliability)}${scoreBar(esc(T.efficiency), m.scores.efficiency)}${scoreBar(esc(T.process), m.scores.process)}${scoreBar(esc(T.autonomy), m.scores.autonomy)}
-<p class="muted">${esc(T.toolMix)}: ${kinds.map(([k, v]) => `${esc(k)} ${v}`).join(' · ') || '–'}${m.loops.length ? ` · ⚠ ${m.loops.length} ${esc(T.loops)}` : ''}</p>
+<p class="muted">${esc(T.toolMix)}: ${kinds.map(([k, v]) => `${esc(k)} ${v}`).join(' · ') || '–'}${m.loops.length ? ` · ⚠ ${m.loops.length} ${esc(T.loops)}` : ''}${m.unverifiedClaims.length ? ` · ⚠ ${m.unverifiedClaims.length} ${esc(T.unverifiedClaims)}` : ''}</p>
 </section>
 ${ev ? `<section><h2>${esc(T.judge)} · ${esc(ev.judge)} · ${esc(ev.verdict)} ${ev.overall}/100</h2><p>${miniMarkdown(ev.summary)}</p>
 <table><tr><th>${esc(T.criterion)}</th><th>${esc(T.score)}</th><th>${esc(T.rationale)}</th></tr>${ev.criteria.map((c) => `<tr><td>${esc(c.id)}</td><td>${c.score}/5</td><td>${esc(c.rationale)}</td></tr>`).join('')}</table>

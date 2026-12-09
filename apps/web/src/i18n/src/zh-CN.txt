@@ -150,6 +150,7 @@ Chrome、Edge、Arc 和 Brave 支持一键重新扫描。在这里你仍然可�
 文件
 导入
 桥接
+启动并连接本地桥接（Agent Lab）以加载这些聊天。
 ## drop
 拖入会话文件、文件夹、.zip 或导出的报告
 自动识别 Claude Code、Codex、OpenCode（.db + -wal）、Pi、Copilot CLI、VS Code 聊天和 ACP 录制，以及本应用导出的 .html / .asa.json / OTLP 文件。
@@ -350,6 +351,13 @@ API / 系统错误
 估算成本使用 LiteLLM 标价（设置 → 定价）。
 修改文件
 最后一次调用
+未经验证的“通过”声明
+声称{{claim}}通过，但从未运行
+声称{{claim}}通过，但最近一次运行失败
+声称{{claim}}通过，但之后文件有改动
+最近一次运行
+测试
+构建
 ## evals
 LLM 评审
 从 1 到 5 为 7 项标准打分，给出结论并标注失败模式。理由会引用事件 id，点击即可查看证据。
@@ -801,6 +809,7 @@ LLM 评审
 由 AI Agent Session Analyzer 导出
 可在此导入该文件：
 以获得交互式追踪视图
+条未经验证的“通过”声明
 ## connect
 引擎
 本地代理
