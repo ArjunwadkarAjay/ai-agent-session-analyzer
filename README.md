@@ -122,6 +122,15 @@ The normalised model uses **ACP** vocabulary (user / agent message, thought, `to
 
 Vendor log formats are undocumented and change between releases, so each adapter is tolerant of version differences. The mappings draw on [agentparse](https://github.com/qoop-si/agentparse), [atrace](https://github.com/naveengovind/atrace) and [agent-session-otel](https://pypi.org/project/agent-session-otel/).
 
+### Documentation
+
+[`docs/`](docs/README.md) holds the architecture and requirements docs:
+- a [glossary](docs/terms.md)
+- C4 diagrams: [system context](docs/c4/level-1-system-context.md) and [containers](docs/c4/level-2-containers.md)
+- [architecture decision records](docs/adr/README.md)
+- [user flows](docs/user-flows/) written as use cases
+- [requirements in EARS notation](docs/ears/)
+
 ## Translations
 
 Translations live in `apps/web/src/i18n/`:
