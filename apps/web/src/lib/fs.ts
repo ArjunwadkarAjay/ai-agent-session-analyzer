@@ -48,7 +48,8 @@ export async function walkDirectory(root: FileSystemDirectoryHandle, agent: Excl
       } else if (adapter.accepts(path)) {
         const fh = handle as FileSystemFileHandle;
         const file = await fh.getFile();
-        if (file.size > MAX_FILE) continue;
+        // The Cursor adapter reports an oversized database itself instead of silently skipping it.
+        if (file.size > MAX_FILE && !/state\.vscdb(-wal)?$/.test(name)) continue;
         out.push(wrapFile(path, () => fh.getFile(), file.size, file.lastModified));
         prog.files++;
         if (prog.files % 25 === 0) onProgress?.({ ...prog, current: path });

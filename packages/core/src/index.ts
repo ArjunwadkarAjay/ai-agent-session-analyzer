@@ -11,7 +11,7 @@ export * from './evals';
 export * from './jobs';
 export * from './sqlite-wal';
 export * from './import';
-export { ADAPTERS, parseAgentFiles, sniffAgent } from './adapters';
+export { ADAPTERS, parseAgentFiles, sniffAgent, cursorTooBig, CURSOR_BROWSER_MAX_BYTES } from './adapters';
 export type { Adapter, ParseContext, ParseResult } from './adapters';
 export { sessionToHtml, miniMarkdown, HTML_LABELS, type HtmlLabels } from './export/html';
 export { toOtlp, fromOtlp } from './export/otlp';

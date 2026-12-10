@@ -161,8 +161,7 @@
       "files": "Dateien",
       "import": "Import",
       "bridge": "Bridge"
-    },
-    "bridgeOnly": "Starte und verbinde die lokale Bridge (Agent Lab), um diese Chats zu laden."
+    }
   },
   "drop": {
     "title": "Sitzungsdateien, Ordner, ein .zip oder einen exportierten Bericht hier ablegen",

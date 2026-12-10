@@ -43,6 +43,7 @@ export async function parseAgentFiles(agent: Exclude<AgentId, 'unknown'>, files:
 /** Guess which agent produced a single file (used for drag & drop import). */
 export async function sniffAgent(file: SourceFile): Promise<Exclude<AgentId, 'unknown'> | null> {
   if (/opencode\.db$/.test(file.path)) return 'opencode';
+  if (/(^|\/)state\.vscdb(-wal)?$/.test(file.path)) return 'cursor';
   const head = (await file.text()).slice(0, 20000);
   const order: Exclude<AgentId, 'unknown'>[] = ['acp', 'cursor', 'codex', 'pi', 'copilot-cli', 'vscode-copilot', 'opencode', 'claude-code'];
   for (const id of order) if (ADAPTERS[id].sniff?.(head, file.path)) return id;
@@ -50,3 +51,4 @@ export async function sniffAgent(file: SourceFile): Promise<Exclude<AgentId, 'un
 }
 
 export type { Adapter, ParseContext };
+export { cursorTooBig, CURSOR_BROWSER_MAX_BYTES } from './cursor';

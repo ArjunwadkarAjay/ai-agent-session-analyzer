@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { FolderOpen, RefreshCw, Trash2, FolderInput, Upload, CheckCircle2, AlertTriangle, Info, Lock, Plug, ArrowRight, FileArchive, Check, ChevronDown } from 'lucide-react';
-import { AGENT_LOCATIONS, detectOS, revealHiddenHint, copyCommand, memoryFile, type OS } from '@asa/core';
+import { AGENT_LOCATIONS, cursorTooBig, detectOS, revealHiddenHint, copyCommand, memoryFile, type OS } from '@asa/core';
 import { useStore, type ParsableAgent } from '@/lib/store';
 import { Button, Card, Badge, PageHeader, SectionTitle, Callout } from '@/components/ui/primitives';
 import { Segmented, Tip } from '@/components/ui/overlay';
@@ -35,7 +35,10 @@ export default function SourcesPage() {
   const grant = async (agent: ParsableAgent) => {
     try {
       const src = await useStore.getState().addDirectorySource(agent);
-      if (src) toast.success(t('sources.loaded', { agent: AGENT_META[agent].name, count: src.sessionCount }), { description: src.warnings?.length ? src.warnings.join('\n') : undefined });
+      if (!src) return;
+      const description = src.warnings?.length ? src.warnings.join('\n') : undefined;
+      if (!src.sessionCount && description) toast.error(t('sources.openFailed'), { description });
+      else toast.success(t('sources.loaded', { agent: AGENT_META[agent].name, count: src.sessionCount }), { description });
     } catch (e: any) {
       toast.error(t('sources.openFailed'), { description: e?.message });
     }
@@ -179,6 +182,12 @@ function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)
       toast.error(t('sources.noFiles'), { description: loc.layout });
       return;
     }
+    const tooBig = loc.agent === 'cursor' ? cursorTooBig(files) : null;
+    if (tooBig) {
+      toast.error(t('sources.openFailed'), { description: tooBig });
+      e.target.value = '';
+      return;
+    }
     const n = await useStore.getState().addFiles(loc.agent, files, (e.target.files[0] as any).webkitRelativePath?.split('/')[0] ?? 'folder');
     toast.success(t('sources.loaded', { agent: AGENT_META[loc.agent].name, count: n }));
     e.target.value = '';
@@ -241,18 +250,14 @@ function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)
       </p>
       {loc.notes && <p className="text-[11px] text-muted-foreground">{loc.notes}</p>}
       <div className="flex flex-wrap gap-2">
-        {/* Agents whose history only the bridge can read (one huge database) skip the folder pickers. */}
-        {fsApi && !loc.bridgeOnly && (
+        {fsApi && (
           <Button size="sm" onClick={onGrant} loading={!!busy}>
             {!busy && <FolderOpen />} {t('sources.grant')}
           </Button>
         )}
-        {!loc.bridgeOnly && (
-          <Button size="sm" variant={fsApi ? 'outline' : 'default'} onClick={() => inputRef.current?.click()} disabled={!!busy}>
-            <FolderInput /> {fsApi ? t('sources.upload') : t('sources.choose')}
-          </Button>
-        )}
-        {loc.bridgeOnly && !bridgeOn && <p className="text-[11px] text-muted-foreground">{t('sources.bridgeOnly')}</p>}
+        <Button size="sm" variant={fsApi ? 'outline' : 'default'} onClick={() => inputRef.current?.click()} disabled={!!busy}>
+          <FolderInput /> {fsApi ? t('sources.upload') : t('sources.choose')}
+        </Button>
         {bridgeOn && (
           <Button
             size="sm"
@@ -287,10 +292,10 @@ export function DropZone({ compact }: { compact?: boolean }) {
     if (!files.length) return;
     const sources = [];
     for (const f of files) {
-      if (/\.zip$/i.test(f.name)) sources.push(...(await filesFromZip(f)).filter((x) => /\.(jsonl?|html?|db|db-wal)$/i.test(x.path)));
+      if (/\.zip$/i.test(f.name)) sources.push(...(await filesFromZip(f)).filter((x) => /\.(jsonl?|html?|db|db-wal|vscdb|vscdb-wal)$/i.test(x.path)));
       else sources.push(fileToSource(f));
     }
-    const r = await useStore.getState().importFiles(sources.filter((s) => /\.(jsonl?|html?|db|db-wal)$/i.test(s.path)));
+    const r = await useStore.getState().importFiles(sources.filter((s) => /\.(jsonl?|html?|db|db-wal|vscdb|vscdb-wal)$/i.test(s.path)));
     if (r.count) {
       toast.success(t('drop.imported', { count: r.count }), { description: r.errors.length ? t('drop.skipped', { count: r.errors.length }) : undefined });
       nav(r.count === 1 ? `/sessions/${encodeURIComponent(r.ids[0])}` : '/sessions');

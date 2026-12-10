@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { computeMetrics, memoryFile, parseAgentFiles, sniffAgent, type LlmEvent, type ToolEvent } from '../src';
+import { describe, it, expect, test } from 'vitest';
+import { CURSOR_BROWSER_MAX_BYTES, computeMetrics, memoryFile, parseAgentFiles, sniffAgent, type LlmEvent, type ToolEvent } from '../src';
 
 const exportFile = (bubbles: unknown[], extra: Record<string, unknown> = {}) =>
   memoryFile('cursor/c1.cursor.json', JSON.stringify({ cursorExport: 1, composerId: 'c1', name: 'Fix the parser', project: '/home/me/app', createdAt: 1_700_000_000_000, lastUpdatedAt: 1_700_000_100_000, bubbles, ...extra }));
@@ -61,4 +61,27 @@ describe('cursor adapter', () => {
     expect((await parseAgentFiles('cursor', [bad])).warnings[0]).toMatch(/not a Cursor export/);
     expect(await sniffAgent(exportFile(chat))).toBe('cursor');
   });
+});
+
+test('reads state.vscdb directly, and sends an oversized one to the bridge', async () => {
+  const SQL = await (await import('sql.js')).default();
+  const db = new SQL.Database();
+  db.run('CREATE TABLE cursorDiskKV (key TEXT UNIQUE, value BLOB)');
+  const put = (k: string, v: unknown) => db.run('INSERT INTO cursorDiskKV VALUES (?, ?)', [k, JSON.stringify(v)]);
+  put('composerData:c1', { composerId: 'c1', fullConversationHeadersOnly: [] });
+  put('composerConvHeaders:c1:000000', [{ bubbleId: 'b1' }, { bubbleId: 'b2' }]);
+  put('bubbleId:c1:b1', { bubbleId: 'b1', type: 1, text: 'Read it' });
+  put('bubbleId:c1:b2', { bubbleId: 'b2', type: 2, toolFormerData: { name: 'read_file_v2', status: 'completed', params: '{"targetFile":"a.ts"}' } });
+  const file = memoryFile('globalStorage/state.vscdb', db.export());
+  db.close();
+
+  const { sessions, warnings } = await parseAgentFiles('cursor', [file], { loadSqlJs: async () => SQL });
+  expect(warnings).toEqual([]);
+  expect(sessions.map((s) => s.id)).toEqual(['cursor:c1']);
+  expect(sessions[0].events.find((e) => e.type === 'tool')).toMatchObject({ kind: 'read', title: 'read_file_v2: a.ts', files: ['a.ts'] });
+
+  const big = { ...file, size: CURSOR_BROWSER_MAX_BYTES + 1 };
+  const r = await parseAgentFiles('cursor', [big], { loadSqlJs: async () => SQL });
+  expect(r.sessions).toEqual([]);
+  expect(r.warnings[0]).toContain('local bridge');
 });

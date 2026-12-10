@@ -1,18 +1,60 @@
 import { SESSION_SCHEMA, type Session, type SessionEvent, type ToolEvent, type LlmEvent, type ToolStatus } from '../model';
-import type { Adapter } from './types';
+import type { Adapter, ParseContext } from './types';
+import type { SourceFile } from '../source';
+import { applyWal } from '../sqlite-wal';
+import { cursorExports, prefixRange } from '../../../bridge/lib/cursor-shared.mjs';
 import { toMs, classifyTool, filesFromInput, projectFromCwd, firstLine, tryJson, stringify } from '../util';
 import { toolTitle } from './claude';
 
 /**
- * Cursor chat history, as exported by the local bridge (packages/bridge/lib/cursor.mjs):
+ * Cursor chat history, from its `state.vscdb` database or as exported by the local bridge:
  * one `<composerId>.cursor.json` per conversation, holding the bubbles of Cursor's
- * `cursorDiskKV` table in order. The format is undocumented, so every field is optional.
+ * `cursorDiskKV` table in order (see packages/bridge/lib/cursor-shared.mjs). The format is undocumented, so every field is optional.
  *
  * Bubble `type` 1 is the user, 2 the assistant; an assistant bubble with `tool` is a tool call.
  * Recent Cursor versions store `tokenCount` as zeros. Then tokens are estimated from text length
  * (about 4 characters per token) and the session says so.
  */
 const CHARS_PER_TOKEN = 4;
+
+/** sql.js holds the whole database in memory, so larger ones go through the bridge. */
+export const CURSOR_BROWSER_MAX_BYTES = 300 * 1024 * 1024;
+const isDb = (p: string) => /(^|\/)state\.vscdb(-wal)?$/.test(p) && !/(^|\/)workspaceStorage\//.test(p);
+
+/** Why these files cannot be read in the browser, or null if they can. */
+export function cursorTooBig(files: SourceFile[]): string | null {
+  const size = files.filter((f) => isDb(f.path)).reduce((n, f) => n + (f.size ?? 0), 0);
+  if (size <= CURSOR_BROWSER_MAX_BYTES) return null;
+  const mb = (n: number) => Math.round(n / (1024 * 1024));
+  return `Cursor's database is ${mb(size)} MB, over the ${mb(CURSOR_BROWSER_MAX_BYTES)} MB the browser can load. Use the local bridge instead (Agent Lab), which reads it in place.`;
+}
+
+async function parseDb(files: SourceFile[], ctx: ParseContext): Promise<Session[]> {
+  const dbFile = files.find((f) => f.path.endsWith('state.vscdb'));
+  if (!dbFile) return [];
+  const tooBig = cursorTooBig(files);
+  if (tooBig) throw new Error(tooBig);
+  if (!ctx.loadSqlJs) throw new Error('Cursor database support needs sql.js (loadSqlJs not provided)');
+  const SQL = await ctx.loadSqlJs();
+  const wal = files.find((f) => f.path === `${dbFile.path}-wal`);
+  const db = new SQL.Database(applyWal(await dbFile.bytes(), wal ? await wal.bytes() : null));
+  try {
+    const rows = (prefix: string) => {
+      const q = db.prepare('SELECT key, value FROM cursorDiskKV WHERE key >= ? AND key < ?');
+      const out: { key: string; value: unknown }[] = [];
+      try {
+        q.bind(prefixRange(prefix));
+        while (q.step()) out.push(q.getAsObject());
+      } finally {
+        q.free();
+      }
+      return out;
+    };
+    return [...cursorExports(rows)].map((x) => cursorExportToSession(x, dbFile.path)).filter((s): s is Session => !!s);
+  } finally {
+    db.close();
+  }
+}
 
 interface CursorBubble {
   bubbleId?: string;
@@ -114,8 +156,10 @@ export function cursorExportToSession(x: CursorExport, path: string): Session | 
         type: 'tool',
         callId,
         name: b.tool.name,
-        kind: classifyTool(b.tool.name),
-        title: toolTitle(b.tool.name, input),
+        // Newer tools carry a version suffix: read_file_v2, run_terminal_command_v2.
+        kind: classifyTool(b.tool.name.replace(/_v\d+$/, '')),
+        // Newer tools use camelCase keys that the shared title helper does not know.
+        title: toolTitle(b.tool.name, input && typeof input === 'object' ? { path: (input as any).targetFile ?? (input as any).globPattern, ...input } : input),
         input,
         output: output ?? b.tool.error,
         status: toolStatus(b.tool.status, b.tool.error),
@@ -157,11 +201,11 @@ export function cursorExportToSession(x: CursorExport, path: string): Session | 
 
 export const cursorAdapter: Adapter = {
   id: 'cursor',
-  accepts: (p) => p.endsWith('.cursor.json'),
-  sniff: (chunk, p) => p.endsWith('.cursor.json') || /^\s*\{\s*"cursorExport"\s*:/.test(chunk),
+  accepts: (p) => p.endsWith('.cursor.json') || isDb(p),
+  sniff: (chunk, p) => p.endsWith('.cursor.json') || isDb(p) || /^\s*\{\s*"cursorExport"\s*:/.test(chunk),
   async parse(files, ctx) {
-    const out: Session[] = [];
-    for (const f of files) {
+    const out: Session[] = await parseDb(files.filter((f) => isDb(f.path)), ctx ?? {});
+    for (const f of files.filter((x) => !isDb(x.path))) {
       try {
         const x = JSON.parse(await f.text()) as CursorExport;
         if (!x || !Array.isArray(x.bubbles) || !x.composerId) {
