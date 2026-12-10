@@ -186,7 +186,7 @@ export const AGENTS: { id: AgentId; name: string; short: string }[] = [
   { id: 'pi', name: 'Pi coding agent', short: 'Pi' },
   { id: 'copilot-cli', name: 'GitHub Copilot CLI', short: 'Copilot CLI' },
   { id: 'vscode-copilot', name: 'VS Code Copilot Chat', short: 'VS Code' },
-  { id: 'cursor', name: 'Cursor', short: 'Cursor' },
+  { id: 'cursor', name: 'Cursor / Grok Build', short: 'Cursor/Grok' },
   { id: 'acp', name: 'ACP recording', short: 'ACP' },
 ];
 

@@ -13,8 +13,8 @@ export interface AgentLocation {
   alternatives?: Partial<Record<OS, string[]>>;
   /** Chromium blocks some system folders in showDirectoryPicker */
   pickerBlocked?: Partial<Record<OS, string>>;
-  /** Only the local bridge can read this agent's history (the browser loads its exported files). */
-  bridgeOnly?: boolean;
+  /** Command that copies the data somewhere pickable, when the default (JSON files) does not fit. */
+  copy?: Partial<Record<OS, string>>;
   notes?: string;
 }
 
@@ -77,15 +77,17 @@ export const AGENT_LOCATIONS: AgentLocation[] = [
       linux: '~/.config/Cursor/User/globalStorage',
       windows: '%APPDATA%\\Cursor\\User\\globalStorage',
     },
-    layout: 'state.vscdb (SQLite: cursorDiskKV composerData:<id>, bubbleId:<id>:<bubble>) → loaded as <id>.cursor.json',
+    layout: 'state.vscdb (SQLite: cursorDiskKV composerData:<id>, bubbleId:<id>:<bubble>)',
     envOverride: 'CURSOR_USER_DIR',
-    bridgeOnly: true,
     pickerBlocked: {
-      macos: 'Cursor keeps every chat in one SQLite database that can grow to tens of GB. Load it with the local bridge, which reads it in place and sends one small file per chat.',
-      linux: 'Cursor keeps every chat in one SQLite database that can grow to tens of GB. Load it with the local bridge, which reads it in place and sends one small file per chat.',
-      windows: 'Cursor keeps every chat in one SQLite database that can grow to tens of GB. Load it with the local bridge, which reads it in place and sends one small file per chat.',
+      macos: 'Cursor and Grok Build keep every chat in one SQLite database. The browser cannot open this system folder, so copy the database out first, or use the local bridge. Databases over 300 MB need the bridge.',
+      windows: 'Cursor and Grok Build keep every chat in one SQLite database. The browser cannot open this system folder, so copy the database out first, or use the local bridge. Databases over 300 MB need the bridge.',
     },
-    notes: 'Recent Cursor versions store zero token counts locally; tokens are then estimated from text length (about 4 characters per token). The format is undocumented and may change between Cursor versions.',
+    copy: {
+      macos: 'mkdir -p ~/agent-sessions/cursor && rsync -a "$HOME/Library/Application Support/Cursor/User/globalStorage/"state.vscdb* ~/agent-sessions/cursor/',
+      windows: 'robocopy "%APPDATA%\\Cursor\\User\\globalStorage" "%USERPROFILE%\\Documents\\agent-sessions\\cursor" state.vscdb*',
+    },
+    notes: 'Grok Build is built on Cursor and stores its chats in the same Cursor folder. Recent versions store zero token counts locally; tokens are then estimated from text length (about 4 characters per token). A copy of state.vscdb also holds your Cursor sign-in tokens, so delete the copy after loading. The format is undocumented and may change between Cursor versions.',
   },
 ];
 
@@ -104,7 +106,8 @@ export function revealHiddenHint(os: OS): string {
 
 /** Shell command that copies a picker-blocked folder somewhere pickable. */
 export function copyCommand(loc: AgentLocation, os: OS): string | undefined {
-  if (!loc.pickerBlocked?.[os] || loc.bridgeOnly) return undefined;
+  if (loc.copy?.[os]) return loc.copy[os];
+  if (!loc.pickerBlocked?.[os]) return undefined;
   const src = loc.folder[os];
   if (os === 'windows') return `robocopy "${src}" "%USERPROFILE%\\Documents\\agent-sessions\\${loc.agent}" *.json *.jsonl /S`;
   return `mkdir -p ~/agent-sessions && rsync -a --include='*/' --include='*.json' --include='*.jsonl' --exclude='*' "${src.replace('~', '$HOME')}/" ~/agent-sessions/${loc.agent}/`;

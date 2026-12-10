@@ -161,8 +161,7 @@
       "files": "files",
       "import": "import",
       "bridge": "bridge"
-    },
-    "bridgeOnly": "Start and connect the local bridge (Agent Lab) to load these chats."
+    }
   },
   "drop": {
     "title": "Drop session files, folders, a .zip or an exported report",

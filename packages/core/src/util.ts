@@ -100,7 +100,7 @@ export function filesFromInput(input: unknown): string[] {
   const visit = (v: unknown, key = '') => {
     if (v == null) return;
     if (typeof v === 'string') {
-      if (/^(file_?path|path|filePath|notebook_path|target_file|uri|file|filename|absolutePath)$/i.test(key) && v.length < 500)
+      if (/^(file_?path|path|filePath|notebook_path|target_?file|uri|file|filename|absolutePath)$/i.test(key) && v.length < 500)
         out.add(v.replace(/^file:\/\//, ''));
       return;
     }

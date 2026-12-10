@@ -2,8 +2,8 @@ import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FolderOpen, RefreshCw, Trash2, FolderInput, Upload, CheckCircle2, AlertTriangle, Info, Lock, Plug, ArrowRight, FileArchive, Check } from 'lucide-react';
-import { AGENT_LOCATIONS, detectOS, revealHiddenHint, copyCommand, memoryFile, type OS } from '@asa/core';
+import { FolderOpen, RefreshCw, Trash2, FolderInput, Upload, CheckCircle2, AlertTriangle, Info, Lock, Plug, ArrowRight, FileArchive, Check, ChevronDown } from 'lucide-react';
+import { AGENT_LOCATIONS, cursorTooBig, detectOS, revealHiddenHint, copyCommand, memoryFile, type OS } from '@asa/core';
 import { useStore, type ParsableAgent } from '@/lib/store';
 import { Button, Card, Badge, PageHeader, SectionTitle, Callout } from '@/components/ui/primitives';
 import { Segmented, Tip } from '@/components/ui/overlay';
@@ -35,7 +35,10 @@ export default function SourcesPage() {
   const grant = async (agent: ParsableAgent) => {
     try {
       const src = await useStore.getState().addDirectorySource(agent);
-      if (src) toast.success(t('sources.loaded', { agent: AGENT_META[agent].name, count: src.sessionCount }), { description: src.warnings?.length ? src.warnings.join('\n') : undefined });
+      if (!src) return;
+      const description = src.warnings?.length ? src.warnings.join('\n') : undefined;
+      if (!src.sessionCount && description) toast.error(t('sources.openFailed'), { description });
+      else toast.success(t('sources.loaded', { agent: AGENT_META[agent].name, count: src.sessionCount }), { description });
     } catch (e: any) {
       toast.error(t('sources.openFailed'), { description: e?.message });
     }
@@ -67,7 +70,7 @@ export default function SourcesPage() {
         {t('sources.selectAgents')}
       </SectionTitle>
 
-      <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {AGENT_LOCATIONS.map((loc) => {
           const on = selected.includes(loc.agent);
           const mine = sources.filter((s) => s.agent === loc.agent);
@@ -75,7 +78,7 @@ export default function SourcesPage() {
           const needsPerm = mine.some((s) => s.needsPermission);
           const last = Math.max(0, ...mine.map((s) => s.lastScan ?? 0));
           return (
-            <Card key={loc.agent} selected={on} className="overflow-hidden transition-shadow">
+            <Card key={loc.agent} selected={on} className="overflow-hidden transition-shadow" data-testid="agent-source-card">
               <button type="button" onClick={() => toggle(loc.agent)} aria-pressed={on} className="flex w-full cursor-pointer items-start gap-3 p-4 text-start transition-colors hover:bg-muted/40">
                 <AgentIcon agent={loc.agent} size="lg" />
                 <div className="min-w-0 flex-1">
@@ -168,6 +171,7 @@ function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)
   const busy = useStore((s) => s.busy);
   const bridgeOn = useConnection((s) => s.status === 'connected');
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const [warningOpen, setWarningOpen] = React.useState(false);
   const path = loc.folder[os];
   const blocked = loc.pickerBlocked?.[os];
   const copy = copyCommand(loc, os);
@@ -176,6 +180,12 @@ function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)
     const files = filesFromInput(e.target.files, loc.agent);
     if (!files.length) {
       toast.error(t('sources.noFiles'), { description: loc.layout });
+      return;
+    }
+    const tooBig = loc.agent === 'cursor' ? cursorTooBig(files) : null;
+    if (tooBig) {
+      toast.error(t('sources.openFailed'), { description: tooBig });
+      e.target.value = '';
       return;
     }
     const n = await useStore.getState().addFiles(loc.agent, files, (e.target.files[0] as any).webkitRelativePath?.split('/')[0] ?? 'folder');
@@ -204,17 +214,33 @@ function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)
         ) : null}
       </div>
       {blocked && (
-        <Callout tone="warning" icon={<AlertTriangle />}>
-          <span className="text-xs">{blocked}</span>
-          {copy && (
-            <div className="mt-1.5 flex items-center gap-1 rounded-ui-sm border border-border bg-card px-2 py-1">
-              <code className="min-w-0 flex-1 truncate font-mono text-[11px]" title={copy}>
-                {copy}
-              </code>
-              <CopyButton text={copy} label={t('sources.copyCommand')} />
+        <div className="overflow-hidden rounded-ui-sm border border-warning/30 bg-warning-bg">
+          <button
+            type="button"
+            className="flex w-full min-w-0 cursor-pointer items-center gap-2 px-2.5 py-2 text-start text-xs font-medium text-warning transition-colors hover:bg-warning/5"
+            aria-expanded={warningOpen}
+            aria-controls={`picker-warning-${loc.agent}`}
+            data-testid="picker-warning-toggle"
+            onClick={() => setWarningOpen((open) => !open)}
+          >
+            <AlertTriangle className="size-3.5 shrink-0" />
+            <span className="min-w-0 flex-1 truncate" title={blocked}>{blocked}</span>
+            <ChevronDown className={cn('size-3.5 shrink-0 transition-transform', warningOpen && 'rotate-180')} />
+          </button>
+          {warningOpen && (
+            <div id={`picker-warning-${loc.agent}`} className="border-t border-warning/20 px-2.5 py-2 text-xs leading-relaxed text-foreground/80" data-testid="picker-warning-details">
+              <div>{blocked}</div>
+              {copy && (
+                <div className="mt-2 flex items-center gap-1 rounded-ui-sm border border-border bg-card px-2 py-1">
+                  <code className="min-w-0 flex-1 truncate font-mono text-[11px]" title={copy}>
+                    {copy}
+                  </code>
+                  <CopyButton text={copy} label={t('sources.copyCommand')} />
+                </div>
+              )}
             </div>
           )}
-        </Callout>
+        </div>
       )}
       <p className="flex gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
         <Info className="mt-px size-3 shrink-0" />
@@ -224,18 +250,14 @@ function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)
       </p>
       {loc.notes && <p className="text-[11px] text-muted-foreground">{loc.notes}</p>}
       <div className="flex flex-wrap gap-2">
-        {/* Agents whose history only the bridge can read (one huge database) skip the folder pickers. */}
-        {fsApi && !loc.bridgeOnly && (
+        {fsApi && (
           <Button size="sm" onClick={onGrant} loading={!!busy}>
             {!busy && <FolderOpen />} {t('sources.grant')}
           </Button>
         )}
-        {!loc.bridgeOnly && (
-          <Button size="sm" variant={fsApi ? 'outline' : 'default'} onClick={() => inputRef.current?.click()} disabled={!!busy}>
-            <FolderInput /> {fsApi ? t('sources.upload') : t('sources.choose')}
-          </Button>
-        )}
-        {loc.bridgeOnly && !bridgeOn && <p className="text-[11px] text-muted-foreground">{t('sources.bridgeOnly')}</p>}
+        <Button size="sm" variant={fsApi ? 'outline' : 'default'} onClick={() => inputRef.current?.click()} disabled={!!busy}>
+          <FolderInput /> {fsApi ? t('sources.upload') : t('sources.choose')}
+        </Button>
         {bridgeOn && (
           <Button
             size="sm"
@@ -270,10 +292,10 @@ export function DropZone({ compact }: { compact?: boolean }) {
     if (!files.length) return;
     const sources = [];
     for (const f of files) {
-      if (/\.zip$/i.test(f.name)) sources.push(...(await filesFromZip(f)).filter((x) => /\.(jsonl?|html?|db|db-wal)$/i.test(x.path)));
+      if (/\.zip$/i.test(f.name)) sources.push(...(await filesFromZip(f)).filter((x) => /\.(jsonl?|html?|db|db-wal|vscdb|vscdb-wal)$/i.test(x.path)));
       else sources.push(fileToSource(f));
     }
-    const r = await useStore.getState().importFiles(sources.filter((s) => /\.(jsonl?|html?|db|db-wal)$/i.test(s.path)));
+    const r = await useStore.getState().importFiles(sources.filter((s) => /\.(jsonl?|html?|db|db-wal|vscdb|vscdb-wal)$/i.test(s.path)));
     if (r.count) {
       toast.success(t('drop.imported', { count: r.count }), { description: r.errors.length ? t('drop.skipped', { count: r.errors.length }) : undefined });
       nav(r.count === 1 ? `/sessions/${encodeURIComponent(r.ids[0])}` : '/sessions');

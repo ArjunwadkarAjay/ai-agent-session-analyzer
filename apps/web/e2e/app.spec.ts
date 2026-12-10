@@ -103,6 +103,25 @@ test('pricing comes from LiteLLM; methodology explains the score in steps', asyn
   await expect(page.getByText('Up to +15 for a high cache-hit ratio')).toBeVisible();
 });
 
+test('data source warnings stay compact until expanded', async ({ page }) => {
+  await page.goto('/#/sources');
+  await page.getByRole('radio', { name: 'macOS' }).click();
+  await page.getByRole('button', { name: /VS Code Copilot Chat/ }).click();
+
+  const firstRowHeights = await page.getByTestId('agent-source-card').evaluateAll((cards) => cards.slice(0, 3).map((card) => card.getBoundingClientRect().height));
+  expect(new Set(firstRowHeights).size).toBe(1);
+
+  const warning = page.getByTestId('picker-warning-toggle');
+  await expect(warning).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByTestId('picker-warning-details')).toHaveCount(0);
+
+  await warning.click();
+  const details = page.getByTestId('picker-warning-details');
+  await expect(warning).toHaveAttribute('aria-expanded', 'true');
+  await expect(details).toContainText('Chrome blocks ~/Library in the folder picker');
+  await expect(details.getByText(/rsync -a/)).toBeVisible();
+});
+
 test('Agent Lab: npx skills command follows agent and scope; project scope warns about folders', async ({ page }) => {
   await page.goto('/#/lab');
   const cmd = page.getByTestId('skills-command');

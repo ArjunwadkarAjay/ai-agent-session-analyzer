@@ -12,7 +12,7 @@ Inspect AI coding-agent session traces in a web UI, ask an in-app AI assistant a
 
 | | |
 |---|---|
-| **Multi-agent sources** | Claude Code · Codex CLI · OpenCode (SQLite + WAL) · Pi · GitHub Copilot CLI · VS Code Copilot Chat · Cursor (through the local bridge) · ACP recordings. The app shows the default session folder for your OS and requests folder access with one click. Firefox and Safari get upload, drag-and-drop and `.zip` fallbacks. |
+| **Multi-agent sources** | Claude Code · Codex CLI · OpenCode (SQLite + WAL) · Pi · GitHub Copilot CLI · VS Code Copilot Chat · Cursor / Grok Build (folder or local bridge) · ACP recordings. The app shows the default session folder for your OS and requests folder access with one click. Firefox and Safari get upload, drag-and-drop and `.zip` fallbacks. |
 | **Trace viewer** | Phoenix/MLflow-style span tree (session → turn → model call → tool call / sub-agent), with a span detail pane, a Gantt timeline that compresses idle gaps, a chat-style conversation view, a per-file diff view, keyboard navigation and a ⌘K command palette. |
 | **Metrics** | Tokens, cache-hit ratio, cost (reported by the agent, or estimated from [LiteLLM's price list](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json), fetched on every load), tool error and denial rates, loop and retry detection, read-before-edit, edit churn, verification after the last edit, corrections, interruptions and compactions. These feed a composite **quality score** with adjustable weights. |
 | **Compare** | Put 2–4 sessions side by side: a delta table, a radar chart of the score profile, and aligned tool-call sequences. |
@@ -53,7 +53,7 @@ Use a Chromium-based browser (Chrome, Edge, Arc, Brave) for persistent folder ac
 
 Chrome's folder picker blocks `~/Library` and `%APPDATA%`. For VS Code on macOS or Windows, either copy the folder elsewhere (the app shows the command) or use the local bridge.
 
-Cursor keeps every chat in one SQLite database that can grow to tens of GB, so only the local bridge loads it (Node 22.5 or newer). The bridge reads it in place and sends one small file per chat. Recent Cursor versions store zero token counts locally, so tokens are then estimated from text length (about 4 characters per token) and the session says so. The format is undocumented and may change between Cursor versions.
+Cursor, and Grok Build which is built on it, keep every chat in one SQLite database (`state.vscdb`). The browser can load a copy of it up to 300 MB (copy `state.vscdb` and `state.vscdb-wal` out of the system folder first; the copy also holds your Cursor sign-in tokens, so delete it afterwards). Larger databases need the local bridge (Node 22.5 or newer), which reads in place and sends one small file per chat. Recent Cursor versions store zero token counts locally, so tokens are then estimated from text length (about 4 characters per token) and the session says so. The format is undocumented and may change between Cursor versions.
 
 ## Connecting your coding agent
 

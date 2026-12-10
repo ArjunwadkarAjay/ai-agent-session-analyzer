@@ -161,8 +161,7 @@
       "files": "fichiers",
       "import": "import",
       "bridge": "passerelle"
-    },
-    "bridgeOnly": "Lancez et connectez le bridge local (Agent Lab) pour charger ces chats."
+    }
   },
   "drop": {
     "title": "Déposez des fichiers de session, des dossiers, un .zip ou un rapport exporté",

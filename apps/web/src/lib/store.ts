@@ -301,14 +301,15 @@ export const useStore = create<State>((set, get) => ({
     const all: Session[] = [];
     set({ busy: { message: i18n.t('busy.importing', { count: files.length }) } });
     try {
-      // group opencode db + wal
-      const db = files.filter((f) => /opencode\.db(-wal)?$/.test(f.path));
-      if (db.length) {
-        try {
-          all.push(...(await parseAgentFiles('opencode', db, { loadSqlJs })).sessions);
-        } catch (e: any) {
-          errors.push(e.message);
-        }
+      // group each database with its wal
+      const db: SourceFile[] = [];
+      for (const [agent, name] of [['opencode', /opencode\.db(-wal)?$/], ['cursor', /state\.vscdb(-wal)?$/]] as const) {
+        const group = files.filter((f) => name.test(f.path));
+        if (!group.length) continue;
+        db.push(...group);
+        const r = await parseAgentFiles(agent, group, { loadSqlJs });
+        all.push(...r.sessions);
+        errors.push(...r.warnings);
       }
       for (const f of files.filter((x) => !db.includes(x))) {
         try {
