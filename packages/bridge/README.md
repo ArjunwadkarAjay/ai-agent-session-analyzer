@@ -11,7 +11,7 @@ Optional local helper for [AI Agent Session Analyzer](https://arjunwadkarajay.gi
 Start it from your project folder:
 
 ```bash
-npx -y agent-session-analyzer-bridge@beta
+npx -y agent-session-analyzer-bridge
 ```
 
 It listens on `localhost:47321`, protected by a pairing token, and prints a pairing link that connects the app. Press **o + Enter** to open the link, or **q + Enter** to quit. `--help` lists the options.

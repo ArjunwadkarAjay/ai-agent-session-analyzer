@@ -77,10 +77,10 @@ With a project install, run the command inside your project, and start both your
 ### 2. Start the local bridge (optional)
 
 ```bash
-npx -y agent-session-analyzer-bridge@beta
+npx -y agent-session-analyzer-bridge
 ```
 
-It is published to npm as [`agent-session-analyzer-bridge`](https://www.npmjs.com/package/agent-session-analyzer-bridge) (currently a beta). You can also run it straight from this repository with `npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`. (`npx agent-session-bridge` is a different, unrelated package.)
+It is published to npm as [`agent-session-analyzer-bridge`](https://www.npmjs.com/package/agent-session-analyzer-bridge). You can also run it straight from this repository with `npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`. (`npx agent-session-bridge` is a different, unrelated package.)
 
 The bridge:
 - starts a WebSocket server on `localhost:47321`, protected by a pairing token. It listens on both loopback addresses, `127.0.0.1` and `::1`, so `localhost` works however your OS resolves it. The app also falls back between `localhost` and `127.0.0.1` on its own;
@@ -194,11 +194,11 @@ GitHub Actions runs three workflows.
 To release, bump the version in `packages/bridge/package.json`, merge, then tag:
 
 ```bash
-git tag bridge-v0.0.1-beta.0
+git tag bridge-v0.0.1
 ```
 
 ```bash
-git push origin bridge-v0.0.1-beta.0
+git push origin bridge-v0.0.1
 ```
 
 One-time setup: in **Settings → Pages**, set **Source** to **GitHub Actions**. The site is then served at [https://arjunwadkarajay.github.io/ai-agent-session-analyzer/](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/). Assets use relative paths and routing uses hashes, so no base-path configuration is needed.
