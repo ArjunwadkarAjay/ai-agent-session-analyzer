@@ -16,6 +16,8 @@ The bridge ran only as `npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`
 - The package has a single command, `ai-agent-session-analyzer-bridge`, so `npx` can run the scoped package without guessing which command to start.
 - The version shown in `--help` and sent in the ACP handshake is read from `package.json` (`lib/version.mjs`), so it can't drift from the published version.
 
+- Publishing is staged. The npm token can only stage, so the workflow runs `npm stage publish` (npm 11.21.3 or later), and a maintainer approves the version on npmjs.com with 2FA before it is public.
+
 ## Consequences
 
 - Users can run a pinned version without cloning the repository. The GitHub route keeps working.
