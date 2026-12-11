@@ -23,5 +23,6 @@ Loading sessions through the bridge, a file pick or an import created a new sour
 
 ## References
 
+- `2946da7`
 - `packages/core/src/library.ts`, `packages/core/test/library.test.ts`
 - `apps/web/src/lib/store.ts` (`addSessions`, `addBridgeFiles`, `init`)
