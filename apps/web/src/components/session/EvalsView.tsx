@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Gavel, KeyRound, Terminal, Sparkles, FileText, Wand2 } from 'lucide-react';
-import type { Session, EvalResult } from '@asa/core';
+import { evalIsStale, type Session, type EvalResult } from '@asa/core';
 import { Button, Card, CardBody, CardHeader, Badge, EmptyState, Progress } from '@/components/ui/primitives';
 import { Tip } from '@/components/ui/overlay';
 import { ScoreRing, scoreTone, useLabels } from '@/components/bits';
@@ -28,7 +28,7 @@ function EvidenceLinks({ ids, onOpen }: { ids?: string[]; onOpen: (id: string) =
   );
 }
 
-export function EvalCard({ ev, onOpen }: { ev: EvalResult; onOpen: (id: string) => void }) {
+export function EvalCard({ ev, onOpen, stale }: { ev: EvalResult; onOpen: (id: string) => void; stale?: boolean }) {
   const { t } = useTranslation();
   const f = useFormat();
   const L = useLabels();
@@ -43,6 +43,13 @@ export function EvalCard({ ev, onOpen }: { ev: EvalResult; onOpen: (id: string) 
         description={f.date(ev.createdAt)}
         action={
           <div className="flex items-center gap-2">
+            {stale && (
+              <Tip content={t('evals.staleHint')}>
+                <span>
+                  <Badge variant="warning">{t('evals.stale')}</Badge>
+                </span>
+              </Tip>
+            )}
             <Badge variant={ev.verdict === 'success' ? 'good' : ev.verdict === 'failure' ? 'critical' : 'warning'}>{L.verdict(ev.verdict)}</Badge>
             <ScoreRing value={ev.overall} size={40} label={t('a11y.judgeScore')} />
           </div>
@@ -183,7 +190,7 @@ export function EvalsView({ session, onOpen }: { session: Session; onOpen: (id: 
       {evals.length ? (
         <div className="space-y-4">
           {evals.map((e) => (
-            <EvalCard key={e.id} ev={e} onOpen={onOpen} />
+            <EvalCard key={e.id} ev={e} onOpen={onOpen} stale={evalIsStale(e, session)} />
           ))}
         </div>
       ) : (

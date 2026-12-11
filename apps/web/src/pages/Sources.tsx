@@ -1,10 +1,11 @@
 import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { toast } from 'sonner';
 import { FolderOpen, RefreshCw, Trash2, FolderInput, Upload, CheckCircle2, AlertTriangle, Info, Lock, Plug, ArrowRight, FileArchive, Check, ChevronDown } from 'lucide-react';
 import { AGENT_LOCATIONS, cursorTooBig, detectOS, revealHiddenHint, copyCommand, memoryFile, type OS } from '@asa/core';
-import { useStore, type ParsableAgent } from '@/lib/store';
+import { useStore, type ParsableAgent, type LoadResult } from '@/lib/store';
 import { Button, Card, Badge, PageHeader, SectionTitle, Callout } from '@/components/ui/primitives';
 import { Segmented, Tip } from '@/components/ui/overlay';
 import { AgentIcon, AGENT_META } from '@/components/bits';
@@ -17,6 +18,12 @@ import { useConnection } from '@/lib/connection';
 import { useFormat } from '@/i18n';
 
 const OS_LABEL: Record<OS, string> = { macos: 'macOS', windows: 'Windows', linux: 'Linux' };
+
+/** Say what a load changed, so loading the same sessions again reads as "nothing new". */
+function loadedMessage(t: TFunction, agent: string, r: LoadResult): string {
+  if (!r.added && !r.updated) return t('sources.upToDate', { agent, count: r.count });
+  return t('sources.loadedDelta', { agent, added: r.added, updated: r.updated, unchanged: r.unchanged });
+}
 
 export default function SourcesPage() {
   const { t } = useTranslation();
@@ -188,8 +195,8 @@ function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)
       e.target.value = '';
       return;
     }
-    const n = await useStore.getState().addFiles(loc.agent, files, (e.target.files[0] as any).webkitRelativePath?.split('/')[0] ?? 'folder');
-    toast.success(t('sources.loaded', { agent: AGENT_META[loc.agent].name, count: n }));
+    const r = await useStore.getState().addFiles(loc.agent, files, (e.target.files[0] as any).webkitRelativePath?.split('/')[0] ?? 'folder');
+    toast.success(loadedMessage(t, AGENT_META[loc.agent].name, r));
     e.target.value = '';
   };
   return (
@@ -267,8 +274,8 @@ function AgentSetup({ loc, os, fsApi, onGrant }: { loc: (typeof AGENT_LOCATIONS)
               try {
                 const files = await bridge.readSessions(loc.agent);
                 const src = files.map((x) => memoryFile(x.path, Uint8Array.from(atob(x.b64), (c) => c.charCodeAt(0))));
-                const n = await useStore.getState().addFiles(loc.agent, src, `${loc.agent} (bridge)`);
-                toast.success(t('sources.loaded', { agent: AGENT_META[loc.agent].name, count: n }));
+                const r = await useStore.getState().addBridgeFiles(loc.agent, src);
+                toast.success(loadedMessage(t, AGENT_META[loc.agent].name, r));
               } catch (e: any) {
                 toast.error(t('sources.openFailed'), { description: e.message });
               }
@@ -297,7 +304,8 @@ export function DropZone({ compact }: { compact?: boolean }) {
     }
     const r = await useStore.getState().importFiles(sources.filter((s) => /\.(jsonl?|html?|db|db-wal|vscdb|vscdb-wal)$/i.test(s.path)));
     if (r.count) {
-      toast.success(t('drop.imported', { count: r.count }), { description: r.errors.length ? t('drop.skipped', { count: r.errors.length }) : undefined });
+      const msg = !r.added && !r.updated ? t('drop.upToDate', { count: r.count }) : t('drop.importedDelta', { added: r.added, updated: r.updated, unchanged: r.unchanged });
+      toast.success(msg, { description: r.errors.length ? t('drop.skipped', { count: r.errors.length }) : undefined });
       nav(r.count === 1 ? `/sessions/${encodeURIComponent(r.ids[0])}` : '/sessions');
     } else toast.error(t('drop.nothing'), { description: r.errors.slice(0, 4).join('\n') });
   };

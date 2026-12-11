@@ -169,21 +169,19 @@
       "files": "ملفات",
       "import": "استيراد",
       "bridge": "جسر"
-    }
+    },
+    "loadedDelta": "{{agent}}: جديدة {{added}} · محدّثة {{updated}} · دون تغيير {{unchanged}}",
+    "upToDate": "{{agent}}: لا جديد، {{count}} محمّلة مسبقًا ومحدّثة"
   },
   "drop": {
     "title": "أفلت ملفات الجلسات أو المجلدات أو ملف .zip أو تقريرًا مُصدَّرًا",
     "body": "يتعرف تلقائيًا على Claude Code وCodex وOpenCode (‎.db + -wal) وPi وCopilot CLI ومحادثات VS Code وتسجيلات ACP، إضافة إلى ملفات ‎.html / .asa.json / OTLP المُصدَّرة من هذا التطبيق.",
     "choose": "اختيار الملفات",
     "bridge": "استخدام الجسر المحلي",
-    "imported_one": "تم استيراد جلسة واحدة",
-    "imported_other": "تم استيراد {{count}} جلسة",
     "skipped": "تم تخطي {{count}} ملف",
     "nothing": "لم يُستورد أي شيء",
-    "imported_zero": "لم تُستورد أي جلسة",
-    "imported_two": "تم استيراد جلستين",
-    "imported_few": "تم استيراد {{count}} جلسات",
-    "imported_many": "تم استيراد {{count}} جلسة"
+    "importedDelta": "تم الاستيراد: جديدة {{added}} · محدّثة {{updated}} · دون تغيير {{unchanged}}",
+    "upToDate": "لا جديد: {{count}} محمّلة مسبقًا ومحدّثة"
   },
   "sessions": {
     "title": "الجلسات",
@@ -439,7 +437,9 @@
       "medium": "متوسطة",
       "high": "عالية"
     },
-    "readyNoResults": "الذكاء الاصطناعي متصل. شغّل تحليلًا لتقييم هذه الجلسة."
+    "readyNoResults": "الذكاء الاصطناعي متصل. شغّل تحليلًا لتقييم هذه الجلسة.",
+    "stale": "قديم",
+    "staleHint": "في الجلسة نشاط جديد منذ هذا التقييم. أعد تشغيله ليشمله."
   },
   "insights": {
     "title": "رؤى الذكاء الاصطناعي",

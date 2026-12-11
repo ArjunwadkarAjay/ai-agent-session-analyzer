@@ -161,17 +161,19 @@
       "files": "ファイル",
       "import": "インポート",
       "bridge": "ブリッジ"
-    }
+    },
+    "loadedDelta": "{{agent}}: 新規 {{added}} · 更新 {{updated}} · 変更なし {{unchanged}}",
+    "upToDate": "{{agent}}: 新しいものはありません（{{count}} 件は読み込み済みで最新）"
   },
   "drop": {
     "title": "セッションファイル、フォルダー、.zip、またはエクスポートしたレポートをドロップ",
     "body": "Claude Code、Codex、OpenCode（.db + -wal）、Pi、Copilot CLI、VS Code チャット、ACP 記録に加え、このアプリの .html / .asa.json / OTLP エクスポートを自動判別します。",
     "choose": "ファイルを選択",
     "bridge": "ローカルブリッジを使う",
-    "imported_one": "{{count}} 件のセッションをインポートしました",
-    "imported_other": "{{count}} 件のセッションをインポートしました",
     "skipped": "{{count}} 個のファイルをスキップしました",
-    "nothing": "何もインポートされませんでした"
+    "nothing": "何もインポートされませんでした",
+    "importedDelta": "インポート: 新規 {{added}} · 更新 {{updated}} · 変更なし {{unchanged}}",
+    "upToDate": "新しいものはありません（{{count}} 件は読み込み済みで最新）"
   },
   "sessions": {
     "title": "セッション",
@@ -423,7 +425,9 @@
       "medium": "中",
       "high": "高"
     },
-    "readyNoResults": "AI に接続済みです。分析を実行してこのセッションを評価しましょう。"
+    "readyNoResults": "AI に接続済みです。分析を実行してこのセッションを評価しましょう。",
+    "stale": "古い評価",
+    "staleHint": "この評価の後にセッションに新しい活動があります。含めるには再実行してください。"
   },
   "insights": {
     "title": "AI インサイト",

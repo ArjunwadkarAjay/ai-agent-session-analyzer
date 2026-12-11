@@ -161,17 +161,19 @@
       "files": "arquivos",
       "import": "importação",
       "bridge": "ponte"
-    }
+    },
+    "loadedDelta": "{{agent}}: {{added}} novas · {{updated}} atualizadas · {{unchanged}} sem alteração",
+    "upToDate": "{{agent}}: nada novo, {{count}} já carregadas e atualizadas"
   },
   "drop": {
     "title": "Solte arquivos de sessão, pastas, um .zip ou um relatório exportado",
     "body": "Detecta automaticamente Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, chat do VS Code e gravações ACP, além de exportações .html / .asa.json / OTLP deste app.",
     "choose": "Escolher arquivos",
     "bridge": "Usar a ponte local",
-    "imported_one": "{{count}} sessão importada",
-    "imported_other": "{{count}} sessões importadas",
     "skipped": "{{count}} arquivo(s) ignorado(s)",
-    "nothing": "Nada foi importado"
+    "nothing": "Nada foi importado",
+    "importedDelta": "Importado: {{added}} novas · {{updated}} atualizadas · {{unchanged}} sem alteração",
+    "upToDate": "Nada novo: {{count}} já carregadas e atualizadas"
   },
   "sessions": {
     "title": "Sessões",
@@ -423,7 +425,9 @@
       "medium": "média",
       "high": "alta"
     },
-    "readyNoResults": "A IA está conectada. Rode uma análise para avaliar esta sessão."
+    "readyNoResults": "A IA está conectada. Rode uma análise para avaliar esta sessão.",
+    "stale": "Desatualizada",
+    "staleHint": "A sessão tem atividade nova desde esta avaliação. Execute-a novamente para incluí-la."
   },
   "insights": {
     "title": "Insights de IA",

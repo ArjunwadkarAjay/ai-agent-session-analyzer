@@ -18,6 +18,8 @@ import {
   type Price,
   type SourceFile,
   type EvalResult,
+  mergeIntoLibrary,
+  reconcileSources,
 } from '@asa/core';
 import { loadAllSessions, saveSessions, deleteSessions, kvGet, kvSet, lsGet, lsSet, clearSessions } from './db';
 import { walkDirectory, ensurePermission, pickDirectory } from './fs';
@@ -36,6 +38,14 @@ export interface SourceRecord {
   sessionCount: number;
   warnings?: string[];
   needsPermission?: boolean;
+}
+
+/** What a load did: new sessions, sessions replaced with newer content, and ones already up to date. */
+export interface LoadResult {
+  count: number;
+  added: number;
+  updated: number;
+  unchanged: number;
 }
 
 export type LlmProvider = 'anthropic' | 'openai' | 'openrouter' | 'gemini';
@@ -122,9 +132,11 @@ interface State {
   refreshPrices(): Promise<void>;
   addDirectorySource(agent: ParsableAgent): Promise<SourceRecord | null>;
   rescan(sourceId: string, requestPermission?: boolean): Promise<void>;
-  addFiles(agent: ParsableAgent, files: SourceFile[], name: string): Promise<number>;
-  importFiles(files: SourceFile[]): Promise<{ count: number; errors: string[]; ids: string[] }>;
-  addSessions(sessions: Session[], source: Omit<SourceRecord, 'sessionCount' | 'addedAt'> & { addedAt?: number }): Promise<void>;
+  addFiles(agent: ParsableAgent, files: SourceFile[], name: string): Promise<LoadResult>;
+  /** Load sessions read by the local bridge. Every load reuses one source per agent. */
+  addBridgeFiles(agent: ParsableAgent, files: SourceFile[]): Promise<LoadResult>;
+  importFiles(files: SourceFile[]): Promise<LoadResult & { errors: string[]; ids: string[] }>;
+  addSessions(sessions: Session[], source: Omit<SourceRecord, 'sessionCount' | 'addedAt'> & { addedAt?: number }, opts?: { replace?: boolean }): Promise<LoadResult>;
   removeSource(id: string): Promise<void>;
   removeSession(id: string): Promise<void>;
   clearAll(): Promise<void>;
@@ -146,6 +158,9 @@ function loadSettings(): Settings {
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10);
+
+/** Connected folders stay listed even when empty, so they can be rescanned. */
+const keepEmpty = (s: SourceRecord) => s.kind === 'directory';
 
 async function persistSources(sources: SourceRecord[]) {
   await kvSet(
@@ -177,7 +192,9 @@ export const useStore = create<State>((set, get) => ({
       sessions[s.session.id] = s.session;
       sessionSource[s.session.id] = s.sourceId;
     }
-    const srcs = sources ?? [];
+    // Older versions added a new source on every load; recount from ownership and drop the empty copies.
+    const srcs = reconcileSources(sources ?? [], sessionSource, sessions, keepEmpty);
+    if (sources && (srcs.length !== sources.length || srcs.some((s, i) => s !== sources[i]))) await persistSources(srcs);
     for (const s of srcs) if (s.handle) s.needsPermission = !(await ensurePermission(s.handle));
     // Prices: show the cached LiteLLM catalog immediately, then always refresh it from LiteLLM.
     const cached = await kvGet<{ fetchedAt: number; catalog: CompactCatalog }>('litellm-prices');
@@ -242,55 +259,48 @@ export const useStore = create<State>((set, get) => ({
       const files = await walkDirectory(src.handle, src.agent, (p) => set({ busy: { sourceId, message: i18n.t('busy.scanningFiles', { name: src.name, count: p.files }) } }));
       set({ busy: { sourceId, message: i18n.t('busy.parsing', { count: files.length }) } });
       const { sessions, warnings } = await parseAgentFiles(src.agent, files, { loadSqlJs });
-      // replace this source's sessions
-      const old = Object.entries(get().sessionSource)
-        .filter(([, sid]) => sid === sourceId)
-        .map(([id]) => id);
-      const keep = new Set(sessions.map((s) => s.id));
-      const removed = old.filter((id) => !keep.has(id));
-      // preserve evals / insights already attached
-      for (const s of sessions) {
-        const prev = get().sessions[s.id];
-        if (prev?.evals) s.evals = prev.evals;
-        if (prev?.insights) s.insights = prev.insights;
-      }
-      await deleteSessions(removed);
-      await get().addSessions(sessions, { ...src, lastScan: Date.now(), warnings, needsPermission: false });
-      const st = get();
-      const nextSessions = { ...st.sessions };
-      const nextSource = { ...st.sessionSource };
-      for (const id of removed) {
-        delete nextSessions[id];
-        delete nextSource[id];
-      }
-      set({ sessions: nextSessions, sessionSource: nextSource });
+      // replace this source's sessions; evals / insights already attached are kept
+      await get().addSessions(sessions, { ...src, lastScan: Date.now(), warnings, needsPermission: false }, { replace: true });
     } finally {
       set({ busy: null });
     }
   },
 
-  async addSessions(sessions, source) {
+  async addSessions(sessions, source, opts = {}) {
     const st = get();
-    const src: SourceRecord = { addedAt: Date.now(), ...source, sessionCount: sessions.length } as SourceRecord;
-    const nextSessions = { ...st.sessions };
-    const nextSource = { ...st.sessionSource };
-    for (const s of sessions) {
-      nextSessions[s.id] = s;
-      nextSource[s.id] = src.id;
-    }
-    const exists = st.sources.some((s) => s.id === src.id);
-    const sources = exists ? st.sources.map((s) => (s.id === src.id ? { ...s, ...src } : s)) : [...st.sources, src];
-    set({ sessions: nextSessions, sessionSource: nextSource, sources, metricsVersion: st.metricsVersion + 1 });
-    await saveSessions(sessions.map((session) => ({ session, sourceId: src.id })));
+    const prev = st.sources.find((s) => s.id === source.id);
+    const src: SourceRecord = { addedAt: Date.now(), ...prev, ...source, sessionCount: 0 } as SourceRecord;
+    // Same id = same session: the incoming copy replaces the stored one, never a second entry.
+    const lib = mergeIntoLibrary({ sessions: st.sessions, owner: st.sessionSource }, sessions, src.id, opts);
+    const listed = prev ? st.sources.map((s) => (s.id === src.id ? src : s)) : [...st.sources, src];
+    const sources = reconcileSources(listed, lib.owner, lib.sessions, keepEmpty);
+    const removed = new Set(lib.removed);
+    set({ sessions: lib.sessions, sessionSource: lib.owner, sources, compare: st.compare.filter((c) => !removed.has(c)), metricsVersion: st.metricsVersion + 1 });
+    if (lib.removed.length) await deleteSessions(lib.removed);
+    const ids = [...lib.added, ...lib.updated, ...lib.unchanged];
+    await saveSessions(ids.map((id) => ({ session: lib.sessions[id], sourceId: src.id })));
     await persistSources(sources);
+    return { count: ids.length, added: lib.added.length, updated: lib.updated.length, unchanged: lib.unchanged.length };
   },
 
   async addFiles(agent, files, name) {
     set({ busy: { message: i18n.t('busy.parsing', { count: files.length }) } });
     try {
       const { sessions, warnings } = await parseAgentFiles(agent, files, { loadSqlJs });
-      await get().addSessions(sessions, { id: uid(), agent, kind: 'files', name, warnings, lastScan: Date.now() });
-      return sessions.length;
+      // Picking the same folder again reuses its source instead of adding another one.
+      const same = get().sources.find((s) => s.kind === 'files' && s.agent === agent && s.name === name);
+      return await get().addSessions(sessions, { id: same?.id ?? uid(), agent, kind: 'files', name, warnings, lastScan: Date.now() });
+    } finally {
+      set({ busy: null });
+    }
+  },
+
+  async addBridgeFiles(agent, files) {
+    set({ busy: { message: i18n.t('busy.parsing', { count: files.length }) } });
+    try {
+      const { sessions, warnings } = await parseAgentFiles(agent, files, { loadSqlJs });
+      // One source per agent; a reload reflects what the agent has on disk now.
+      return await get().addSessions(sessions, { id: `bridge:${agent}`, agent, kind: 'bridge', name: `${agent} (bridge)`, warnings, lastScan: Date.now() }, { replace: true });
     } finally {
       set({ busy: null });
     }
@@ -320,8 +330,12 @@ export const useStore = create<State>((set, get) => ({
           errors.push(`${f.path}: ${e.message}`);
         }
       }
-      if (all.length) await get().addSessions(all, { id: uid(), agent: 'mixed', kind: 'import', name: files.length === 1 ? files[0].path.split('/').pop()! : `${files.length} imported files`, lastScan: Date.now() });
-      return { count: all.length, errors, ids: all.map((s) => s.id) };
+      const ids = [...new Set(all.map((s) => s.id))];
+      if (!all.length) return { count: 0, added: 0, updated: 0, unchanged: 0, errors, ids };
+      const name = files.length === 1 ? files[0].path.split('/').pop()! : `${files.length} imported files`;
+      const same = get().sources.find((s) => s.kind === 'import' && s.name === name);
+      const r = await get().addSessions(all, { id: same?.id ?? uid(), agent: 'mixed', kind: 'import', name, lastScan: Date.now() });
+      return { ...r, errors, ids };
     } finally {
       set({ busy: null });
     }
@@ -348,9 +362,13 @@ export const useStore = create<State>((set, get) => ({
   async removeSession(id) {
     const st = get();
     const sessions = { ...st.sessions };
+    const sessionSource = { ...st.sessionSource };
     delete sessions[id];
-    set({ sessions, compare: st.compare.filter((c) => c !== id) });
+    delete sessionSource[id];
+    const sources = reconcileSources(st.sources, sessionSource, sessions, keepEmpty);
+    set({ sessions, sessionSource, sources, compare: st.compare.filter((c) => c !== id) });
     await deleteSessions([id]);
+    await persistSources(sources);
   },
 
   async clearAll() {
@@ -411,11 +429,12 @@ export const useStore = create<State>((set, get) => ({
     const settings = value.settings && typeof value.settings === 'object' ? { ...get().settings, ...value.settings, systemPrompts: { ...get().settings.systemPrompts, ...(value.settings.systemPrompts ?? {}) } } : get().settings;
     lsSet('asa-settings', settings);
     const importedSources = Array.isArray(value.sources) ? value.sources : get().sources;
-    if (Array.isArray(value.sources)) await kvSet('sources', value.sources);
     const sessions = { ...get().sessions };
     const sessionSource = { ...get().sessionSource };
     for (const item of imported) { sessions[item.session.id] = item.session; sessionSource[item.session.id] = item.sourceId ?? 'import'; }
-    set({ settings, sessions, sessionSource, sources: importedSources, metricsVersion: get().metricsVersion + 1 });
+    const sources = reconcileSources<SourceRecord>(importedSources, sessionSource, sessions, keepEmpty);
+    await persistSources(sources);
+    set({ settings, sessions, sessionSource, sources, metricsVersion: get().metricsVersion + 1 });
     return { sessions: imported.length };
   },
 }));

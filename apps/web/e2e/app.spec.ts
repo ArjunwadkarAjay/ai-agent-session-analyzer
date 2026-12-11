@@ -70,6 +70,20 @@ test('get started → import sessions → inspect a session → export HTML/PDF 
   expect(errors).toEqual([]);
 });
 
+test('importing the same sessions twice never adds a second copy', async ({ page }) => {
+  await importFixtures(page);
+  const first = await page.getByText(/^Imported: \d+ new/).textContent();
+  const total = Number(/(\d+) new/.exec(first!)![1]);
+  expect(total).toBeGreaterThan(1);
+  await page.goto('/#/import');
+  await page.locator('input[type=file]').setInputFiles(FIXTURE_ZIP);
+  await expect(page.getByText(`Nothing new: ${total} already loaded and up to date`)).toBeVisible();
+  await page.goto('/#/sources');
+  const rows = page.getByRole('listitem').filter({ hasText: 'imported files' });
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText(`${total} sessions`);
+});
+
 test('select sessions → floating compare bar → compare and dashboard', async ({ page }) => {
   await importFixtures(page);
   const boxes = page.getByRole('checkbox', { name: 'Select for comparison' });
