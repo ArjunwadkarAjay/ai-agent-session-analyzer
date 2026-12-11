@@ -1,4 +1,4 @@
-# agent-session-analyzer-bridge
+# @ai-agent-session-analyzer/bridge
 
 Optional local helper for [AI Agent Session Analyzer](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/). The app runs entirely in your browser; the bridge adds what a browser can't do on its own.
 
@@ -11,7 +11,7 @@ Optional local helper for [AI Agent Session Analyzer](https://arjunwadkarajay.gi
 Start it from your project folder:
 
 ```bash
-npx -y agent-session-analyzer-bridge
+npx -y @ai-agent-session-analyzer/bridge
 ```
 
 It listens on `localhost:47321`, protected by a pairing token, and prints a pairing link that connects the app. Press **o + Enter** to open the link, or **q + Enter** to quit. `--help` lists the options.

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// agent-session-analyzer-bridge: optional localhost helper for AI Agent Session Analyzer.
+// @ai-agent-session-analyzer/bridge: optional localhost helper for AI Agent Session Analyzer.
 //  - runs your coding agent (Claude Code, Codex, OpenCode, …) over the Agent Client Protocol (ACP)
 //    for the in-app assistant and for batch analysis jobs
 //  - agents run in the folder you start the bridge from, so project-local skills are visible
 //  - serves session files from the default agent folders (incl. ones browsers can't pick)
 //  - records every ACP exchange to ~/.asa/acp-recordings/*.acp.jsonl (importable in the app)
 //
-// Run it from npm:     npx -y agent-session-analyzer-bridge
+// Run it from npm:     npx -y @ai-agent-session-analyzer/bridge
 // or from GitHub:      npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer
 import { WebSocketServer } from 'ws';
 import crypto from 'node:crypto';
@@ -29,9 +29,9 @@ const flag = (name, def) => {
   return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : def;
 };
 if (args.includes('--help') || args.includes('-h')) {
-  console.log(`agent-session-analyzer-bridge ${VERSION}
+  console.log(`@ai-agent-session-analyzer/bridge ${VERSION}
 
-Usage: npx -y agent-session-analyzer-bridge [options]
+Usage: npx -y @ai-agent-session-analyzer/bridge [options]
    or: npx -y github:${SKILLS_REPO} [options]
 
 Start it from your project folder: your agent runs there, so skills installed
@@ -585,7 +585,7 @@ function printBanner(hosts) {
   // addresses (see listen() below) so it works whichever one localhost resolves to.
   const url = `ws://localhost:${PORT}`;
   const pair = pairingUrl(APP, url, TOKEN);
-  console.log(`\nagent-session-analyzer-bridge ${VERSION} listening on ${url} (${hosts.join(', ')})`);
+  console.log(`\n@ai-agent-session-analyzer/bridge ${VERSION} listening on ${url} (${hosts.join(', ')})`);
   console.log(`Agents run in: ${CWD}\n`);
   console.log('Pairing link (connects the app automatically):');
   console.log(`  ${pair}\n`);

@@ -77,10 +77,10 @@ With a project install, run the command inside your project, and start both your
 ### 2. Start the local bridge (optional)
 
 ```bash
-npx -y agent-session-analyzer-bridge
+npx -y @ai-agent-session-analyzer/bridge
 ```
 
-It is published to npm as [`agent-session-analyzer-bridge`](https://www.npmjs.com/package/agent-session-analyzer-bridge). You can also run it straight from this repository with `npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`. (`npx agent-session-bridge` is a different, unrelated package.)
+It is published to npm as [`@ai-agent-session-analyzer/bridge`](https://www.npmjs.com/package/@ai-agent-session-analyzer/bridge). You can also run it straight from this repository with `npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`. (`npx agent-session-bridge` is a different, unrelated package.)
 
 The bridge:
 - starts a WebSocket server on `localhost:47321`, protected by a pairing token. It listens on both loopback addresses, `127.0.0.1` and `::1`, so `localhost` works however your OS resolves it. The app also falls back between `localhost` and `127.0.0.1` on its own;
@@ -189,7 +189,7 @@ GitHub Actions runs three workflows.
 
 **`pages.yml`** deploys to GitHub Pages. It runs after CI succeeds on a push to `main`; you can also start it by hand. It builds the static site, adds `404.html` and `.nojekyll`, and publishes with the official Pages actions. Deployments are never cancelled midway.
 
-**`publish-bridge.yml`** publishes `packages/bridge` to npm as `agent-session-analyzer-bridge`. It runs when you push a tag `bridge-v<version>` that matches the version in `packages/bridge/package.json`, or by hand from the Actions tab (a dry run by default). It runs the bridge tests, refuses a tag that doesn't match the version, skips versions already on npm, and publishes with provenance. Prerelease versions such as `0.0.1-beta.0` go to the `beta` dist-tag, others to `latest`. It needs the repository secret `NPM_TOKEN`: an npm granular access token with read and write access to packages.
+**`publish-bridge.yml`** publishes `packages/bridge` to npm as `@ai-agent-session-analyzer/bridge`, in the `ai-agent-session-analyzer` npm organization. It runs when you push a tag `bridge-v<version>` that matches the version in `packages/bridge/package.json`, or by hand from the Actions tab (a dry run by default). It runs the bridge tests, refuses a tag that doesn't match the version, skips versions already on npm, and publishes with provenance. Prerelease versions such as `0.0.1-beta.0` go to the `beta` dist-tag, others to `latest`. It needs the repository secret `NPM_TOKEN`: an npm granular access token with read and write access to packages and to the `ai-agent-session-analyzer` organization. If your npm account requires two-factor authentication to publish, the token also needs **Bypass 2FA**.
 
 To release, bump the version in `packages/bridge/package.json`, merge, then tag:
 

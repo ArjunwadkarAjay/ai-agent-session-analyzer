@@ -1,9 +1,10 @@
 name: Publish bridge to npm
 
-# Publishes packages/bridge as `agent-session-analyzer-bridge`.
+# Publishes packages/bridge as `@ai-agent-session-analyzer/bridge` (npm organization ai-agent-session-analyzer).
 #  - Push a tag `bridge-v<version>` (e.g. bridge-v0.0.1) whose version matches packages/bridge/package.json, or
 #  - run it by hand from the Actions tab (the workflow must be on the default branch to show there).
-# Needs the repository secret NPM_TOKEN (npm granular token with read and write access to packages).
+# Needs the repository secret NPM_TOKEN: an npm granular token with read and write access to packages
+# and to the ai-agent-session-analyzer organization.
 # Prerelease versions (with a `-`, like 0.0.1-beta.0) go to the `beta` dist-tag; others to `latest`.
 
 on:
@@ -39,7 +40,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - name: Bridge tests
-        run: pnpm --filter agent-session-analyzer-bridge test
+        run: pnpm --filter @ai-agent-session-analyzer/bridge test
 
       - name: Read version
         id: v
@@ -56,8 +57,8 @@ jobs:
       - name: Skip if this version is already on npm
         id: exists
         run: |
-          if npm view "agent-session-analyzer-bridge@${{ steps.v.outputs.version }}" version >/dev/null 2>&1; then
-            echo "::warning::agent-session-analyzer-bridge@${{ steps.v.outputs.version }} is already published; bump the version in packages/bridge/package.json"
+          if npm view "@ai-agent-session-analyzer/bridge@${{ steps.v.outputs.version }}" version >/dev/null 2>&1; then
+            echo "::warning::@ai-agent-session-analyzer/bridge@${{ steps.v.outputs.version }} is already published; bump the version in packages/bridge/package.json"
             echo "published=true" >> "$GITHUB_OUTPUT"
           else
             echo "published=false" >> "$GITHUB_OUTPUT"

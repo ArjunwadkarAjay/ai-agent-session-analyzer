@@ -1,5 +1,5 @@
 {
-  "name": "agent-session-analyzer-bridge",
+  "name": "@ai-agent-session-analyzer/bridge",
   "version": "0.0.1",
   "description": "Optional localhost bridge for AI Agent Session Analyzer: runs coding agents over the Agent Client Protocol (ACP) and serves local session folders to the browser app.",
   "keywords": [
@@ -24,8 +24,7 @@
   },
   "type": "module",
   "bin": {
-    "agent-session-analyzer-bridge": "bin/bridge.mjs",
-    "asa-bridge": "bin/bridge.mjs"
+    "ai-agent-session-analyzer-bridge": "bin/bridge.mjs"
   },
   "files": [
     "bin",
