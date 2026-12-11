@@ -12,7 +12,7 @@ Cockburn-style use cases. **Scope:** AI Agent Session Analyzer (web app, plus th
 | **Preconditions** | Node is installed; a Chromium browser (Safari cannot reach localhost from the HTTPS app). |
 | **Minimal guarantees** | Without the token or from an unknown origin, no connection is accepted. |
 | **Success guarantees** | The app is connected; available agents, the bridge folder and skill visibility are shown; the engine is set to the bridge. |
-| **Trigger** | Developer runs `npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer` in a project folder. |
+| **Trigger** | Developer runs `npx -y @ai-agent-session-analyzer/bridge` (the command the app shows) in a project folder. |
 
 **Main success scenario**
 

@@ -80,7 +80,7 @@ With a project install, run the command inside your project, and start both your
 npx -y @ai-agent-session-analyzer/bridge
 ```
 
-It is published to npm as [`@ai-agent-session-analyzer/bridge`](https://www.npmjs.com/package/@ai-agent-session-analyzer/bridge). You can also run it straight from this repository with `npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`. (`npx agent-session-bridge` is a different, unrelated package.)
+It is published to npm as [`@ai-agent-session-analyzer/bridge`](https://www.npmjs.com/package/@ai-agent-session-analyzer/bridge). The app's Bridge screen shows the same command with `--app` set, so the pairing link opens the site you're using. To run an unreleased version, run it straight from this repository: `npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`. (`npx agent-session-bridge` is a different, unrelated package.)
 
 The bridge:
 - starts a WebSocket server on `localhost:47321`, protected by a pairing token. It listens on both loopback addresses, `127.0.0.1` and `::1`, so `localhost` works however your OS resolves it. The app also falls back between `localhost` and `127.0.0.1` on its own;

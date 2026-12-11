@@ -46,7 +46,13 @@ export function appUrlForBridge(): string {
   return `${window.location.origin}${path}#/lab`;
 }
 
-/** Command that starts the bridge from GitHub and pairs it with this app instance. */
+/** The bridge's npm package (https://www.npmjs.com/package/@ai-agent-session-analyzer/bridge). */
+export const BRIDGE_PACKAGE = '@ai-agent-session-analyzer/bridge';
+
+/**
+ * Command that starts the bridge from npm and pairs it with this app instance.
+ * `@latest` makes npx check for a newer release instead of reusing an old copy from its cache.
+ */
 export function bridgeCommand(): string {
-  return `npx -y github:${REPO} --app ${appUrlForBridge()}`;
+  return `npx -y ${BRIDGE_PACKAGE}@latest --app ${appUrlForBridge()}`;
 }

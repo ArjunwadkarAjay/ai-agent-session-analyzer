@@ -23,7 +23,7 @@ Two tables. Table 1 covers this project's own concepts and modules. Table 2 cove
 | Insight | Concept | Free-form AI notes saved on a session (summary, optimisation, assistant answer) | `model.ts` (`Session.insights`) | |
 | Job | Concept | An analysis task (judge, summarize, optimize, recommend-skills) run by a file agent, the bridge or an API model | `packages/core/src/jobs.ts`, `apps/web/src/lib/jobs.ts` | Runner: `file`, `bridge` or `api` |
 | File job | Concept | A job written as files into a workspace folder for the user's own agent to pick up | `core/src/jobs.ts` (`.asa/jobs/<id>/…`) | Uses the `asa-run-job` skill |
-| Bridge | Concept | The optional local Node helper that runs agents over ACP and reads folders the browser cannot | `packages/bridge/` | Started with `npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer` |
+| Bridge | Concept | The optional local Node helper that runs agents over ACP and reads folders the browser cannot | `packages/bridge/` | Published as `@ai-agent-session-analyzer/bridge`; started with `npx -y @ai-agent-session-analyzer/bridge` |
 | Pairing link | Concept | The URL the bridge prints, carrying its WebSocket address and token | `packages/bridge/lib/pairing.mjs`, `apps/web/src/lib/connection.ts` | Read once, then stripped from the address bar |
 | Engine | Concept | Who answers AI requests: `api` (a provider with your key) or `bridge` (your local agent) | `apps/web/src/lib/connection.ts` | |
 | Skill | Concept | A `SKILL.md` folder that teaches an agent a task | `skills/` | Installed with `npx skills add` |
