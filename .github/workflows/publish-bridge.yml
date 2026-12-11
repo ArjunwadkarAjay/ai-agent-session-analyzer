@@ -1,10 +1,12 @@
-name: Publish bridge to npm
+name: Stage bridge on npm
 
 # Publishes packages/bridge as `@ai-agent-session-analyzer/bridge` (npm organization ai-agent-session-analyzer).
 #  - Push a tag `bridge-v<version>` (e.g. bridge-v0.0.1) whose version matches packages/bridge/package.json, or
 #  - run it by hand from the Actions tab (the workflow must be on the default branch to show there).
-# Needs the repository secret NPM_TOKEN: an npm granular token with read and write access to packages
-# and to the ai-agent-session-analyzer organization.
+# It STAGES the version with `npm stage publish`; nothing is public until a maintainer approves it on
+# npmjs.com (or `npm stage approve <stage-id>`), with 2FA.
+# Needs the repository secret NPM_TOKEN: an npm granular token with staging access to the
+# ai-agent-session-analyzer organization.
 # Prerelease versions (with a `-`, like 0.0.1-beta.0) go to the `beta` dist-tag; others to `latest`.
 
 on:
@@ -13,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Dry run: build the package and show its contents without publishing'
+        description: 'Dry run: build the package and show its contents without staging it'
         type: boolean
         default: true
 
@@ -54,10 +56,18 @@ jobs:
             exit 1
           fi
 
-      - name: Skip if this version is already on npm
+      - name: Use an npm with staged publishing
+        run: npm install -g npm@11.21.3
+
+      - name: Skip if this version is already on npm or staged
         id: exists
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          if npm view "@ai-agent-session-analyzer/bridge@${{ steps.v.outputs.version }}" version >/dev/null 2>&1; then
+          if npm stage list "@ai-agent-session-analyzer/bridge" 2>/dev/null | grep -qF "${{ steps.v.outputs.version }}"; then
+            echo "::warning::@ai-agent-session-analyzer/bridge@${{ steps.v.outputs.version }} is already staged; approve it on npmjs.com"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          elif npm view "@ai-agent-session-analyzer/bridge@${{ steps.v.outputs.version }}" version >/dev/null 2>&1; then
             echo "::warning::@ai-agent-session-analyzer/bridge@${{ steps.v.outputs.version }} is already published; bump the version in packages/bridge/package.json"
             echo "published=true" >> "$GITHUB_OUTPUT"
           else
@@ -70,9 +80,12 @@ jobs:
           cp ../../LICENSE .
           npm pack --dry-run
 
-      - name: Publish
+      - name: Stage for approval on npmjs.com
         if: steps.exists.outputs.published == 'false' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
         working-directory: packages/bridge
-        run: npm publish --provenance --access public --tag ${{ steps.v.outputs.tag }}
+        run: |
+          npm stage publish --provenance --access public --tag ${{ steps.v.outputs.tag }}
+          echo "### Staged @ai-agent-session-analyzer/bridge@${{ steps.v.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Approve it on npmjs.com (or \`npm stage list\`, then \`npm stage approve <stage-id>\`) to make it public." >> "$GITHUB_STEP_SUMMARY"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
