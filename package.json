@@ -11,6 +11,7 @@
   "files": [
     "packages/bridge/bin",
     "packages/bridge/lib",
+    "packages/bridge/package.json",
     "skills"
   ],
   "engines": {
