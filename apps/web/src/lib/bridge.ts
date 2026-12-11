@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { isWebKitOnlyBrowser } from './browser';
 /**
- * Client for the optional local bridge (`npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`):
+ * Client for the optional local bridge (`npx -y @ai-agent-session-analyzer/bridge`):
  * a tiny localhost WebSocket server that spawns ACP agents (Claude Code, Codex, OpenCode, Gemini…)
  * in the folder it was started from, and can read session folders the browser picker cannot reach.
  *
