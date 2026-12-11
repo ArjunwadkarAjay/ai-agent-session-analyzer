@@ -28,6 +28,12 @@ Two tables. Table 1 covers this project's own concepts and modules. Table 2 cove
 | Engine | Concept | Who answers AI requests: `api` (a provider with your key) or `bridge` (your local agent) | `apps/web/src/lib/connection.ts` | |
 | Skill | Concept | A `SKILL.md` folder that teaches an agent a task | `skills/` | Installed with `npx skills add` |
 | ACP recording | Concept | A transcript of every ACP exchange the bridge ran | `~/.asa/acp-recordings/*.acp.jsonl` | Importable as sessions |
+| Live tracing | Concept (proposed) | Reading a session while it runs by following the agent's transcript, and showing metrics live | Not built; [approach/01](approach/01-live-tracing.md) | Observe and advise only (ADR [0022](adr/0022-phase-2-live-tracing-first.md)) |
+| Harness | Concept (proposed) | The scaffolding around an agent: instruction files, skills, hooks and finish checks | Not built; [approach/06](approach/06-harness-and-self-improvement.md) | Built in stages: observe, check, nudge, propose, test |
+| Claim | Concept (proposed) | A finding stored with its evidence event IDs, origin (rule, statistic, judge, user), version and status | Not built; [approach/03](approach/03-claims.md) | Draft until accepted; agents can only propose |
+| Task contract | Concept (proposed) | A machine-checkable end condition for a session, such as "last test exited 0" | Not built; [approach/04](approach/04-deterministic-analysis.md) | Yes/no verdict, no model |
+| Shadow mode | Concept (proposed) | Running a new rule live but only logging its results, to measure precision before anyone sees it | Not built; [approach/06](approach/06-harness-and-self-improvement.md) | |
+| Canary | Concept (proposed) | Rolling a harness change out to some sessions only, keeping the rest as a control group | Not built; [approach/06](approach/06-harness-and-self-improvement.md) | |
 | System prompt override | Concept | User text that replaces the built-in system prompt for a task | Settings `systemPrompts` | Tasks: judge, summary, optimize, recommend, assistant |
 | `model.ts` | Module | Session model types, `AGENTS`, `walkEvents`, usage helpers | `packages/core/src/model.ts` | |
 | `adapters/` | Module | One parser per agent plus `parseAgentFiles` and `sniffAgent` | `packages/core/src/adapters/` | |
@@ -89,3 +95,9 @@ Two tables. Table 1 covers this project's own concepts and modules. Table 2 cove
 | EARS | Easy Approach to Requirements Syntax (Mavin et al.) | [ears/](ears/) |
 | Cockburn use case | Alistair Cockburn's fully dressed use-case template | [user-flows/](user-flows/) |
 | ADR | Architecture decision record (Michael Nygard's format) | [adr/](adr/) |
+| Conformance checking | Process mining: measuring how much of an event log fits a reference process (a fitness value) | Proposed for sessions; [approach/04](approach/04-deterministic-analysis.md) |
+| LTL (linear temporal logic) | A logic for rules about the order of events over time | Proposed rule engine; [approach/04](approach/04-deterministic-analysis.md) |
+| CUSUM / EWMA | Control-chart methods for detecting sustained shifts in a running signal | Proposed live statistics, as experiments against a fixed baseline; [approach/04](approach/04-deterministic-analysis.md) |
+| Conformal interval | A prediction interval with a stated coverage level, calibrated on labeled data | Proposed for LLM judge scores; [approach/04](approach/04-deterministic-analysis.md) |
+| Cohen's kappa | Agreement between two raters, corrected for chance | Proposed for judge calibration; [approach/04](approach/04-deterministic-analysis.md) |
+| OpenWiki | LangChain project storing evidence-backed claims for agents | Model for claim records; [approach/03](approach/03-claims.md) |

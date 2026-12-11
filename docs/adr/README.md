@@ -25,3 +25,4 @@ Format: [Michael Nygard](https://cognitect.com/blog/2011/11/15/documenting-archi
 | [0019](0019-exports-html-otlp-redaction.md) | Exports: self-contained HTML, OTLP, redaction and summary | Accepted | 2026-11-29 | `260549f` |
 | [0020](0020-reloads-replace-sessions-by-id.md) | Reloading replaces sessions by id; one source per bridge agent | Accepted | 2026-12-11 | `2946da7` |
 | [0021](0021-publish-bridge-to-npm.md) | Publish the bridge to npm | Accepted | 2026-12-11 | `d72f73c` |
+| [0022](0022-phase-2-live-tracing-first.md) | Phase 2: live tracing first, observe-only, browser-first | Proposed | 2026-12-11 | – |

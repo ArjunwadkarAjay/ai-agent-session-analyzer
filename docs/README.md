@@ -9,6 +9,7 @@ Architecture and requirements docs for AI Agent Session Analyzer. Every page nam
 | [adr/](adr/) | Architecture decision records, reconstructed from the commit history ([index](adr/README.md)) |
 | [user-flows/](user-flows/) | User flows as Cockburn-style use cases, one file per domain |
 | [ears/](ears/) | Requirements in EARS notation, one file per domain |
+| [approach/](approach/README.md) | **Phase 2 approach (proposal):** live tracing first, then agent discovery and MCP, claims, deterministic analysis, where LLMs help, the self-improving harness, scope, landscape, and all research links |
 
 ## Domains
 

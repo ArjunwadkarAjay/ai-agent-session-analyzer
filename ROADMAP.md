@@ -21,12 +21,16 @@ The project already has installable analysis skills, session import and analysis
 
 ### 2. Offer trace analysis as an interoperable capability
 
+> How an agent could also query the analyzer mid-task through MCP tools or a CLI, and how that relates to A2A, is discussed in [docs/approach/02-agent-discovery-and-mcp.md](docs/approach/02-agent-discovery-and-mcp.md).
+
 - Define an A2A-facing capability for analyzing a user-provided agent trace and returning evidence-backed findings and recommendations.
 - Use A2A tasks and artifacts for work that takes time and for structured outputs that clients can retrieve.
 - Keep A2A transport separate from the existing skills: agents can use the skills in their own runtime, or ask a compatible analysis agent to perform a task.
 - Preserve the local-first workflow. Any hosted service or transfer of trace data must be an explicit, informed user choice; local analysis should remain available.
 
 ### 3. Close the improvement loop
+
+> Phase 2 design notes for this step are in [docs/approach/](docs/approach/README.md). They cover live tracing (first priority), the gated self-improving harness, evidence-backed claims, deterministic analysis, and where LLMs help.
 
 - Let an agent use trace findings and a selected skill to propose or make a scoped improvement for a task, with user approval where its runtime requires it.
 - Capture a compact record of the improvement: the task outcome, skill and version used, trace evidence cited, actions taken, and completion status.
@@ -57,6 +61,8 @@ The project already has installable analysis skills, session import and analysis
 Results from experiments that were run on synthetic data only. Revisit them once real session data is available.
 
 ### Loop detection threshold
+
+> Related research on loop rules (canonical arguments, same-observation repeats, A-B-A-B alternation) is collected in [docs/approach/04-deterministic-analysis.md](docs/approach/04-deterministic-analysis.md#11-loop-and-repetition-metrics).
 
 - **Current rule:** a loop is a tool call repeated three or more times in a session (`packages/core/src/metrics.ts`).
 - **Tested on synthetic data:** a naive two-repeat rule is noisy (precision about 0.33, recall 1.00). Counting a two-repeat only when no file change happens between the calls improves precision to about 0.52.
