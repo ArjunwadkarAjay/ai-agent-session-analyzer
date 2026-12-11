@@ -1,7 +1,7 @@
 name: Publish bridge to npm
 
 # Publishes packages/bridge as `agent-session-analyzer-bridge`.
-#  - Push a tag `bridge-v<version>` (e.g. bridge-v0.0.1-beta.0) whose version matches packages/bridge/package.json, or
+#  - Push a tag `bridge-v<version>` (e.g. bridge-v0.0.1) whose version matches packages/bridge/package.json, or
 #  - run it by hand from the Actions tab (the workflow must be on the default branch to show there).
 # Needs the repository secret NPM_TOKEN (npm granular token with read and write access to packages).
 # Prerelease versions (with a `-`, like 0.0.1-beta.0) go to the `beta` dist-tag; others to `latest`.

@@ -6,7 +6,7 @@
 //  - serves session files from the default agent folders (incl. ones browsers can't pick)
 //  - records every ACP exchange to ~/.asa/acp-recordings/*.acp.jsonl (importable in the app)
 //
-// Run it from npm:     npx -y agent-session-analyzer-bridge@beta
+// Run it from npm:     npx -y agent-session-analyzer-bridge
 // or from GitHub:      npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer
 import { WebSocketServer } from 'ws';
 import crypto from 'node:crypto';
@@ -31,7 +31,7 @@ const flag = (name, def) => {
 if (args.includes('--help') || args.includes('-h')) {
   console.log(`agent-session-analyzer-bridge ${VERSION}
 
-Usage: npx -y agent-session-analyzer-bridge@beta [options]
+Usage: npx -y agent-session-analyzer-bridge [options]
    or: npx -y github:${SKILLS_REPO} [options]
 
 Start it from your project folder: your agent runs there, so skills installed
