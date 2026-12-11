@@ -24,3 +24,4 @@ Format: [Michael Nygard](https://cognitect.com/blog/2011/11/15/documenting-archi
 | [0018](0018-cursor-acp-and-bridge-only-history.md) | Cursor: ACP for runs, bridge-only history with estimated tokens | Accepted | 2026-12-08 | `01b9e8a`, `2913bf4` |
 | [0019](0019-exports-html-otlp-redaction.md) | Exports: self-contained HTML, OTLP, redaction and summary | Accepted | 2026-11-29 | `260549f` |
 | [0020](0020-reloads-replace-sessions-by-id.md) | Reloading replaces sessions by id; one source per bridge agent | Accepted | 2026-12-11 | `2946da7` |
+| [0021](0021-publish-bridge-to-npm.md) | Publish the bridge to npm as a beta | Accepted | 2026-12-11 | `2265d3f` |

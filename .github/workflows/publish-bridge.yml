@@ -1,0 +1,77 @@
+name: Publish bridge to npm
+
+# Publishes packages/bridge as `agent-session-analyzer-bridge`.
+#  - Push a tag `bridge-v<version>` (e.g. bridge-v0.0.1-beta.0) whose version matches packages/bridge/package.json, or
+#  - run it by hand from the Actions tab (the workflow must be on the default branch to show there).
+# Needs the repository secret NPM_TOKEN (npm granular token with read and write access to packages).
+# Prerelease versions (with a `-`, like 0.0.1-beta.0) go to the `beta` dist-tag; others to `latest`.
+
+on:
+  push:
+    tags: ['bridge-v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run: build the package and show its contents without publishing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+concurrency:
+  group: publish-bridge
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Test and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Bridge tests
+        run: pnpm --filter agent-session-analyzer-bridge test
+
+      - name: Read version
+        id: v
+        working-directory: packages/bridge
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then echo "tag=beta" >> "$GITHUB_OUTPUT"; else echo "tag=latest" >> "$GITHUB_OUTPUT"; fi
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "bridge-v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package version $version (expected bridge-v$version)"
+            exit 1
+          fi
+
+      - name: Skip if this version is already on npm
+        id: exists
+        run: |
+          if npm view "agent-session-analyzer-bridge@${{ steps.v.outputs.version }}" version >/dev/null 2>&1; then
+            echo "::warning::agent-session-analyzer-bridge@${{ steps.v.outputs.version }} is already published; bump the version in packages/bridge/package.json"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Package contents
+        working-directory: packages/bridge
+        run: |
+          cp ../../LICENSE .
+          npm pack --dry-run
+
+      - name: Publish
+        if: steps.exists.outputs.published == 'false' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        working-directory: packages/bridge
+        run: npm publish --provenance --access public --tag ${{ steps.v.outputs.tag }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
