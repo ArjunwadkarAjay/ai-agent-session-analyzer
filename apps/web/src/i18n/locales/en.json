@@ -161,17 +161,19 @@
       "files": "files",
       "import": "import",
       "bridge": "bridge"
-    }
+    },
+    "loadedDelta": "{{agent}}: {{added}} new · {{updated}} updated · {{unchanged}} unchanged",
+    "upToDate": "{{agent}}: nothing new, {{count}} already loaded and up to date"
   },
   "drop": {
     "title": "Drop session files, folders, a .zip or an exported report",
     "body": "Auto-detects Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, VS Code chat and ACP recordings, plus .html / .asa.json / OTLP exports from this app.",
     "choose": "Choose files",
     "bridge": "Use local bridge",
-    "imported_one": "Imported {{count}} session",
-    "imported_other": "Imported {{count}} sessions",
     "skipped": "{{count}} file(s) skipped",
-    "nothing": "Nothing imported"
+    "nothing": "Nothing imported",
+    "importedDelta": "Imported: {{added}} new · {{updated}} updated · {{unchanged}} unchanged",
+    "upToDate": "Nothing new: {{count}} already loaded and up to date"
   },
   "sessions": {
     "title": "Sessions",
@@ -423,7 +425,9 @@
       "medium": "medium",
       "high": "high"
     },
-    "readyNoResults": "AI is connected. Run an analysis to evaluate this session."
+    "readyNoResults": "AI is connected. Run an analysis to evaluate this session.",
+    "stale": "Outdated",
+    "staleHint": "The session has new activity since this evaluation. Run it again to include it."
   },
   "insights": {
     "title": "AI insights",

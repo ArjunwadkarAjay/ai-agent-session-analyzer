@@ -150,16 +150,17 @@ carpeta
 archivos
 importación
 puente
-Inicia y conecta el bridge local (Agent Lab) para cargar estos chats.
+{{agent}}: {{added}} nuevas · {{updated}} actualizadas · {{unchanged}} sin cambios
+{{agent}}: nada nuevo, {{count}} ya cargadas y al día
 ## drop
 Suelta archivos de sesión, carpetas, un .zip o un informe exportado
 Detecta automáticamente Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, el chat de VS Code y grabaciones ACP, además de exportaciones .html / .asa.json / OTLP de esta app.
 Elegir archivos
 Usar el puente local
-Se importó {{count}} sesión
-Se importaron {{count}} sesiones
 Se omitieron {{count}} archivo(s)
 No se importó nada
+Importado: {{added}} nuevas · {{updated}} actualizadas · {{unchanged}} sin cambios
+Nada nuevo: {{count}} ya cargadas y al día
 ## sessions
 Sesiones
 {{shown}} de {{total}} sesiones de {{agents}} agentes
@@ -388,6 +389,8 @@ baja
 media
 alta
 La IA está conectada. Ejecuta un análisis para evaluar esta sesión.
+Desactualizada
+La sesión tiene actividad nueva desde esta evaluación. Vuelve a ejecutarla para incluirla.
 ## insights
 Análisis con IA
 Resúmenes y consejos de optimización: prompts, reglas de CLAUDE.md/AGENTS.md, herramientas y skills que crear.

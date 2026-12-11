@@ -161,17 +161,19 @@
       "files": "Dateien",
       "import": "Import",
       "bridge": "Bridge"
-    }
+    },
+    "loadedDelta": "{{agent}}: {{added}} neu · {{updated}} aktualisiert · {{unchanged}} unverändert",
+    "upToDate": "{{agent}}: nichts Neues, {{count}} bereits geladen und aktuell"
   },
   "drop": {
     "title": "Sitzungsdateien, Ordner, ein .zip oder einen exportierten Bericht hier ablegen",
     "body": "Erkennt automatisch Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, VS-Code-Chat und ACP-Aufzeichnungen sowie .html-/.asa.json-/OTLP-Exporte dieser App.",
     "choose": "Dateien wählen",
     "bridge": "Lokale Bridge nutzen",
-    "imported_one": "{{count}} Sitzung importiert",
-    "imported_other": "{{count}} Sitzungen importiert",
     "skipped": "{{count}} Datei(en) übersprungen",
-    "nothing": "Nichts importiert"
+    "nothing": "Nichts importiert",
+    "importedDelta": "Importiert: {{added}} neu · {{updated}} aktualisiert · {{unchanged}} unverändert",
+    "upToDate": "Nichts Neues: {{count}} bereits geladen und aktuell"
   },
   "sessions": {
     "title": "Sitzungen",
@@ -423,7 +425,9 @@
       "medium": "mittel",
       "high": "hoch"
     },
-    "readyNoResults": "KI ist verbunden. Starte eine Analyse, um diese Sitzung zu bewerten."
+    "readyNoResults": "KI ist verbunden. Starte eine Analyse, um diese Sitzung zu bewerten.",
+    "stale": "Veraltet",
+    "staleHint": "Die Sitzung hat seit dieser Bewertung neue Aktivität. Führe sie erneut aus, um sie einzubeziehen."
   },
   "insights": {
     "title": "KI-Erkenntnisse",

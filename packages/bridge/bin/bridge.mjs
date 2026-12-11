@@ -6,7 +6,8 @@
 //  - serves session files from the default agent folders (incl. ones browsers can't pick)
 //  - records every ACP exchange to ~/.asa/acp-recordings/*.acp.jsonl (importable in the app)
 //
-// Run it straight from GitHub (no npm publish):  npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer
+// Run it from npm:     npx -y agent-session-analyzer-bridge@beta
+// or from GitHub:      npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer
 import { WebSocketServer } from 'ws';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -16,8 +17,8 @@ import { execFileSync, spawn } from 'node:child_process';
 import { runPrompt, AcpChat } from '../lib/acp.mjs';
 import { pairingUrl } from '../lib/pairing.mjs';
 import { exportCursorSessions } from '../lib/cursor.mjs';
+import { VERSION } from '../lib/version.mjs';
 
-const VERSION = '0.2.0';
 const PROTOCOL = 3;
 const DEFAULT_APP = 'https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab';
 const SKILLS_REPO = 'ArjunwadkarAjay/ai-agent-session-analyzer';
@@ -30,7 +31,8 @@ const flag = (name, def) => {
 if (args.includes('--help') || args.includes('-h')) {
   console.log(`agent-session-analyzer-bridge ${VERSION}
 
-Usage: npx -y github:${SKILLS_REPO} [options]
+Usage: npx -y agent-session-analyzer-bridge@beta [options]
+   or: npx -y github:${SKILLS_REPO} [options]
 
 Start it from your project folder: your agent runs there, so skills installed
 for that project (.claude/skills, .agents/skills) are visible to it.

@@ -1,6 +1,7 @@
 // Minimal Agent Client Protocol (ACP) client over stdio (newline-delimited JSON-RPC 2.0).
 // Spec: https://agentclientprotocol.com
 import { spawn } from 'node:child_process';
+import { VERSION } from './version.mjs';
 import { createInterface } from 'node:readline';
 
 export class AcpConnection {
@@ -111,7 +112,7 @@ export class AcpConnection {
     return this.request('initialize', {
       protocolVersion: 1,
       clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-      clientInfo: { name: 'agent-session-analyzer-bridge', version: '0.2.0' },
+      clientInfo: { name: 'agent-session-analyzer-bridge', version: VERSION },
     });
   }
 

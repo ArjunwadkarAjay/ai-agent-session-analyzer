@@ -150,16 +150,17 @@
 ملفات
 استيراد
 جسر
-شغّل الجسر المحلي واتصل به (Agent Lab) لتحميل هذه المحادثات.
+{{agent}}: جديدة {{added}} · محدّثة {{updated}} · دون تغيير {{unchanged}}
+{{agent}}: لا جديد، {{count}} محمّلة مسبقًا ومحدّثة
 ## drop
 أفلت ملفات الجلسات أو المجلدات أو ملف .zip أو تقريرًا مُصدَّرًا
 يتعرف تلقائيًا على Claude Code وCodex وOpenCode (‎.db + -wal) وPi وCopilot CLI ومحادثات VS Code وتسجيلات ACP، إضافة إلى ملفات ‎.html / .asa.json / OTLP المُصدَّرة من هذا التطبيق.
 اختيار الملفات
 استخدام الجسر المحلي
-تم استيراد جلسة واحدة
-تم استيراد {{count}} جلسة
 تم تخطي {{count}} ملف
 لم يُستورد أي شيء
+تم الاستيراد: جديدة {{added}} · محدّثة {{updated}} · دون تغيير {{unchanged}}
+لا جديد: {{count}} محمّلة مسبقًا ومحدّثة
 ## sessions
 الجلسات
 {{shown}} من {{total}} جلسة عبر {{agents}} وكلاء
@@ -388,6 +389,8 @@
 متوسطة
 عالية
 الذكاء الاصطناعي متصل. شغّل تحليلًا لتقييم هذه الجلسة.
+قديم
+في الجلسة نشاط جديد منذ هذا التقييم. أعد تشغيله ليشمله.
 ## insights
 رؤى الذكاء الاصطناعي
 ملخصات ونصائح تحسين: صياغة الطلبات وقواعد CLAUDE.md/AGENTS.md والأدوات والمهارات المقترح إنشاؤها.
@@ -1009,10 +1012,6 @@ common.filesCount_zero=لا ملفات
 common.filesCount_two=ملفان
 common.filesCount_few={{count}} ملفات
 common.filesCount_many={{count}} ملفًا
-drop.imported_zero=لم تُستورد أي جلسة
-drop.imported_two=تم استيراد جلستين
-drop.imported_few=تم استيراد {{count}} جلسات
-drop.imported_many=تم استيراد {{count}} جلسة
 sessions.selected_zero=لم يُحدَّد شيء
 sessions.selected_two=تم تحديد اثنتين
 sessions.selected_few=تم تحديد {{count}}

@@ -150,16 +150,17 @@ dossier
 fichiers
 import
 passerelle
-Lancez et connectez le bridge local (Agent Lab) pour charger ces chats.
+{{agent}} : {{added}} nouvelles · {{updated}} mises à jour · {{unchanged}} inchangées
+{{agent}} : rien de nouveau, {{count}} déjà chargées et à jour
 ## drop
 Déposez des fichiers de session, des dossiers, un .zip ou un rapport exporté
 Détecte automatiquement Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, le chat VS Code et les enregistrements ACP, ainsi que les exports .html / .asa.json / OTLP de cette app.
 Choisir des fichiers
 Utiliser la passerelle locale
-{{count}} session importée
-{{count}} sessions importées
 {{count}} fichier(s) ignoré(s)
 Rien n'a été importé
+Importé : {{added}} nouvelles · {{updated}} mises à jour · {{unchanged}} inchangées
+Rien de nouveau : {{count}} déjà chargées et à jour
 ## sessions
 Sessions
 {{shown}} sur {{total}} sessions, {{agents}} agents
@@ -388,6 +389,8 @@ faible
 moyenne
 élevée
 L'IA est connectée. Lancez une analyse pour évaluer cette session.
+Obsolète
+La session a une nouvelle activité depuis cette évaluation. Relancez-la pour l'inclure.
 ## insights
 Analyses IA
 Résumés et conseils d'optimisation : prompts, règles CLAUDE.md/AGENTS.md, outillage et skills à créer.

@@ -1,7 +1,27 @@
 {
   "name": "agent-session-analyzer-bridge",
-  "version": "0.2.0",
+  "version": "0.0.1-beta.0",
   "description": "Optional localhost bridge for AI Agent Session Analyzer: runs coding agents over the Agent Client Protocol (ACP) and serves local session folders to the browser app.",
+  "keywords": [
+    "acp",
+    "agent-client-protocol",
+    "claude-code",
+    "codex",
+    "opencode",
+    "cursor",
+    "coding-agent",
+    "session",
+    "bridge"
+  ],
+  "homepage": "https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer.git",
+    "directory": "packages/bridge"
+  },
+  "bugs": {
+    "url": "https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/issues"
+  },
   "type": "module",
   "bin": {
     "agent-session-analyzer-bridge": "bin/bridge.mjs",
@@ -21,5 +41,8 @@
   "dependencies": {
     "ws": "^8.23.1"
   },
-  "private": true
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta"
+  }
 }

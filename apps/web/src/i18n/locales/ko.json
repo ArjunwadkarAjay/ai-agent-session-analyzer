@@ -161,17 +161,19 @@
       "files": "파일",
       "import": "가져오기",
       "bridge": "브리지"
-    }
+    },
+    "loadedDelta": "{{agent}}: 새로 {{added}} · 업데이트 {{updated}} · 변경 없음 {{unchanged}}",
+    "upToDate": "{{agent}}: 새 항목 없음, {{count}}개는 이미 불러왔고 최신 상태"
   },
   "drop": {
     "title": "세션 파일, 폴더, .zip 또는 내보낸 보고서를 끌어다 놓으세요",
     "body": "Claude Code, Codex, OpenCode(.db + -wal), Pi, Copilot CLI, VS Code 채팅, ACP 기록과 이 앱에서 내보낸 .html / .asa.json / OTLP 파일을 자동으로 인식합니다.",
     "choose": "파일 선택",
     "bridge": "로컬 브리지 사용",
-    "imported_one": "세션 {{count}}개를 가져왔습니다",
-    "imported_other": "세션 {{count}}개를 가져왔습니다",
     "skipped": "파일 {{count}}개를 건너뛰었습니다",
-    "nothing": "가져온 항목이 없습니다"
+    "nothing": "가져온 항목이 없습니다",
+    "importedDelta": "가져옴: 새로 {{added}} · 업데이트 {{updated}} · 변경 없음 {{unchanged}}",
+    "upToDate": "새 항목 없음: {{count}}개는 이미 불러왔고 최신 상태"
   },
   "sessions": {
     "title": "세션",
@@ -423,7 +425,9 @@
       "medium": "보통",
       "high": "높음"
     },
-    "readyNoResults": "AI가 연결되었습니다. 분석을 실행해 이 세션을 평가하세요."
+    "readyNoResults": "AI가 연결되었습니다. 분석을 실행해 이 세션을 평가하세요.",
+    "stale": "오래됨",
+    "staleHint": "이 평가 이후 세션에 새 활동이 있습니다. 포함하려면 다시 실행하세요."
   },
   "insights": {
     "title": "AI 인사이트",

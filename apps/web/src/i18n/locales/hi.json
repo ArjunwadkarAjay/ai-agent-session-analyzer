@@ -161,17 +161,19 @@
       "files": "फ़ाइलें",
       "import": "इम्पोर्ट",
       "bridge": "ब्रिज"
-    }
+    },
+    "loadedDelta": "{{agent}}: {{added}} नए · {{updated}} अपडेट · {{unchanged}} अपरिवर्तित",
+    "upToDate": "{{agent}}: कुछ नया नहीं, {{count}} पहले से लोड और अद्यतित"
   },
   "drop": {
     "title": "सेशन फ़ाइलें, फ़ोल्डर, .zip या एक्सपोर्ट की गई रिपोर्ट यहाँ छोड़ें",
     "body": "Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, VS Code चैट और ACP रिकॉर्डिंग अपने-आप पहचानता है, साथ ही इस ऐप के .html / .asa.json / OTLP एक्सपोर्ट भी।",
     "choose": "फ़ाइलें चुनें",
     "bridge": "लोकल ब्रिज का उपयोग करें",
-    "imported_one": "{{count}} सेशन इम्पोर्ट हुआ",
-    "imported_other": "{{count}} सेशन इम्पोर्ट हुए",
     "skipped": "{{count}} फ़ाइल छोड़ी गईं",
-    "nothing": "कुछ भी इम्पोर्ट नहीं हुआ"
+    "nothing": "कुछ भी इम्पोर्ट नहीं हुआ",
+    "importedDelta": "इम्पोर्ट: {{added}} नए · {{updated}} अपडेट · {{unchanged}} अपरिवर्तित",
+    "upToDate": "कुछ नया नहीं: {{count}} पहले से लोड और अद्यतित"
   },
   "sessions": {
     "title": "सेशन",
@@ -423,7 +425,9 @@
       "medium": "मध्यम",
       "high": "उच्च"
     },
-    "readyNoResults": "AI जुड़ा है। इस सत्र का मूल्यांकन करने के लिए विश्लेषण चलाएँ।"
+    "readyNoResults": "AI जुड़ा है। इस सत्र का मूल्यांकन करने के लिए विश्लेषण चलाएँ।",
+    "stale": "पुराना",
+    "staleHint": "इस मूल्यांकन के बाद सत्र में नई गतिविधि है। उसे शामिल करने के लिए फिर से चलाएँ।"
   },
   "insights": {
     "title": "AI इनसाइट्स",

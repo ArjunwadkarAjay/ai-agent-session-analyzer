@@ -77,10 +77,10 @@ With a project install, run the command inside your project, and start both your
 ### 2. Start the local bridge (optional)
 
 ```bash
-npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer
+npx -y agent-session-analyzer-bridge@beta
 ```
 
-It runs straight from this repository; nothing is published to npm. (`npx agent-session-bridge` is a different, unrelated package.)
+It is published to npm as [`agent-session-analyzer-bridge`](https://www.npmjs.com/package/agent-session-analyzer-bridge) (currently a beta). You can also run it straight from this repository with `npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer`. (`npx agent-session-bridge` is a different, unrelated package.)
 
 The bridge:
 - starts a WebSocket server on `localhost:47321`, protected by a pairing token. It listens on both loopback addresses, `127.0.0.1` and `::1`, so `localhost` works however your OS resolves it. The app also falls back between `localhost` and `127.0.0.1` on its own;
@@ -177,7 +177,7 @@ Runs the Playwright end-to-end tests.
 
 ## CI/CD
 
-GitHub Actions runs two workflows.
+GitHub Actions runs three workflows.
 
 **`ci.yml`** runs on every push to `main` and `dev`, and on every pull request. It has three jobs:
 
@@ -188,6 +188,18 @@ GitHub Actions runs two workflows.
 | End-to-end | Builds the site and runs the Playwright suite in Chromium. If a test fails, the report and traces are uploaded as an artifact |
 
 **`pages.yml`** deploys to GitHub Pages. It runs after CI succeeds on a push to `main`; you can also start it by hand. It builds the static site, adds `404.html` and `.nojekyll`, and publishes with the official Pages actions. Deployments are never cancelled midway.
+
+**`publish-bridge.yml`** publishes `packages/bridge` to npm as `agent-session-analyzer-bridge`. It runs when you push a tag `bridge-v<version>` that matches the version in `packages/bridge/package.json`, or by hand from the Actions tab (a dry run by default). It runs the bridge tests, refuses a tag that doesn't match the version, skips versions already on npm, and publishes with provenance. Prerelease versions such as `0.0.1-beta.0` go to the `beta` dist-tag, others to `latest`. It needs the repository secret `NPM_TOKEN`: an npm granular access token with read and write access to packages.
+
+To release, bump the version in `packages/bridge/package.json`, merge, then tag:
+
+```bash
+git tag bridge-v0.0.1-beta.0
+```
+
+```bash
+git push origin bridge-v0.0.1-beta.0
+```
 
 One-time setup: in **Settings → Pages**, set **Source** to **GitHub Actions**. The site is then served at [https://arjunwadkarajay.github.io/ai-agent-session-analyzer/](https://arjunwadkarajay.github.io/ai-agent-session-analyzer/). Assets use relative paths and routing uses hashes, so no base-path configuration is needed.
 

@@ -150,16 +150,17 @@ Ordner
 Dateien
 Import
 Bridge
-Starte und verbinde die lokale Bridge (Agent Lab), um diese Chats zu laden.
+{{agent}}: {{added}} neu · {{updated}} aktualisiert · {{unchanged}} unverändert
+{{agent}}: nichts Neues, {{count}} bereits geladen und aktuell
 ## drop
 Sitzungsdateien, Ordner, ein .zip oder einen exportierten Bericht hier ablegen
 Erkennt automatisch Claude Code, Codex, OpenCode (.db + -wal), Pi, Copilot CLI, VS-Code-Chat und ACP-Aufzeichnungen sowie .html-/.asa.json-/OTLP-Exporte dieser App.
 Dateien wählen
 Lokale Bridge nutzen
-{{count}} Sitzung importiert
-{{count}} Sitzungen importiert
 {{count}} Datei(en) übersprungen
 Nichts importiert
+Importiert: {{added}} neu · {{updated}} aktualisiert · {{unchanged}} unverändert
+Nichts Neues: {{count}} bereits geladen und aktuell
 ## sessions
 Sitzungen
 {{shown}} von {{total}} Sitzungen aus {{agents}} Agenten
@@ -388,6 +389,8 @@ niedrig
 mittel
 hoch
 KI ist verbunden. Starte eine Analyse, um diese Sitzung zu bewerten.
+Veraltet
+Die Sitzung hat seit dieser Bewertung neue Aktivität. Führe sie erneut aus, um sie einzubeziehen.
 ## insights
 KI-Erkenntnisse
 Zusammenfassungen und Optimierungstipps: Prompting, CLAUDE.md/AGENTS.md-Regeln, Tools und zu erstellende Skills.
