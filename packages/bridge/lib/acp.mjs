@@ -104,7 +104,7 @@ export class AcpConnection {
         reply(opt ? { outcome: { outcome: 'selected', optionId: opt.optionId } } : { outcome: { outcome: 'cancelled' } });
         return;
       }
-      fail(`Method not supported by agent-session-analyzer-bridge: ${msg.method}`);
+      fail(`Method not supported by @ai-agent-session-analyzer/bridge: ${msg.method}`);
     }
   }
 
@@ -112,7 +112,7 @@ export class AcpConnection {
     return this.request('initialize', {
       protocolVersion: 1,
       clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-      clientInfo: { name: 'agent-session-analyzer-bridge', version: VERSION },
+      clientInfo: { name: '@ai-agent-session-analyzer/bridge', version: VERSION },
     });
   }
 
