@@ -33,6 +33,8 @@ jobs:
         run: pnpm --filter @asa/core test
       - name: Bridge (ACP stub agent)
         run: pnpm --filter @ai-agent-session-analyzer/bridge test
+      - name: MCP server (protocol, tools, skills, stdio)
+        run: pnpm --filter @ai-agent-session-analyzer/mcp test
       - name: Locales (keys & placeholders)
         run: pnpm --filter web test
 

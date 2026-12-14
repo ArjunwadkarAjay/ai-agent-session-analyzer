@@ -26,3 +26,4 @@ Format: [Michael Nygard](https://cognitect.com/blog/2011/11/15/documenting-archi
 | [0020](0020-reloads-replace-sessions-by-id.md) | Reloading replaces sessions by id; one source per bridge agent | Accepted | 2026-12-11 | `2946da7` |
 | [0021](0021-publish-bridge-to-npm.md) | Publish the bridge to npm | Accepted | 2026-12-11 | `d72f73c` |
 | [0022](0022-phase-2-live-tracing-first.md) | Phase 2: live tracing first, observe-only, browser-first | Accepted | 2026-12-11 | – |
+| [0023](0023-standalone-mcp-server.md) | A standalone MCP server with the default skills | Accepted | 2026-12-14 | – |

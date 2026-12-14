@@ -1,6 +1,6 @@
 # 2. Agent discovery and MCP
 
-- **Status:** Proposal, nothing built yet.
+- **Status:** The MCP server is built as a separate package, `packages/mcp` (ADR [0023](../adr/0023-standalone-mcp-server.md)). The `asa` CLI (step 1) is not built.
 - **Research caveat:** based on search summaries. See [research.md](research.md#mcp-and-telemetry-for-agents).
 
 The question here is how an agent that is working on a task finds the analyzer and uses it, for example to check its own current session.
@@ -30,15 +30,15 @@ The question here is how an agent that is working on a task finds the analyzer a
 ## Proposed steps
 
 1. **An `asa` CLI served by the bridge**, read-only by default.
-2. **An MCP server as the main discovery path.** Setup would be one line, for example `claude mcp add asa -- npx -y @ai-agent-session-analyzer/bridge --mcp`. The `--mcp` flag does not exist yet.
-3. **"Analyze my current session" during the task.** The bridge already reads Claude Code's transcript folder. It can find the newest transcript for the current project and return live signals: loops, repeated failing tests, edits without verification. The agent can then correct itself mid-task. The agent decides when to call it, so the skill description has to say when.
+2. **An MCP server as the main discovery path.** Built as its own package rather than a bridge flag, so it can be used alone: `claude mcp add asa -- npx -y @ai-agent-session-analyzer/mcp`. It serves the default skills too. See ADR [0023](../adr/0023-standalone-mcp-server.md).
+3. **"Analyze my current session" during the task.** Built as the `current_session_checks` tool. The bridge already reads Claude Code's transcript folder. It can find the newest transcript for the current project and return live signals: loops, repeated failing tests, edits without verification. The agent can then correct itself mid-task. The agent decides when to call it, so the skill description has to say when.
 4. **Learning across sessions.** The recommend-skills job already produces `SKILL.md` drafts. Once agents can query history, those drafts help them avoid repeated mistakes. Approval is covered in [06](06-harness-and-self-improvement.md).
 
 ## Open questions
 
-- Should agents get **read-only** access only, or also be able to run the judge, which uses an LLM and costs money?
+- Should agents get **read-only** access only, or also be able to run the judge, which uses an LLM and costs money? (Decided for now: read-only; see ADR 0023.)
 - **MCP first, or the CLI first** since it works with every agent?
-- Should agents see **redacted** data by default, as the export settings do (ADR [0019](../adr/0019-exports-html-otlp-redaction.md))?
+- Should agents see **redacted** data by default, as the export settings do (ADR [0019](../adr/0019-exports-html-otlp-redaction.md))? (Decided for now: yes, with `--no-redact` to turn it off.)
 - How does each agent load MCP servers and skills in practice? This needs a test per agent.
 
 ## How this fits the ROADMAP's A2A principle

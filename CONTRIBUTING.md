@@ -24,6 +24,7 @@ The web app is available at `http://localhost:5173`.
 - `apps/web`: React web app, pages, UI, and translations.
 - `packages/core`: shared session model, agent adapters, metrics, evaluation, and exports.
 - `packages/bridge`: optional local ACP bridge.
+- `packages/mcp`: standalone MCP server (tools over local sessions, default skills).
 - `skills/`: installable analysis skills.
 
 ## Checks

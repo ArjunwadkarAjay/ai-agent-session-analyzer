@@ -66,7 +66,7 @@ async function reparse() {
   const { sessions } = await parseAgentFiles('claude-code', src);
   const main = useLive.getState().file;
   const id = main?.split('/').pop()?.replace(/\.jsonl$/, '');
-  const session = sessions.find((s) => s.id === id) ?? sessions[0];
+  const session = sessions.find((s) => s.id === id || (!!id && s.id.endsWith(':' + id))) ?? sessions[0];
   if (!session) return;
   useLive.setState({ session, metrics: getMetrics(session), checks: liveChecks(session) });
 }

@@ -1,0 +1,30 @@
+{
+  "name": "@ai-agent-session-analyzer/mcp",
+  "version": "0.0.1",
+  "description": "MCP server for AI Agent Session Analyzer: read-only tools over local coding-agent sessions (Claude Code, Codex, Pi, Copilot CLI) and the analyzer's default skills. Works on its own, without the web app or the bridge.",
+  "keywords": ["mcp", "model-context-protocol", "claude-code", "codex", "coding-agent", "session", "observability"],
+  "homepage": "https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer.git", "directory": "packages/mcp" },
+  "bugs": { "url": "https://github.com/ArjunwadkarAjay/ai-agent-session-analyzer/issues" },
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": { "asa-mcp": "bin/asa-mcp.mjs" },
+  "main": "dist/asa-mcp.mjs",
+  "files": ["bin", "dist"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "node build.mjs",
+    "start": "node build.mjs && node bin/asa-mcp.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@asa/core": "workspace:*",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "publishConfig": { "access": "public" }
+}
