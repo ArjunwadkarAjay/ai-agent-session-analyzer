@@ -18,6 +18,7 @@ const SessionsPage = React.lazy(() => import('./pages/Sessions'));
 const SessionDetailPage = React.lazy(() => import('./pages/SessionDetail'));
 const ComparePage = React.lazy(() => import('./pages/Compare'));
 const DashboardPage = React.lazy(() => import('./pages/Dashboard'));
+const LivePage = React.lazy(() => import('./pages/Live'));
 const LabPage = React.lazy(() => import('./pages/Lab'));
 const JobsPage = React.lazy(() => import('./pages/Jobs'));
 const ImportPage = React.lazy(() => import('./pages/Import'));
@@ -82,6 +83,7 @@ function App() {
           <Route path="sessions/:id" element={<SessionDetailPage />} />
           <Route path="compare" element={<ComparePage />} />
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="live" element={<LivePage />} />
           <Route path="lab" element={<LabPage />} />
           <Route path="jobs" element={<JobsPage />} />
           <Route path="import" element={<ImportPage />} />

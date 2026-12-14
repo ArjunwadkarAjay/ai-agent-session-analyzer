@@ -26,6 +26,7 @@ Ouvrir le menu
 Rechercher des sessions…
 Raccourcis clavier
 Configuration IA
+En direct
 ## palette
 Rechercher des sessions, pages et actions…
 Aucun résultat.
@@ -1003,3 +1004,42 @@ Analyse de {{name}}…
 Analyse de {{name}}… {{count}} fichiers
 Traitement de {{count}} fichiers…
 Import de {{count}} fichier(s)…
+## live
+Session en direct
+Suivez une session Claude Code en cours via le pont et voyez ses métriques et vérifications pendant qu'elle travaille.
+La lecture en direct ne fait qu'observer. Elle ne modifie, ne met en pause et n'envoie jamais de message à l'agent ; elle lit la transcription que Claude Code écrit sur votre ordinateur.
+Session à suivre
+Session la plus récente du projet du pont (suit les nouvelles sessions)
+Session Claude Code la plus récente (suit les nouvelles sessions)
+Actualiser la liste
+Commencer le suivi
+Arrêter
+Connectez le pont pour suivre une session en direct
+La lecture en direct nécessite le pont local, qui lit la transcription de la session en cours sur votre ordinateur. Rien ne quitte votre machine.
+Configurer le pont
+Mettez le pont à jour
+Ce pont est trop ancien pour la lecture en direct. Relancez-le avec npx -y @ai-agent-session-analyzer/bridge@latest.
+Aucune session Claude Code trouvée pour l'instant. Lancez Claude Code et elle apparaîtra ici.
+En attente de la transcription…
+Choisissez une session et cliquez sur Commencer le suivi.
+Arrêtée
+En attente de vous
+Agent au travail
+Dernière activité {{time}}
+Ouvrir l'analyse complète
+Modifications depuis le dernier test
+Modifications de code sans test ni build exécuté ensuite
+Plus d'échecs d'un même appel
+Signalé à partir de 3
+Vérifications
+Vérifications déterministes avec les événements qui les justifient. Marquez chacune comme utile ou bruit : vos réponses mesurent la fréquence à laquelle chaque vérification a raison.
+Rien de signalé pour l'instant.
+{{check}} : {{useful}} sur {{total}} marquées utiles
+Échec répété
+Modifications non vérifiées
+Le même appel {{tool}} a échoué {{count}} fois sans modification de fichier entre-temps : {{call}}
+Le même appel {{tool}} a échoué {{count}} fois, avec des modifications de fichiers entre-temps : {{call}}
+L'agent a rendu la main après {{count}} modifications de code sans test ni build ensuite ({{files}}).
+Preuves :
+Utile
+Bruit

@@ -27,7 +27,8 @@
     "openMenu": "メニューを開く",
     "search": "セッションを検索…",
     "shortcuts": "キーボードショートカット",
-    "jobs": "AI セットアップ"
+    "jobs": "AI セットアップ",
+    "live": "ライブ"
   },
   "palette": {
     "placeholder": "セッション、ページ、操作を検索…",
@@ -1105,5 +1106,47 @@
     "scanningFiles": "{{name}} をスキャン中… {{count}} ファイル",
     "parsing": "{{count}} ファイルを解析中…",
     "importing": "{{count}} ファイルを取り込み中…"
+  },
+  "live": {
+    "title": "ライブセッション",
+    "desc": "ブリッジ経由で実行中の Claude Code セッションを追跡し、作業中のメトリクスとチェックを表示します。",
+    "observeOnly": "ライブ読み取りは観察のみです。エージェントを変更、一時停止したり、メッセージを送ったりすることはありません。Claude Code がお使いのコンピューターに書き込むトランスクリプトを読み取ります。",
+    "pick": "追跡するセッション",
+    "followProject": "ブリッジのプロジェクトの最新セッション（新しいセッションに追従）",
+    "followAny": "最新の Claude Code セッション（新しいセッションに追従）",
+    "refresh": "一覧を更新",
+    "start": "追跡を開始",
+    "stop": "停止",
+    "noBridgeTitle": "ライブセッションを追跡するにはブリッジを接続してください",
+    "noBridgeBody": "ライブ読み取りには、コンピューター上で実行中のセッションのトランスクリプトを読むローカルブリッジが必要です。データはお使いのマシンから出ません。",
+    "connect": "ブリッジを設定",
+    "oldBridgeTitle": "ブリッジを更新してください",
+    "oldBridgeBody": "このブリッジはライブ読み取りに対応していません。npx -y @ai-agent-session-analyzer/bridge@latest で再起動してください。",
+    "noSession": "Claude Code のセッションがまだ見つかりません。Claude Code を起動するとここに表示されます。",
+    "waiting": "トランスクリプトを待っています…",
+    "idle": "セッションを選んで「追跡を開始」を押してください。",
+    "stopped": "停止中",
+    "waitingForUser": "あなたの入力待ち",
+    "working": "エージェント作業中",
+    "lastActivity": "最終アクティビティ {{time}}",
+    "openFull": "詳細分析を開く",
+    "editsSinceVerify": "最後のテスト以降の編集",
+    "editsSinceVerifySub": "後にテストやビルドが実行されていないコード編集",
+    "worstFailure": "1 つの呼び出しの最多失敗数",
+    "worstFailureSub": "3 回以上で警告",
+    "checksTitle": "チェック",
+    "checksDesc": "根拠となるイベント付きの決定的なチェックです。それぞれを「役立つ」か「ノイズ」でマークしてください。回答から各チェックの正確さを測ります。",
+    "noFindings": "まだ警告はありません。",
+    "precision": "{{check}}: {{total}} 件中 {{useful}} 件が役立つ",
+    "check": {
+      "repeated_failure": "繰り返しの失敗",
+      "unverified_edits": "未検証の編集"
+    },
+    "repeatedFailure": "同じ {{tool}} 呼び出しが、間にファイル変更なしで {{count}} 回失敗しました: {{call}}",
+    "repeatedFailureChanged": "同じ {{tool}} 呼び出しが、間にファイル変更を挟んで {{count}} 回失敗しました: {{call}}",
+    "unverifiedEdits": "エージェントは {{count}} 件のコード編集の後、テストもビルドも実行せずに制御を戻しました（{{files}}）。",
+    "evidence": "根拠:",
+    "useful": "役立つ",
+    "noise": "ノイズ"
   }
 }

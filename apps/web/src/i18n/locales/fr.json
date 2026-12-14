@@ -27,7 +27,8 @@
     "openMenu": "Ouvrir le menu",
     "search": "Rechercher des sessions…",
     "shortcuts": "Raccourcis clavier",
-    "jobs": "Configuration IA"
+    "jobs": "Configuration IA",
+    "live": "En direct"
   },
   "palette": {
     "placeholder": "Rechercher des sessions, pages et actions…",
@@ -1105,5 +1106,47 @@
     "scanningFiles": "Analyse de {{name}}… {{count}} fichiers",
     "parsing": "Traitement de {{count}} fichiers…",
     "importing": "Import de {{count}} fichier(s)…"
+  },
+  "live": {
+    "title": "Session en direct",
+    "desc": "Suivez une session Claude Code en cours via le pont et voyez ses métriques et vérifications pendant qu'elle travaille.",
+    "observeOnly": "La lecture en direct ne fait qu'observer. Elle ne modifie, ne met en pause et n'envoie jamais de message à l'agent ; elle lit la transcription que Claude Code écrit sur votre ordinateur.",
+    "pick": "Session à suivre",
+    "followProject": "Session la plus récente du projet du pont (suit les nouvelles sessions)",
+    "followAny": "Session Claude Code la plus récente (suit les nouvelles sessions)",
+    "refresh": "Actualiser la liste",
+    "start": "Commencer le suivi",
+    "stop": "Arrêter",
+    "noBridgeTitle": "Connectez le pont pour suivre une session en direct",
+    "noBridgeBody": "La lecture en direct nécessite le pont local, qui lit la transcription de la session en cours sur votre ordinateur. Rien ne quitte votre machine.",
+    "connect": "Configurer le pont",
+    "oldBridgeTitle": "Mettez le pont à jour",
+    "oldBridgeBody": "Ce pont est trop ancien pour la lecture en direct. Relancez-le avec npx -y @ai-agent-session-analyzer/bridge@latest.",
+    "noSession": "Aucune session Claude Code trouvée pour l'instant. Lancez Claude Code et elle apparaîtra ici.",
+    "waiting": "En attente de la transcription…",
+    "idle": "Choisissez une session et cliquez sur Commencer le suivi.",
+    "stopped": "Arrêtée",
+    "waitingForUser": "En attente de vous",
+    "working": "Agent au travail",
+    "lastActivity": "Dernière activité {{time}}",
+    "openFull": "Ouvrir l'analyse complète",
+    "editsSinceVerify": "Modifications depuis le dernier test",
+    "editsSinceVerifySub": "Modifications de code sans test ni build exécuté ensuite",
+    "worstFailure": "Plus d'échecs d'un même appel",
+    "worstFailureSub": "Signalé à partir de 3",
+    "checksTitle": "Vérifications",
+    "checksDesc": "Vérifications déterministes avec les événements qui les justifient. Marquez chacune comme utile ou bruit : vos réponses mesurent la fréquence à laquelle chaque vérification a raison.",
+    "noFindings": "Rien de signalé pour l'instant.",
+    "precision": "{{check}} : {{useful}} sur {{total}} marquées utiles",
+    "check": {
+      "repeated_failure": "Échec répété",
+      "unverified_edits": "Modifications non vérifiées"
+    },
+    "repeatedFailure": "Le même appel {{tool}} a échoué {{count}} fois sans modification de fichier entre-temps : {{call}}",
+    "repeatedFailureChanged": "Le même appel {{tool}} a échoué {{count}} fois, avec des modifications de fichiers entre-temps : {{call}}",
+    "unverifiedEdits": "L'agent a rendu la main après {{count}} modifications de code sans test ni build ensuite ({{files}}).",
+    "evidence": "Preuves :",
+    "useful": "Utile",
+    "noise": "Bruit"
   }
 }

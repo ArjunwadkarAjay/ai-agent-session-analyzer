@@ -26,6 +26,7 @@ Abrir menu
 Buscar sessões…
 Atalhos de teclado
 Configuração de IA
+Ao vivo
 ## palette
 Busque sessões, páginas e ações…
 Nenhum resultado.
@@ -1003,3 +1004,42 @@ Verificando {{name}}…
 Verificando {{name}}… {{count}} arquivos
 Processando {{count}} arquivos…
 Importando {{count}} arquivo(s)…
+## live
+Sessão ao vivo
+Acompanhe uma sessão do Claude Code em andamento pela ponte e veja as métricas e verificações enquanto ela trabalha.
+A leitura ao vivo apenas observa. Ela nunca altera, pausa ou envia mensagens ao agente; ela lê a transcrição que o Claude Code grava no seu computador.
+Sessão a acompanhar
+Sessão mais recente do projeto da ponte (acompanha novas sessões)
+Sessão mais recente do Claude Code (acompanha novas sessões)
+Atualizar a lista
+Começar a acompanhar
+Parar
+Conecte a ponte para acompanhar uma sessão ao vivo
+A leitura ao vivo precisa da ponte local, que lê a transcrição da sessão em andamento no seu computador. Nada sai da sua máquina.
+Configurar a ponte
+Atualize a ponte
+Esta ponte é antiga demais para a leitura ao vivo. Reinicie-a com npx -y @ai-agent-session-analyzer/bridge@latest.
+Nenhuma sessão do Claude Code encontrada ainda. Inicie o Claude Code e ela aparecerá aqui.
+Aguardando a transcrição…
+Escolha uma sessão e clique em Começar a acompanhar.
+Parada
+Aguardando você
+Agente trabalhando
+Última atividade {{time}}
+Abrir análise completa
+Edições desde o último teste
+Edições de código sem execução de testes ou build depois
+Mais falhas de uma chamada
+Sinalizado a partir de 3
+Verificações
+Verificações determinísticas com os eventos que as sustentam. Marque cada uma como útil ou ruído: suas respostas medem com que frequência cada verificação acerta.
+Nada sinalizado até agora.
+{{check}}: {{useful}} de {{total}} marcadas como úteis
+Falha repetida
+Edições não verificadas
+A mesma chamada de {{tool}} falhou {{count}} vezes sem alteração de arquivos entre elas: {{call}}
+A mesma chamada de {{tool}} falhou {{count}} vezes, com alterações de arquivos entre elas: {{call}}
+O agente devolveu o controle após {{count}} edições de código sem testes ou build depois ({{files}}).
+Evidências:
+Útil
+Ruído

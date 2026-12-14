@@ -2,7 +2,7 @@ import * as React from 'react';
 import { NavLink, Outlet, useNavigate, useLocation, Link, matchPath } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Command } from 'cmdk';
-import { Rocket, ListTree, GitCompare, LayoutDashboard, FlaskConical, BookOpenText, Upload, Settings, Search, Menu, ShieldCheck, Activity, PanelLeftClose, PanelLeftOpen, Database, Keyboard, ChevronRight, Sun, Moon, Monitor, Languages, Palette, Sparkles, ListChecks, Info, X } from 'lucide-react';
+import { Rocket, ListTree, GitCompare, LayoutDashboard, FlaskConical, BookOpenText, Upload, Settings, Search, Menu, ShieldCheck, Activity, PanelLeftClose, PanelLeftOpen, Database, Keyboard, ChevronRight, Sun, Moon, Monitor, Languages, Palette, Sparkles, ListChecks, Info, X, Radio } from 'lucide-react';
 import { useStore, useSessionList } from '@/lib/store';
 import { useAiAvailability, useConnection } from '@/lib/connection';
 import { useAppearance, ACCENTS } from '@/lib/theme';
@@ -23,6 +23,7 @@ const GROUPS: { key: string; items: NavItem[] }[] = [
     key: 'nav.explore',
     items: [
       { to: '/sessions', key: 'nav.sessions', icon: ListTree, shortcut: 's' },
+      { to: '/live', key: 'nav.live', icon: Radio },
       { to: '/dashboard', key: 'nav.dashboard', icon: LayoutDashboard, shortcut: 'd' },
       { to: '/compare', key: 'nav.compare', icon: GitCompare, shortcut: 'c' },
     ],

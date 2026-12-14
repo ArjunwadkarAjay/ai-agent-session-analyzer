@@ -27,7 +27,8 @@
     "openMenu": "打开菜单",
     "search": "搜索会话…",
     "shortcuts": "键盘快捷键",
-    "jobs": "AI 设置"
+    "jobs": "AI 设置",
+    "live": "实时"
   },
   "palette": {
     "placeholder": "搜索会话、页面和操作…",
@@ -1105,5 +1106,47 @@
     "scanningFiles": "正在扫描 {{name}}… {{count}} 个文件",
     "parsing": "正在解析 {{count}} 个文件…",
     "importing": "正在导入 {{count}} 个文件…"
+  },
+  "live": {
+    "title": "实时会话",
+    "desc": "通过桥接程序跟踪正在运行的 Claude Code 会话，在它工作时查看指标和检查结果。",
+    "observeOnly": "实时读取只做观察。它不会修改、暂停代理或向其发送消息；它读取 Claude Code 写在你电脑上的会话记录。",
+    "pick": "要跟踪的会话",
+    "followProject": "桥接程序所在项目的最新会话（自动跟随新会话）",
+    "followAny": "最新的 Claude Code 会话（自动跟随新会话）",
+    "refresh": "刷新列表",
+    "start": "开始跟踪",
+    "stop": "停止",
+    "noBridgeTitle": "连接桥接程序以跟踪实时会话",
+    "noBridgeBody": "实时读取需要本地桥接程序，它在你的电脑上读取正在运行的会话记录。数据不会离开你的电脑。",
+    "connect": "设置桥接程序",
+    "oldBridgeTitle": "请更新桥接程序",
+    "oldBridgeBody": "此桥接程序版本过旧，不支持实时读取。请用 npx -y @ai-agent-session-analyzer/bridge@latest 重新启动。",
+    "noSession": "尚未找到 Claude Code 会话。启动 Claude Code 后会显示在这里。",
+    "waiting": "正在等待会话记录…",
+    "idle": "选择一个会话，然后点击开始跟踪。",
+    "stopped": "已停止",
+    "waitingForUser": "等待你的输入",
+    "working": "代理工作中",
+    "lastActivity": "最近活动 {{time}}",
+    "openFull": "打开完整分析",
+    "editsSinceVerify": "上次测试后的编辑",
+    "editsSinceVerifySub": "之后没有运行测试或构建的代码编辑",
+    "worstFailure": "单个调用的最多失败次数",
+    "worstFailureSub": "达到 3 次即标记",
+    "checksTitle": "检查",
+    "checksDesc": "附带依据事件的确定性检查。请将每项标记为有用或噪音：你的回答用于衡量每项检查的准确率。",
+    "noFindings": "目前没有标记。",
+    "precision": "{{check}}：{{total}} 项中 {{useful}} 项标记为有用",
+    "check": {
+      "repeated_failure": "重复失败",
+      "unverified_edits": "未验证的编辑"
+    },
+    "repeatedFailure": "同一个 {{tool}} 调用失败了 {{count}} 次，期间没有文件改动：{{call}}",
+    "repeatedFailureChanged": "同一个 {{tool}} 调用失败了 {{count}} 次，期间有文件改动：{{call}}",
+    "unverifiedEdits": "代理在 {{count}} 处代码编辑后交回控制，之后没有运行测试或构建（{{files}}）。",
+    "evidence": "依据：",
+    "useful": "有用",
+    "noise": "噪音"
   }
 }

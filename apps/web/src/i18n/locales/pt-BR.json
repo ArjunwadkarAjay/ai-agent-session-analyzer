@@ -27,7 +27,8 @@
     "openMenu": "Abrir menu",
     "search": "Buscar sessões…",
     "shortcuts": "Atalhos de teclado",
-    "jobs": "Configuração de IA"
+    "jobs": "Configuração de IA",
+    "live": "Ao vivo"
   },
   "palette": {
     "placeholder": "Busque sessões, páginas e ações…",
@@ -1105,5 +1106,47 @@
     "scanningFiles": "Verificando {{name}}… {{count}} arquivos",
     "parsing": "Processando {{count}} arquivos…",
     "importing": "Importando {{count}} arquivo(s)…"
+  },
+  "live": {
+    "title": "Sessão ao vivo",
+    "desc": "Acompanhe uma sessão do Claude Code em andamento pela ponte e veja as métricas e verificações enquanto ela trabalha.",
+    "observeOnly": "A leitura ao vivo apenas observa. Ela nunca altera, pausa ou envia mensagens ao agente; ela lê a transcrição que o Claude Code grava no seu computador.",
+    "pick": "Sessão a acompanhar",
+    "followProject": "Sessão mais recente do projeto da ponte (acompanha novas sessões)",
+    "followAny": "Sessão mais recente do Claude Code (acompanha novas sessões)",
+    "refresh": "Atualizar a lista",
+    "start": "Começar a acompanhar",
+    "stop": "Parar",
+    "noBridgeTitle": "Conecte a ponte para acompanhar uma sessão ao vivo",
+    "noBridgeBody": "A leitura ao vivo precisa da ponte local, que lê a transcrição da sessão em andamento no seu computador. Nada sai da sua máquina.",
+    "connect": "Configurar a ponte",
+    "oldBridgeTitle": "Atualize a ponte",
+    "oldBridgeBody": "Esta ponte é antiga demais para a leitura ao vivo. Reinicie-a com npx -y @ai-agent-session-analyzer/bridge@latest.",
+    "noSession": "Nenhuma sessão do Claude Code encontrada ainda. Inicie o Claude Code e ela aparecerá aqui.",
+    "waiting": "Aguardando a transcrição…",
+    "idle": "Escolha uma sessão e clique em Começar a acompanhar.",
+    "stopped": "Parada",
+    "waitingForUser": "Aguardando você",
+    "working": "Agente trabalhando",
+    "lastActivity": "Última atividade {{time}}",
+    "openFull": "Abrir análise completa",
+    "editsSinceVerify": "Edições desde o último teste",
+    "editsSinceVerifySub": "Edições de código sem execução de testes ou build depois",
+    "worstFailure": "Mais falhas de uma chamada",
+    "worstFailureSub": "Sinalizado a partir de 3",
+    "checksTitle": "Verificações",
+    "checksDesc": "Verificações determinísticas com os eventos que as sustentam. Marque cada uma como útil ou ruído: suas respostas medem com que frequência cada verificação acerta.",
+    "noFindings": "Nada sinalizado até agora.",
+    "precision": "{{check}}: {{useful}} de {{total}} marcadas como úteis",
+    "check": {
+      "repeated_failure": "Falha repetida",
+      "unverified_edits": "Edições não verificadas"
+    },
+    "repeatedFailure": "A mesma chamada de {{tool}} falhou {{count}} vezes sem alteração de arquivos entre elas: {{call}}",
+    "repeatedFailureChanged": "A mesma chamada de {{tool}} falhou {{count}} vezes, com alterações de arquivos entre elas: {{call}}",
+    "unverifiedEdits": "O agente devolveu o controle após {{count}} edições de código sem testes ou build depois ({{files}}).",
+    "evidence": "Evidências:",
+    "useful": "Útil",
+    "noise": "Ruído"
   }
 }

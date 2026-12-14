@@ -26,6 +26,22 @@ export interface BridgeAgent {
   command?: string;
 }
 
+export interface LiveSessionInfo {
+  /** projects/<slug>/<id>.jsonl */
+  path: string;
+  project: string;
+  sessionId: string;
+  mtime: number;
+  size: number;
+}
+
+/** New transcript lines from the bridge. `reset` means start over (a new session or a rewritten file). */
+export interface LiveBatch {
+  session: string | null;
+  reset: boolean;
+  files: { path: string; lines: string[]; reset: boolean }[];
+}
+
 export interface SkillVisibility {
   project: string | null;
   global: string | null;
@@ -195,6 +211,7 @@ export class BridgeClient {
         const p = msg.id ? this.pending.get(msg.id) : undefined;
         if (!p) return;
         if (msg.type === 'update') p.onUpdate?.(msg.update);
+        else if (msg.type === 'live') p.onUpdate?.(msg);
         else if (msg.type === 'done' || msg.type === 'files') {
           this.pending.delete(msg.id);
           p.resolve(msg);
@@ -226,6 +243,11 @@ export class BridgeClient {
         /* closing */
       }
     }, 15_000);
+  }
+
+  /** True when the bridge can follow a running Claude Code session (protocol 4+). */
+  get canLive() {
+    return (this.info?.protocol ?? 0) >= 4;
   }
 
   /** True when the bridge can run all steps of a job itself (protocol 3+). */
@@ -289,6 +311,24 @@ export class BridgeClient {
   async readSessions(agent: string, path?: string): Promise<{ path: string; b64: string }[]> {
     const r = await this.request({ type: 'read-sessions', agent, path });
     return r.files ?? [];
+  }
+
+  async liveSessions(agent = 'claude-code'): Promise<{ sessions: LiveSessionInfo[]; project: string | null }> {
+    const r = await this.request({ type: 'live-sessions', agent });
+    return { sessions: r.sessions ?? [], project: r.project ?? null };
+  }
+
+  /**
+   * Follow a running session. `onBatch` gets every batch of new transcript lines; the promise
+   * settles when liveStop(id) is called or the bridge reports an error.
+   * Without `path` the bridge follows the newest session (in its own project folder if it has one).
+   */
+  liveWatch(id: string, opts: { agent?: string; path?: string; scope?: 'project' | 'any' }, onBatch: (b: LiveBatch) => void): Promise<void> {
+    return this.request({ type: 'live-watch', id, agent: opts.agent ?? 'claude-code', path: opts.path, scope: opts.scope }, onBatch);
+  }
+
+  liveStop(id: string) {
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ type: 'live-stop', id }));
   }
 
   close() {

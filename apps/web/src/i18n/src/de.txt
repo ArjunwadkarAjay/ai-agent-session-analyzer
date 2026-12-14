@@ -26,6 +26,7 @@ Menü öffnen
 Sitzungen suchen…
 Tastenkürzel
 KI-Einrichtung
+Live
 ## palette
 Sitzungen, Seiten und Aktionen suchen…
 Keine Ergebnisse.
@@ -1003,3 +1004,42 @@ Safari hat die Verbindung zur lokalen Bridge blockiert. Nutze Chrome, Edge oder 
 {{name}} wird durchsucht… {{count}} Dateien
 {{count}} Dateien werden verarbeitet…
 {{count}} Datei(en) werden importiert…
+## live
+Live-Sitzung
+Eine laufende Claude-Code-Sitzung über die Bridge verfolgen und ihre Metriken und Prüfungen während der Arbeit sehen.
+Das Live-Lesen beobachtet nur. Es ändert, pausiert oder benachrichtigt den Agenten nie; es liest das Transkript, das Claude Code auf deinem Computer schreibt.
+Zu verfolgende Sitzung
+Neueste Sitzung im Projekt der Bridge (folgt neuen Sitzungen)
+Neueste Claude-Code-Sitzung (folgt neuen Sitzungen)
+Liste aktualisieren
+Verfolgen starten
+Stoppen
+Verbinde die Bridge, um eine Live-Sitzung zu verfolgen
+Das Live-Lesen braucht die lokale Bridge, die das Transkript der laufenden Sitzung auf deinem Computer liest. Nichts verlässt deinen Rechner.
+Bridge einrichten
+Bridge aktualisieren
+Diese Bridge ist zu alt für das Live-Lesen. Starte sie neu mit npx -y @ai-agent-session-analyzer/bridge@latest.
+Noch keine Claude-Code-Sitzung gefunden. Starte Claude Code, dann erscheint sie hier.
+Warte auf das Transkript…
+Wähle eine Sitzung und klicke auf Verfolgen starten.
+Gestoppt
+Wartet auf dich
+Agent arbeitet
+Letzte Aktivität {{time}}
+Vollständige Analyse öffnen
+Änderungen seit dem letzten Test
+Codeänderungen ohne anschließenden Test- oder Build-Lauf
+Meiste Fehlschläge eines Aufrufs
+Ab 3 wird markiert
+Prüfungen
+Deterministische Prüfungen mit den zugrunde liegenden Ereignissen. Markiere jede als nützlich oder Rauschen: deine Antworten messen, wie oft jede Prüfung richtig liegt.
+Bisher nichts markiert.
+{{check}}: {{useful}} von {{total}} als nützlich markiert
+Wiederholter Fehlschlag
+Unverifizierte Änderungen
+Derselbe {{tool}}-Aufruf schlug {{count}}-mal fehl, ohne Dateiänderung dazwischen: {{call}}
+Derselbe {{tool}}-Aufruf schlug {{count}}-mal fehl, mit Dateiänderungen dazwischen: {{call}}
+Der Agent gab nach {{count}} Codeänderungen ohne anschließenden Test- oder Build-Lauf zurück ({{files}}).
+Belege:
+Nützlich
+Rauschen

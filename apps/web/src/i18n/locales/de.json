@@ -27,7 +27,8 @@
     "openMenu": "Menü öffnen",
     "search": "Sitzungen suchen…",
     "shortcuts": "Tastenkürzel",
-    "jobs": "KI-Einrichtung"
+    "jobs": "KI-Einrichtung",
+    "live": "Live"
   },
   "palette": {
     "placeholder": "Sitzungen, Seiten und Aktionen suchen…",
@@ -1105,5 +1106,47 @@
     "scanningFiles": "{{name}} wird durchsucht… {{count}} Dateien",
     "parsing": "{{count}} Dateien werden verarbeitet…",
     "importing": "{{count}} Datei(en) werden importiert…"
+  },
+  "live": {
+    "title": "Live-Sitzung",
+    "desc": "Eine laufende Claude-Code-Sitzung über die Bridge verfolgen und ihre Metriken und Prüfungen während der Arbeit sehen.",
+    "observeOnly": "Das Live-Lesen beobachtet nur. Es ändert, pausiert oder benachrichtigt den Agenten nie; es liest das Transkript, das Claude Code auf deinem Computer schreibt.",
+    "pick": "Zu verfolgende Sitzung",
+    "followProject": "Neueste Sitzung im Projekt der Bridge (folgt neuen Sitzungen)",
+    "followAny": "Neueste Claude-Code-Sitzung (folgt neuen Sitzungen)",
+    "refresh": "Liste aktualisieren",
+    "start": "Verfolgen starten",
+    "stop": "Stoppen",
+    "noBridgeTitle": "Verbinde die Bridge, um eine Live-Sitzung zu verfolgen",
+    "noBridgeBody": "Das Live-Lesen braucht die lokale Bridge, die das Transkript der laufenden Sitzung auf deinem Computer liest. Nichts verlässt deinen Rechner.",
+    "connect": "Bridge einrichten",
+    "oldBridgeTitle": "Bridge aktualisieren",
+    "oldBridgeBody": "Diese Bridge ist zu alt für das Live-Lesen. Starte sie neu mit npx -y @ai-agent-session-analyzer/bridge@latest.",
+    "noSession": "Noch keine Claude-Code-Sitzung gefunden. Starte Claude Code, dann erscheint sie hier.",
+    "waiting": "Warte auf das Transkript…",
+    "idle": "Wähle eine Sitzung und klicke auf Verfolgen starten.",
+    "stopped": "Gestoppt",
+    "waitingForUser": "Wartet auf dich",
+    "working": "Agent arbeitet",
+    "lastActivity": "Letzte Aktivität {{time}}",
+    "openFull": "Vollständige Analyse öffnen",
+    "editsSinceVerify": "Änderungen seit dem letzten Test",
+    "editsSinceVerifySub": "Codeänderungen ohne anschließenden Test- oder Build-Lauf",
+    "worstFailure": "Meiste Fehlschläge eines Aufrufs",
+    "worstFailureSub": "Ab 3 wird markiert",
+    "checksTitle": "Prüfungen",
+    "checksDesc": "Deterministische Prüfungen mit den zugrunde liegenden Ereignissen. Markiere jede als nützlich oder Rauschen: deine Antworten messen, wie oft jede Prüfung richtig liegt.",
+    "noFindings": "Bisher nichts markiert.",
+    "precision": "{{check}}: {{useful}} von {{total}} als nützlich markiert",
+    "check": {
+      "repeated_failure": "Wiederholter Fehlschlag",
+      "unverified_edits": "Unverifizierte Änderungen"
+    },
+    "repeatedFailure": "Derselbe {{tool}}-Aufruf schlug {{count}}-mal fehl, ohne Dateiänderung dazwischen: {{call}}",
+    "repeatedFailureChanged": "Derselbe {{tool}}-Aufruf schlug {{count}}-mal fehl, mit Dateiänderungen dazwischen: {{call}}",
+    "unverifiedEdits": "Der Agent gab nach {{count}} Codeänderungen ohne anschließenden Test- oder Build-Lauf zurück ({{files}}).",
+    "evidence": "Belege:",
+    "useful": "Nützlich",
+    "noise": "Rauschen"
   }
 }

@@ -27,7 +27,8 @@
     "openMenu": "Open menu",
     "search": "Search sessions…",
     "shortcuts": "Keyboard shortcuts",
-    "jobs": "AI Setup"
+    "jobs": "AI Setup",
+    "live": "Live"
   },
   "palette": {
     "placeholder": "Search sessions, pages and actions…",
@@ -1105,5 +1106,47 @@
     "scanningFiles": "Scanning {{name}}… {{count}} files",
     "parsing": "Parsing {{count}} files…",
     "importing": "Importing {{count}} file(s)…"
+  },
+  "live": {
+    "title": "Live session",
+    "desc": "Follow a running Claude Code session through the bridge and see its metrics and checks as it works.",
+    "observeOnly": "Live reading only observes. It never changes, pauses or messages the agent; it reads the transcript Claude Code writes on your computer.",
+    "pick": "Session to follow",
+    "followProject": "Newest session in the bridge's project (follows new sessions)",
+    "followAny": "Newest Claude Code session (follows new sessions)",
+    "refresh": "Refresh the list",
+    "start": "Start following",
+    "stop": "Stop",
+    "noBridgeTitle": "Connect the bridge to follow a live session",
+    "noBridgeBody": "Live reading needs the local bridge, which reads the running session's transcript on your computer. Nothing leaves your machine.",
+    "connect": "Set up the bridge",
+    "oldBridgeTitle": "Update the bridge",
+    "oldBridgeBody": "This bridge is too old for live reading. Restart it with npx -y @ai-agent-session-analyzer/bridge@latest.",
+    "noSession": "No Claude Code session found yet. Start Claude Code and it will appear here.",
+    "waiting": "Waiting for the transcript…",
+    "idle": "Choose a session and press Start following.",
+    "stopped": "Stopped",
+    "waitingForUser": "Waiting for you",
+    "working": "Agent working",
+    "lastActivity": "Last activity {{time}}",
+    "openFull": "Open full analysis",
+    "editsSinceVerify": "Edits since last test",
+    "editsSinceVerifySub": "Code edits with no test or build run after them",
+    "worstFailure": "Most failures of one call",
+    "worstFailureSub": "3 or more is flagged",
+    "checksTitle": "Checks",
+    "checksDesc": "Deterministic checks with the events behind them. Mark each one useful or noise: your answers measure how often each check is right.",
+    "noFindings": "Nothing flagged so far.",
+    "precision": "{{check}}: {{useful}} of {{total}} marked useful",
+    "check": {
+      "repeated_failure": "Repeated failure",
+      "unverified_edits": "Unverified edits"
+    },
+    "repeatedFailure": "The same {{tool}} call failed {{count}} times with no file change in between: {{call}}",
+    "repeatedFailureChanged": "The same {{tool}} call failed {{count}} times, with file changes in between: {{call}}",
+    "unverifiedEdits": "The agent handed back after {{count}} code edits with no test or build run after them ({{files}}).",
+    "evidence": "Evidence:",
+    "useful": "Useful",
+    "noise": "Noise"
   }
 }
