@@ -1,6 +1,6 @@
 # 1. Live tracing (priority 1)
 
-- **Status:** Proposal, nothing built yet.
+- **Status:** First build done for Claude Code (2026-12-14): steps 1–4 below. Precision of the two checks is not measured yet; it needs labels.
 - **Research caveat:** based on search summaries, not the full papers. See [research.md](research.md#passive-and-live-monitoring).
 
 Live tracing means reading an agent's session while it runs, rather than only after it ends. The bridge would follow the agent's transcript as it grows, compute the same metrics the app already computes for finished sessions, and show them live. At the end of the session it would recommend improvements when the evidence supports one.
@@ -84,13 +84,22 @@ Design ideas we took from this research:
 ## First build
 
 1. **Check flushing first.** Done for Claude Code: it writes its JSONL line by line during a session (see [Flush check](#flush-check-2026-12-14)).
-2. **Build a file tailer in the bridge for Claude Code,** plus a live panel in the app that updates the metrics every few seconds.
-3. **Start with two checks:** repeated failure and unverified edits. Measure them against sessions you already have, so the idea is tested with no risk to the agent's behaviour.
-4. **Add an end-of-session report** with evidence-linked recommendations, gated by thresholds.
+2. **Build a file tailer in the bridge for Claude Code,** plus a live panel in the app that updates the metrics every few seconds. Done:
+   - `packages/bridge/lib/tail.mjs` follows the newest transcript (in the bridge's project folder when it has one) and its sub-agent files. The bridge streams new lines with `live-watch` / `live-stop` (protocol 4).
+   - The app's **Live** page (`#/live`) re-parses the lines with the normal importer every 2 seconds and shows the metrics and checks.
+3. **Start with two checks:** repeated failure and unverified edits. Built in `packages/core/src/live.ts` (`liveChecks`):
+   - **repeated_failure:** one call (tool plus canonical input, ignoring the free-text `description`) failed 3 or more times. The finding says whether a file changed between the failures.
+   - **unverified_edits:** code was edited (prose files such as `.md` excluded), no test or build command ran after the last edit, and the agent handed control back (turn end, or the end of the session). A failing test run still counts as verification.
+
+   **Measuring them:** each finding on the Live page can be marked *useful* or *noise*; the page shows the share marked useful per check. For past sessions, `ASA_MEASURE_DIR=~/.claude/projects pnpm --filter @asa/core exec vitest run test/measure-live-checks --silent=false` prints how often each check fires and writes every finding to a review file to label; run it again with `ASA_LABELS=<file>` for precision. **Not measured yet:** the container this was built in had only one real session (no findings) and the synthetic fixtures.
+4. **Add an end-of-session report** with evidence-linked recommendations, gated by thresholds. Built in `packages/core/src/report.ts` (`sessionReport`) and shown on the Live page when the session stops or the agent hands back:
+   - findings are about this session;
+   - an instruction line (for `CLAUDE.md` / `AGENTS.md`) is suggested only when the same check fired in this session **and** in at least 3 sessions of the same project in the library, with the sessions and events listed;
+   - nothing is applied; the user copies the line if it fits.
 5. **Add other agents one at a time,** each tested against a real session.
 
 ## Open questions
 
-- How often does each agent flush its log?
+- How often does each agent flush its log? (Claude Code: line by line, checked.)
 - Which agents emit OpenTelemetry in practice, and is the reported Codex gap still open?
 - Which thresholds give useful precision? This needs measurement on real sessions, as the ROADMAP already asks for the loop rule.

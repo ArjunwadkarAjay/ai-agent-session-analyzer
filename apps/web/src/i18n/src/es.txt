@@ -1043,3 +1043,9 @@ El agente devolvió el control tras {{count}} ediciones de código sin pruebas n
 Evidencia:
 Útil
 Ruido
+Informe de fin de sesión
+Solo se sugiere un cambio reutilizable cuando una comprobación se activó en al menos {{min}} sesiones de este proyecto, porque una sola sesión puede engañar.
+No hay ningún cambio reutilizable que sugerir. Una comprobación debe activarse en al menos {{min}} sesiones de este proyecto (comparado con {{compared}} sesiones anteriores de tu biblioteca).
+Copiar la instrucción
+Visto en: {{sessions}}
+No se aplica nada automáticamente. Revisa la línea y añádela tú a CLAUDE.md o AGENTS.md si encaja.

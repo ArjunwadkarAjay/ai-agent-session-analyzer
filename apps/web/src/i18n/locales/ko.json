@@ -1147,6 +1147,12 @@
     "unverifiedEdits": "에이전트가 코드 편집 {{count}}개 후 테스트나 빌드 없이 제어를 넘겼습니다({{files}}).",
     "evidence": "근거:",
     "useful": "유용함",
-    "noise": "노이즈"
+    "noise": "노이즈",
+    "reportTitle": "세션 종료 보고서",
+    "reportDesc": "한 세션만으로는 오해할 수 있으므로, 이 프로젝트의 세션 {{min}}개 이상에서 검사가 발생한 경우에만 재사용 가능한 변경을 제안합니다.",
+    "reportNone": "제안할 재사용 가능한 변경이 없습니다. 이 프로젝트의 세션 {{min}}개 이상에서 검사가 발생해야 합니다(라이브러리의 이전 세션 {{compared}}개와 비교).",
+    "copyInstruction": "지침 복사",
+    "reportSessions": "발생한 세션: {{sessions}}",
+    "reportReview": "자동으로 적용되는 것은 없습니다. 내용을 검토하고 적절하면 직접 CLAUDE.md 또는 AGENTS.md에 추가하세요."
   }
 }

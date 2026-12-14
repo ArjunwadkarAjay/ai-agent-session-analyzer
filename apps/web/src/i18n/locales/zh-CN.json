@@ -1147,6 +1147,12 @@
     "unverifiedEdits": "代理在 {{count}} 处代码编辑后交回控制，之后没有运行测试或构建（{{files}}）。",
     "evidence": "依据：",
     "useful": "有用",
-    "noise": "噪音"
+    "noise": "噪音",
+    "reportTitle": "会话结束报告",
+    "reportDesc": "只有当某项检查在本项目至少 {{min}} 个会话中触发时，才会建议可复用的改动，因为单个会话可能产生误导。",
+    "reportNone": "暂无可建议的复用改动。某项检查需要在本项目至少 {{min}} 个会话中触发（已与库中 {{compared}} 个早期会话比较）。",
+    "copyInstruction": "复制指令",
+    "reportSessions": "出现在：{{sessions}}",
+    "reportReview": "不会自动应用任何内容。请审阅这一行，合适的话自行添加到 CLAUDE.md 或 AGENTS.md。"
   }
 }

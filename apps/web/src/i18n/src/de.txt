@@ -1043,3 +1043,9 @@ Der Agent gab nach {{count}} Codeänderungen ohne anschließenden Test- oder Bui
 Belege:
 Nützlich
 Rauschen
+Bericht zum Sitzungsende
+Eine wiederverwendbare Änderung wird nur vorgeschlagen, wenn eine Prüfung in mindestens {{min}} Sitzungen dieses Projekts angeschlagen hat, denn eine einzelne Sitzung kann täuschen.
+Keine wiederverwendbare Änderung vorzuschlagen. Eine Prüfung muss in mindestens {{min}} Sitzungen dieses Projekts anschlagen (verglichen mit {{compared}} früheren Sitzungen in deiner Bibliothek).
+Anweisung kopieren
+Gesehen in: {{sessions}}
+Nichts wird automatisch angewendet. Prüfe die Zeile und füge sie selbst in CLAUDE.md oder AGENTS.md ein, wenn sie passt.

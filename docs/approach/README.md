@@ -1,6 +1,6 @@
 # Phase 2 approach: live tracing, deterministic analysis and a self-improving harness
 
-- **Status:** Proposal. Nothing in this folder is built yet.
+- **Status:** Proposal. The first build of [live tracing](01-live-tracing.md#first-build) is done for Claude Code; everything else in this folder is not built yet.
 - **Date:** 2026-12-11
 - **Branch:** `phase2-approach`
 - **Research caveat:** the research was gathered from web-search summaries, not from reading the full papers. Every number and claim needs checking against its source before we build on it. See [research.md](research.md).

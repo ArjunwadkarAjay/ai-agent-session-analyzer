@@ -1147,6 +1147,12 @@
     "unverifiedEdits": "The agent handed back after {{count}} code edits with no test or build run after them ({{files}}).",
     "evidence": "Evidence:",
     "useful": "Useful",
-    "noise": "Noise"
+    "noise": "Noise",
+    "reportTitle": "End-of-session report",
+    "reportDesc": "A reusable change is suggested only when a check fired in at least {{min}} sessions of this project, because one session can mislead.",
+    "reportNone": "No reusable change to suggest. A check has to fire in at least {{min}} sessions of this project (compared with {{compared}} earlier sessions in your library).",
+    "copyInstruction": "Copy the instruction",
+    "reportSessions": "Seen in: {{sessions}}",
+    "reportReview": "Nothing is applied automatically. Review the line and add it to CLAUDE.md or AGENTS.md yourself if it fits."
   }
 }

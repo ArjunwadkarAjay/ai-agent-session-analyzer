@@ -4,6 +4,7 @@ export * from './util';
 export * from './spans';
 export * from './metrics';
 export * from './live';
+export * from './report';
 export * from './pricing';
 export * from './aggregate';
 export * from './format';

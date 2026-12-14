@@ -1147,6 +1147,12 @@
     "unverifiedEdits": "O agente devolveu o controle após {{count}} edições de código sem testes ou build depois ({{files}}).",
     "evidence": "Evidências:",
     "useful": "Útil",
-    "noise": "Ruído"
+    "noise": "Ruído",
+    "reportTitle": "Relatório de fim de sessão",
+    "reportDesc": "Uma mudança reutilizável só é sugerida quando uma verificação disparou em pelo menos {{min}} sessões deste projeto, porque uma única sessão pode enganar.",
+    "reportNone": "Nenhuma mudança reutilizável a sugerir. Uma verificação precisa disparar em pelo menos {{min}} sessões deste projeto (comparado com {{compared}} sessões anteriores na sua biblioteca).",
+    "copyInstruction": "Copiar a instrução",
+    "reportSessions": "Visto em: {{sessions}}",
+    "reportReview": "Nada é aplicado automaticamente. Revise a linha e adicione-a você mesmo ao CLAUDE.md ou AGENTS.md se fizer sentido."
   }
 }

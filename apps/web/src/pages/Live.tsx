@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { AlertTriangle, CircleDot, Coins, Eye, FileCode2, FlaskConical, Hash, Pause, Play, Radio, RefreshCw, Repeat, ThumbsDown, ThumbsUp, Wrench } from 'lucide-react';
-import type { LiveFinding } from '@asa/core';
+import { sessionReport, type LiveFinding } from '@asa/core';
 import { Badge, Button, Callout, Card, CardBody, CardHeader, EmptyState, PageHeader } from '@/components/ui/primitives';
 import { NativeSelect } from '@/components/ui/overlay';
 import { StatTile } from '@/components/bits';
+import { CopyButton } from '@/components/content';
+import { useSessionList } from '@/lib/store';
 import { bridge, type LiveSessionInfo } from '@/lib/bridge';
 import { useConnection } from '@/lib/connection';
 import { feedbackSummary, saveLiveSession, useLive, type LiveFeedback } from '@/lib/live';
@@ -116,6 +118,7 @@ function LiveBody({ onOpen }: { onOpen: (eventId?: string) => void }) {
     return () => clearInterval(i);
   }, []);
   if (!session || !m || !checks) return null;
+  const showReport = status !== 'watching' || checks.turnEnded;
   const summary = feedbackSummary(feedback);
   return (
     <div className="space-y-4" data-testid="live-body">
@@ -161,7 +164,36 @@ function LiveBody({ onOpen }: { onOpen: (eventId?: string) => void }) {
           )}
         </CardBody>
       </Card>
+      {showReport && <ReportCard />}
     </div>
+  );
+}
+
+/** End-of-session report: reusable changes only when a check fired across sessions of this project. */
+function ReportCard() {
+  const { t } = useTranslation();
+  const session = useLive((s) => s.session);
+  const history = useSessionList();
+  const report = React.useMemo(() => (session ? sessionReport(session, history) : undefined), [session, history]);
+  if (!report) return null;
+  return (
+    <Card data-testid="live-report">
+      <CardHeader title={t('live.reportTitle')} description={t('live.reportDesc', { min: report.minSessions })} />
+      <CardBody className="space-y-3">
+        {!report.recommendations.length && <p className="text-sm text-muted-foreground">{t('live.reportNone', { min: report.minSessions, compared: report.compared })}</p>}
+        {report.recommendations.map((r) => (
+          <div key={r.id} className="rounded-ui-sm border border-border p-3">
+            <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(`live.check.${r.check}`)}</div>
+            <div className="mt-1 flex items-start gap-2">
+              <code className="flex-1 whitespace-pre-wrap rounded bg-muted px-2 py-1.5 text-[12px]">{r.instruction}</code>
+              <CopyButton text={r.instruction} label={t('live.copyInstruction')} />
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">{t('live.reportSessions', { sessions: r.sessions.map((x) => x.title).slice(0, 5).join(' · ') })}</p>
+          </div>
+        ))}
+        <p className="text-xs text-muted-foreground">{t('live.reportReview')}</p>
+      </CardBody>
+    </Card>
   );
 }
 

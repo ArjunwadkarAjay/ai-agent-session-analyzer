@@ -1043,3 +1043,9 @@ O agente devolveu o controle após {{count}} edições de código sem testes ou 
 Evidências:
 Útil
 Ruído
+Relatório de fim de sessão
+Uma mudança reutilizável só é sugerida quando uma verificação disparou em pelo menos {{min}} sessões deste projeto, porque uma única sessão pode enganar.
+Nenhuma mudança reutilizável a sugerir. Uma verificação precisa disparar em pelo menos {{min}} sessões deste projeto (comparado com {{compared}} sessões anteriores na sua biblioteca).
+Copiar a instrução
+Visto em: {{sessions}}
+Nada é aplicado automaticamente. Revise a linha e adicione-a você mesmo ao CLAUDE.md ou AGENTS.md se fizer sentido.

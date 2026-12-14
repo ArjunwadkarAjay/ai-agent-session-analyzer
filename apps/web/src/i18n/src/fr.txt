@@ -1043,3 +1043,9 @@ L'agent a rendu la main après {{count}} modifications de code sans test ni buil
 Preuves :
 Utile
 Bruit
+Rapport de fin de session
+Un changement réutilisable n'est proposé que si une vérification s'est déclenchée dans au moins {{min}} sessions de ce projet, car une seule session peut induire en erreur.
+Aucun changement réutilisable à proposer. Une vérification doit se déclencher dans au moins {{min}} sessions de ce projet (comparé à {{compared}} sessions précédentes de votre bibliothèque).
+Copier l'instruction
+Vu dans : {{sessions}}
+Rien n'est appliqué automatiquement. Relisez la ligne et ajoutez-la vous-même à CLAUDE.md ou AGENTS.md si elle convient.
