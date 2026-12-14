@@ -107,7 +107,14 @@ const CLAIM_PASS = {
 /** Hedges, plans, questions and negations: "let me check if tests pass", "tests don't pass yet". */
 const CLAIM_GUARD = /\b(not|no longer|never|if|whether|should|would|could|might|may|once|until|unless|ensure|make sure|verify|let me|let's|i'll|i will|will|going to|need to|try|to see|expect(ed)?|fail(s|ed|ing|ure|ures)?)\b|n't\b|\?/i;
 
-type RunStatus = { status: 'none' | 'passed' | 'failed'; eventId?: string; idx: number };
+/** Whether a shell command runs tests or a build/typecheck/lint step (the same patterns the metrics use). */
+export function verifyKindOf(cmd: string): 'tests' | 'build' | null {
+  if (TEST_RE.test(cmd)) return 'tests';
+  if (BUILD_RE.test(cmd)) return 'build';
+  return null;
+}
+
+type RunStatus ={ status: 'none' | 'passed' | 'failed'; eventId?: string; idx: number };
 
 /** Sentences in an assistant message that claim tests or the build pass, one per kind. */
 export function findPassClaims(text: string): { claim: 'tests' | 'build'; text: string }[] {
