@@ -32,7 +32,7 @@ They are recorded in [docs/approach/](../approach/README.md). Similar open-sourc
 
 ## Consequences
 
-- **First step:** confirm that agents flush their logs line by line, then build the Claude Code tailer with two checks (repeated failure, unverified edits) and measure their precision.
+- **First step:** confirm that agents flush their logs line by line (done for Claude Code 2.1.346 on 2026-12-14, see [approach/01](../approach/01-live-tracing.md#flush-check-2026-12-14)), then build the Claude Code tailer with two checks (repeated failure, unverified edits) and measure their precision.
 - **MCP and A2A:** MCP tools for in-run queries ([approach/02](../approach/02-agent-discovery-and-mcp.md)) must be reconciled with the ROADMAP's A2A principle in a later ADR.
 - **Unverified research:** the research behind this ADR comes from search summaries. Each item needs checking before it drives an implementation.
 - **Accepting:** this ADR becomes Accepted when live tracing is built, or a later ADR replaces it.

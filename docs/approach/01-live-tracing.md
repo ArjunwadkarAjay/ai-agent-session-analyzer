@@ -29,11 +29,11 @@ Refinements agreed in the discussion:
 
 ## Can we trace a live session? Per-agent feasibility
 
-Most coding agents write their session log as they go, so a reader that follows the growing file can track a session. **This has not been tested on a live session yet.**
+Most coding agents write their session log as they go, so a reader that follows the growing file can track a session. **Claude Code has been checked on a live session (see [Flush check](#flush-check-2026-12-14)); the other agents have not.**
 
 | Agent | Log format | Live tail | Notes |
 |---|---|---|---|
-| Claude Code | JSONL under `~/.claude/projects` | Expected to work | Best first candidate |
+| Claude Code | JSONL under `~/.claude/projects` | Works (checked on 2.1.346) | Best first candidate |
 | Codex | JSONL under `~/.codex/sessions` | Expected to work | Second candidate |
 | Copilot CLI | JSONL `events.jsonl` under `session-state` | Probably | Flush frequency not checked |
 | Pi | JSONL under `~/.pi/agent/sessions` | Probably | Flush frequency not checked |
@@ -46,6 +46,15 @@ How the tail works:
 - **Handle partial lines.** The agent may be mid-write when we read, so the watcher keeps an unfinished last line until its newline arrives.
 - **Find the current session.** Match by project folder and by the most recently modified file. Also handle sub-agent files, which live in their own folders.
 - **Send to the app** over the bridge's existing WebSocket. Session data stays local.
+
+## Flush check (2026-12-14)
+
+Checked on Claude Code 2.1.346, inside a running session, by reading the session's own transcript:
+- **Every line was complete JSON.** 125 lines parsed with no partial line at the end of the file while the session was running.
+- **Events are written as they happen, not at the end of a turn.** A tool call carrying a unique marker string was found in the transcript while that same call was still running, before its result existed.
+- **Each record is one line.** Records the analyzer doesn't use (`queue-operation`, `attachment`, `ai-title`, `mode` and others) are interleaved with `user`, `assistant` and `system` records; the adapter already ignores them.
+
+Conclusion: tailing the Claude Code transcript is good enough for live reading. A reader still has to keep an unfinished last line, because a read can land between a write and its newline.
 
 ## A second route: OpenTelemetry
 
@@ -74,7 +83,7 @@ Design ideas we took from this research:
 
 ## First build
 
-1. **Check flushing first.** Confirm that Claude Code writes its JSONL line by line during a session. This decides whether tailing is good enough.
+1. **Check flushing first.** Done for Claude Code: it writes its JSONL line by line during a session (see [Flush check](#flush-check-2026-12-14)).
 2. **Build a file tailer in the bridge for Claude Code,** plus a live panel in the app that updates the metrics every few seconds.
 3. **Start with two checks:** repeated failure and unverified edits. Measure them against sessions you already have, so the idea is tested with no risk to the agent's behaviour.
 4. **Add an end-of-session report** with evidence-linked recommendations, gated by thresholds.
