@@ -5,6 +5,7 @@
 //  - agents run in the folder you start the bridge from, so project-local skills are visible
 //  - serves session files from the default agent folders (incl. ones browsers can't pick)
 //  - records every ACP exchange to ~/.asa/acp-recordings/*.acp.jsonl (importable in the app)
+//  - tails a running Claude Code session for the app's Live page (read-only, observe-only)
 //
 // Run it from npm:     npx -y @ai-agent-session-analyzer/bridge
 // From source (unreleased changes):  npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer
@@ -18,8 +19,9 @@ import { runPrompt, AcpChat } from '../lib/acp.mjs';
 import { pairingUrl } from '../lib/pairing.mjs';
 import { exportCursorSessions } from '../lib/cursor.mjs';
 import { VERSION } from '../lib/version.mjs';
+import { ClaudeLiveWatch, claudeProjectSlug, listClaudeSessions } from '../lib/tail.mjs';
 
-const PROTOCOL = 3;
+const PROTOCOL = 4; // 4: live-sessions / live-watch / live-stop
 const DEFAULT_APP = 'https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab';
 const SKILLS_REPO = 'ArjunwadkarAjay/ai-agent-session-analyzer';
 
@@ -327,6 +329,7 @@ function onConnection(ws, req) {
   const watched = new Set(); // jobs this socket is subscribed to
   const runningChats = new Map(); // chat request id → AbortController
   const chats = new Map(); // chat id → { chat, rec }
+  const watches = new Map(); // live-watch request id → ClaudeLiveWatch
   const send = (m) => ws.readyState === ws.OPEN && ws.send(JSON.stringify(m));
   ws.on('message', async (raw) => {
     let msg;
@@ -532,6 +535,39 @@ function onConnection(ws, req) {
       else runningChats.get(msg.id)?.abort('user-cancelled');
       return;
     }
+    if (msg.type === 'live-sessions' || msg.type === 'live-watch') {
+      // Live reading only supports Claude Code so far (docs/approach/01-live-tracing.md).
+      if (msg.agent !== 'claude-code') return send({ type: 'error', id: msg.id, message: `Live reading is not available for ${msg.agent} yet.` });
+      const root = SESSION_ROOTS['claude-code'][0];
+      const cwdProject = claudeProjectSlug(CWD);
+      const hasCwdProject = fs.existsSync(path.join(root, cwdProject));
+      if (msg.type === 'live-sessions') {
+        const list = listClaudeSessions(root, { limit: 30 }).map((x) => ({ ...x, path: path.posix.join('projects', x.project, `${x.sessionId}.jsonl`) }));
+        return send({ type: 'done', id: msg.id, sessions: list, project: hasCwdProject ? cwdProject : null });
+      }
+      let file;
+      if (msg.path) {
+        // Only main transcripts under the projects root: projects/<slug>/<id>.jsonl
+        const m = /^projects\/([^/\\]+)\/([^/\\]+\.jsonl)$/.exec(String(msg.path));
+        if (!m || m[1].startsWith('.') || m[2].startsWith('.')) return send({ type: 'error', id: msg.id, message: 'Not a Claude Code session path.' });
+        file = path.join(root, m[1], m[2]);
+        if (!fs.existsSync(file)) return send({ type: 'error', id: msg.id, message: 'That session file no longer exists.' });
+      }
+      // Without a path: follow the newest session, in the bridge's project folder when it has one.
+      const project = msg.scope === 'any' || !hasCwdProject ? undefined : cwdProject;
+      watches.get(msg.id)?.stop();
+      const w = new ClaudeLiveWatch(root, { file, project, onBatch: (b) => send({ type: 'live', id: msg.id, ...b }) });
+      watches.set(msg.id, w);
+      bridgeLog(`👁 live: watching ${file ? tilde(file) : `the newest Claude Code session${project ? ` in ${project}` : ''}`}`);
+      w.start();
+      if (!w.main) send({ type: 'live', id: msg.id, session: null, reset: true, files: [] });
+      return;
+    }
+    if (msg.type === 'live-stop') {
+      watches.get(msg.id)?.stop();
+      watches.delete(msg.id);
+      return send({ type: 'done', id: msg.id });
+    }
     if (msg.type === 'read-sessions') {
       // Cursor keeps all chats in one SQLite database that can reach tens of GB, so the bridge
       // reads it here and sends one small file per conversation instead of the database.
@@ -562,6 +598,8 @@ function onConnection(ws, req) {
     }
     for (const ac of runningChats.values()) ac.abort('socket-closed');
     chats.clear();
+    for (const w of watches.values()) w.stop();
+    watches.clear();
   });
 }
 

@@ -106,7 +106,7 @@ test('bridge authenticates, reports its folder and runs jobs and chats there', a
     await c.open;
     c.send({ type: 'hello', token: 'secret' });
     const ready = await c.wait((m) => m.type === 'ready');
-    assert.equal(ready.protocol, 3);
+    assert.equal(ready.protocol, 4);
     assert.equal(fs.realpathSync(ready.cwd), fs.realpathSync(project));
     assert.ok(ready.agents.some((a) => a.id === 'claude-code' && a.available));
     assert.equal(ready.skills['claude-code'].visible, false);

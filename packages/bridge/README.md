@@ -5,6 +5,7 @@ Optional local helper for [AI Agent Session Analyzer](https://arjunwadkarajay.gi
 - Runs your coding agent over the [Agent Client Protocol](https://agentclientprotocol.com) (Claude Code, Codex, OpenCode, Gemini, Copilot, Pi or Cursor CLI) in the folder you start it from, for the in-app assistant and batch analysis jobs.
 - Serves session folders the browser cannot pick (hidden folders, Cursor's database).
 - Records ACP transcripts to `~/.asa/acp-recordings/`, which you can import into the app.
+- Follows a running Claude Code session for the app's **Live** page. It only reads the transcript under `~/.claude/projects`; it never changes or messages the agent.
 
 ## Run
 

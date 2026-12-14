@@ -14,6 +14,10 @@ import { isWebKitOnlyBrowser } from './browser';
  *                                                ← {type:"done", id, text, stopReason}  | {type:"error", id, message}
  *   → {type:"cancel", id}
  *   → {type:"read-sessions", id, agent, path?}   ← {type:"files", id, files:[{path, b64}]}
+ *   → {type:"live-sessions", id, agent}          ← {type:"done", id, sessions:[{path, project, sessionId, mtime, size}], project}
+ *   → {type:"live-watch", id, agent, path?, scope?} ← {type:"live", id, session, reset, files:[{path, lines, reset}]}…
+ *   → {type:"live-stop", id}                     ← {type:"done", id}
+ *   (protocol 4+; live reading only supports Claude Code so far)
  */
 export interface BridgeAgent {
   id: string;
