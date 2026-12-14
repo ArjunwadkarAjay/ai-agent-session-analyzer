@@ -5,7 +5,7 @@ import { lsGet, lsSet } from './db';
 import { getMetrics, useStore } from './store';
 
 /**
- * Live reading of a running Claude Code session (phase 2, docs/approach/01-live-tracing.md).
+ * Live reading of a running Claude Code session (design: docs/approach/01-live-tracing.md).
  * The bridge streams new transcript lines; the app keeps them, re-parses with the normal importer
  * every couple of seconds, and runs the same metrics plus the two live checks.
  * It only observes: nothing here changes or messages the agent.

@@ -1,4 +1,4 @@
-// Live tailing of agent transcripts (phase 2, docs/approach/01-live-tracing.md).
+// Live tailing of agent transcripts (design: docs/approach/01-live-tracing.md).
 // Only Claude Code for now: its JSONL transcript is written line by line during a turn.
 // The bridge only reads these files; nothing here writes to them or talks to the agent.
 import fs from 'node:fs';

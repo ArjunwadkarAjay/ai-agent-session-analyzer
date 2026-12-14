@@ -1,5 +1,5 @@
 /**
- * Live checks: the two checks the phase 2 plan starts with (ADR 0022, docs/approach/01).
+ * Live checks: repeated failure and unverified edits (design: ADR 0022, docs/approach/01).
  *
  * They are deterministic, read only the normalized events, and work the same on a session
  * that is still being written and on a finished one. Every finding names the event IDs behind it.

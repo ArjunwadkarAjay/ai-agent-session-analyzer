@@ -1,5 +1,5 @@
 /**
- * Measure the live checks on real sessions (phase 2 first build, step 3). Skipped unless asked:
+ * Measure the live checks on real sessions. Skipped unless asked:
  *
  *   ASA_MEASURE_DIR=~/.claude/projects pnpm --filter @asa/core exec vitest run test/measure-live-checks --silent=false
  *

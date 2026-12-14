@@ -1,5 +1,5 @@
 /**
- * End-of-session report (phase 2, docs/approach/01-live-tracing.md, "watch live, recommend at the end").
+ * End-of-session report: watch live, recommend at the end (design: docs/approach/01-live-tracing.md).
  *
  * Two outputs, kept apart on purpose:
  * - findings: what the live checks found in this session (session-level, with evidence);
