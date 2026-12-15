@@ -1109,11 +1109,11 @@
   },
   "live": {
     "title": "Live-Sitzung",
-    "desc": "Eine laufende Claude-Code-Sitzung über die Bridge verfolgen und ihre Metriken und Prüfungen während der Arbeit sehen.",
-    "observeOnly": "Das Live-Lesen beobachtet nur. Es ändert, pausiert oder benachrichtigt den Agenten nie; es liest das Transkript, das Claude Code auf deinem Computer schreibt.",
+    "desc": "Verfolge eine laufende Sitzung eines Coding-Agenten über die Bridge und sieh Metriken und Prüfungen während der Arbeit.",
+    "observeOnly": "Die Live-Ansicht beobachtet nur. Sie ändert, pausiert oder kontaktiert den Agenten nicht, sondern liest das Transkript auf deinem Computer.",
     "pick": "Zu verfolgende Sitzung",
     "followProject": "Neueste Sitzung im Projekt der Bridge (folgt neuen Sitzungen)",
-    "followAny": "Neueste Claude-Code-Sitzung (folgt neuen Sitzungen)",
+    "followAny": "Neueste Sitzung (neue Sitzungen verfolgen)",
     "refresh": "Liste aktualisieren",
     "start": "Verfolgen starten",
     "stop": "Stoppen",
@@ -1122,7 +1122,7 @@
     "connect": "Bridge einrichten",
     "oldBridgeTitle": "Bridge aktualisieren",
     "oldBridgeBody": "Diese Bridge ist zu alt für das Live-Lesen. Starte sie neu mit npx -y @ai-agent-session-analyzer/bridge@latest.",
-    "noSession": "Noch keine Claude-Code-Sitzung gefunden. Starte Claude Code, dann erscheint sie hier.",
+    "noSession": "Noch keine Sitzung gefunden. Starte den ausgewählten Coding-Agenten, dann erscheint sie hier.",
     "waiting": "Warte auf das Transkript…",
     "idle": "Wähle eine Sitzung und klicke auf Verfolgen starten.",
     "stopped": "Gestoppt",
@@ -1153,6 +1153,8 @@
     "reportNone": "Keine wiederverwendbare Änderung vorzuschlagen. Eine Prüfung muss in mindestens {{min}} Sitzungen dieses Projekts anschlagen (verglichen mit {{compared}} früheren Sitzungen in deiner Bibliothek).",
     "copyInstruction": "Anweisung kopieren",
     "reportSessions": "Gesehen in: {{sessions}}",
-    "reportReview": "Nichts wird automatisch angewendet. Prüfe die Zeile und füge sie selbst in CLAUDE.md oder AGENTS.md ein, wenn sie passt."
+    "reportReview": "Nichts wird automatisch angewendet. Prüfe die Zeile und füge sie selbst in CLAUDE.md oder AGENTS.md ein, wenn sie passt.",
+    "clear": "Leeren",
+    "pickAgent": "Coding-Agent auswählen"
   }
 }

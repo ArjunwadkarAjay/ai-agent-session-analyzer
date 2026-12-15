@@ -1109,11 +1109,11 @@
   },
   "live": {
     "title": "Session en direct",
-    "desc": "Suivez une session Claude Code en cours via le pont et voyez ses métriques et vérifications pendant qu'elle travaille.",
-    "observeOnly": "La lecture en direct ne fait qu'observer. Elle ne modifie, ne met en pause et n'envoie jamais de message à l'agent ; elle lit la transcription que Claude Code écrit sur votre ordinateur.",
+    "desc": "Suivez une session d’agent de programmation en cours via le bridge et consultez ses métriques et vérifications pendant son travail.",
+    "observeOnly": "La lecture en direct observe uniquement. Elle ne modifie pas l’agent, ne le met pas en pause et ne lui envoie aucun message ; elle lit la transcription sur votre ordinateur.",
     "pick": "Session à suivre",
     "followProject": "Session la plus récente du projet du pont (suit les nouvelles sessions)",
-    "followAny": "Session Claude Code la plus récente (suit les nouvelles sessions)",
+    "followAny": "Session la plus récente (suivre les nouvelles)",
     "refresh": "Actualiser la liste",
     "start": "Commencer le suivi",
     "stop": "Arrêter",
@@ -1122,7 +1122,7 @@
     "connect": "Configurer le pont",
     "oldBridgeTitle": "Mettez le pont à jour",
     "oldBridgeBody": "Ce pont est trop ancien pour la lecture en direct. Relancez-le avec npx -y @ai-agent-session-analyzer/bridge@latest.",
-    "noSession": "Aucune session Claude Code trouvée pour l'instant. Lancez Claude Code et elle apparaîtra ici.",
+    "noSession": "Aucune session trouvée pour le moment. Lancez l’agent sélectionné pour la voir apparaître ici.",
     "waiting": "En attente de la transcription…",
     "idle": "Choisissez une session et cliquez sur Commencer le suivi.",
     "stopped": "Arrêtée",
@@ -1153,6 +1153,8 @@
     "reportNone": "Aucun changement réutilisable à proposer. Une vérification doit se déclencher dans au moins {{min}} sessions de ce projet (comparé à {{compared}} sessions précédentes de votre bibliothèque).",
     "copyInstruction": "Copier l'instruction",
     "reportSessions": "Vu dans : {{sessions}}",
-    "reportReview": "Rien n'est appliqué automatiquement. Relisez la ligne et ajoutez-la vous-même à CLAUDE.md ou AGENTS.md si elle convient."
+    "reportReview": "Rien n'est appliqué automatiquement. Relisez la ligne et ajoutez-la vous-même à CLAUDE.md ou AGENTS.md si elle convient.",
+    "clear": "Effacer",
+    "pickAgent": "Agent de programmation à suivre"
   }
 }

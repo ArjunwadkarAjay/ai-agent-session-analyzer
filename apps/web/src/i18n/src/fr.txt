@@ -1006,11 +1006,12 @@ Traitement de {{count}} fichiers…
 Import de {{count}} fichier(s)…
 ## live
 Session en direct
-Suivez une session Claude Code en cours via le pont et voyez ses métriques et vérifications pendant qu'elle travaille.
-La lecture en direct ne fait qu'observer. Elle ne modifie, ne met en pause et n'envoie jamais de message à l'agent ; elle lit la transcription que Claude Code écrit sur votre ordinateur.
+Suivez une session d’agent de programmation en cours via le bridge et consultez ses métriques et vérifications pendant son travail.
+La lecture en direct observe uniquement. Elle ne modifie pas l’agent, ne le met pas en pause et ne lui envoie aucun message ; elle lit la transcription sur votre ordinateur.
+Agent de programmation à suivre
 Session à suivre
 Session la plus récente du projet du pont (suit les nouvelles sessions)
-Session Claude Code la plus récente (suit les nouvelles sessions)
+Session la plus récente (suivre les nouvelles)
 Actualiser la liste
 Commencer le suivi
 Arrêter
@@ -1019,7 +1020,7 @@ La lecture en direct nécessite le pont local, qui lit la transcription de la se
 Configurer le pont
 Mettez le pont à jour
 Ce pont est trop ancien pour la lecture en direct. Relancez-le avec npx -y @ai-agent-session-analyzer/bridge@latest.
-Aucune session Claude Code trouvée pour l'instant. Lancez Claude Code et elle apparaîtra ici.
+Aucune session trouvée pour le moment. Lancez l’agent sélectionné pour la voir apparaître ici.
 En attente de la transcription…
 Choisissez une session et cliquez sur Commencer le suivi.
 Arrêtée
@@ -1027,6 +1028,7 @@ En attente de vous
 Agent au travail
 Dernière activité {{time}}
 Ouvrir l'analyse complète
+Effacer
 Modifications depuis le dernier test
 Modifications de code sans test ni build exécuté ensuite
 Plus d'échecs d'un même appel

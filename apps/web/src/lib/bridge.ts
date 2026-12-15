@@ -17,7 +17,7 @@ import { isWebKitOnlyBrowser } from './browser';
  *   → {type:"live-sessions", id, agent}          ← {type:"done", id, sessions:[{path, project, sessionId, mtime, size}], project}
  *   → {type:"live-watch", id, agent, path?, scope?} ← {type:"live", id, session, reset, files:[{path, lines, reset}]}…
  *   → {type:"live-stop", id}                     ← {type:"done", id}
- *   (protocol 4+; live reading only supports Claude Code so far)
+ *   (protocol 5+: live reading supports append-only transcript agents)
  */
 export interface BridgeAgent {
   id: string;
@@ -27,7 +27,7 @@ export interface BridgeAgent {
 }
 
 export interface LiveSessionInfo {
-  /** projects/<slug>/<id>.jsonl */
+  /** Path relative to the bridge's allowlisted session root. */
   path: string;
   project: string;
   sessionId: string;
@@ -245,7 +245,7 @@ export class BridgeClient {
     }, 15_000);
   }
 
-  /** True when the bridge can follow a running Claude Code session (protocol 4+). */
+  /** True when the bridge can follow a live session (protocol 4+). */
   get canLive() {
     return (this.info?.protocol ?? 0) >= 4;
   }

@@ -1109,11 +1109,11 @@
   },
   "live": {
     "title": "实时会话",
-    "desc": "通过桥接程序跟踪正在运行的 Claude Code 会话，在它工作时查看指标和检查结果。",
-    "observeOnly": "实时读取只做观察。它不会修改、暂停代理或向其发送消息；它读取 Claude Code 写在你电脑上的会话记录。",
+    "desc": "通过桥接程序跟踪正在运行的编程代理会话，并在其工作时查看指标和检查结果。",
+    "observeOnly": "实时读取仅用于观察，不会更改、暂停或联系代理；它读取保存在你电脑上的会话记录。",
     "pick": "要跟踪的会话",
     "followProject": "桥接程序所在项目的最新会话（自动跟随新会话）",
-    "followAny": "最新的 Claude Code 会话（自动跟随新会话）",
+    "followAny": "最新会话（跟踪新会话）",
     "refresh": "刷新列表",
     "start": "开始跟踪",
     "stop": "停止",
@@ -1122,7 +1122,7 @@
     "connect": "设置桥接程序",
     "oldBridgeTitle": "请更新桥接程序",
     "oldBridgeBody": "此桥接程序版本过旧，不支持实时读取。请用 npx -y @ai-agent-session-analyzer/bridge@latest 重新启动。",
-    "noSession": "尚未找到 Claude Code 会话。启动 Claude Code 后会显示在这里。",
+    "noSession": "尚未找到会话。启动所选编程代理后，它会显示在这里。",
     "waiting": "正在等待会话记录…",
     "idle": "选择一个会话，然后点击开始跟踪。",
     "stopped": "已停止",
@@ -1153,6 +1153,8 @@
     "reportNone": "暂无可建议的复用改动。某项检查需要在本项目至少 {{min}} 个会话中触发（已与库中 {{compared}} 个早期会话比较）。",
     "copyInstruction": "复制指令",
     "reportSessions": "出现在：{{sessions}}",
-    "reportReview": "不会自动应用任何内容。请审阅这一行，合适的话自行添加到 CLAUDE.md 或 AGENTS.md。"
+    "reportReview": "不会自动应用任何内容。请审阅这一行，合适的话自行添加到 CLAUDE.md 或 AGENTS.md。",
+    "clear": "清除",
+    "pickAgent": "要跟踪的编程代理"
   }
 }

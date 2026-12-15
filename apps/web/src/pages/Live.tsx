@@ -11,18 +11,19 @@ import { CopyButton } from '@/components/content';
 import { useSessionList } from '@/lib/store';
 import { bridge, type LiveSessionInfo } from '@/lib/bridge';
 import { useConnection } from '@/lib/connection';
-import { feedbackSummary, saveLiveSession, useLive, type LiveFeedback } from '@/lib/live';
+import { feedbackSummary, LIVE_AGENTS, saveLiveSession, useLive, type LiveAgentId, type LiveFeedback } from '@/lib/live';
 import { useFormat } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 const FOLLOW = '__follow__';
 
-/** Live page: follow a running Claude Code session through the bridge. Observe-only. */
+/** Live page: follow a running coding-agent session through the bridge. Observe-only. */
 export default function LivePage() {
   const { t } = useTranslation();
   const nav = useNavigate();
   const status = useConnection((s) => s.status);
   const live = useLive();
+  const [agent, setAgent] = React.useState<LiveAgentId>('claude-code');
   const [sessions, setSessions] = React.useState<LiveSessionInfo[]>([]);
   const [project, setProject] = React.useState<string | null>(null);
   const [choice, setChoice] = React.useState(FOLLOW);
@@ -31,13 +32,13 @@ export default function LivePage() {
 
   const refresh = React.useCallback(async () => {
     try {
-      const r = await bridge.liveSessions();
+      const r = await bridge.liveSessions(agent);
       setSessions(r.sessions);
       setProject(r.project);
     } catch (e: any) {
       toast.error(e?.message ?? String(e));
     }
-  }, []);
+  }, [agent]);
   React.useEffect(() => {
     if (supported) void refresh();
   }, [supported, refresh]);
@@ -67,8 +68,11 @@ export default function LivePage() {
         align="start"
         actions={
           <div className="flex flex-nowrap items-center gap-2">
+            <NativeSelect value={agent} onChange={(e) => { setAgent(e.target.value as LiveAgentId); setChoice(FOLLOW); }} aria-label={t('live.pickAgent')} className="w-44 min-w-0 shrink" disabled={watching}>
+              {LIVE_AGENTS.filter((a) => a.id === 'claude-code' || (bridge.info?.protocol ?? 0) >= 5).map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+            </NativeSelect>
             <NativeSelect value={choice} onChange={(e) => setChoice(e.target.value)} aria-label={t('live.pick')} className="w-64 min-w-0 shrink" disabled={watching}>
-              <option value={FOLLOW}>{project ? t('live.followProject') : t('live.followAny')}</option>
+              <option value={FOLLOW}>{agent === 'claude-code' && project ? t('live.followProject') : t('live.followAny')}</option>
               {sessions.map((s) => (
                 <option key={s.path} value={s.path}>
                   {s.project.replace(/^-/, '').split('-').slice(-2).join('-')} · {s.sessionId.slice(0, 8)} · {new Date(s.mtime).toLocaleString()}
@@ -83,7 +87,7 @@ export default function LivePage() {
                 <Pause /> {t('live.stop')}
               </Button>
             ) : (
-              <Button className="shrink-0" onClick={() => void live.start(choice === FOLLOW ? undefined : choice)} data-testid="live-start">
+              <Button className="shrink-0" onClick={() => void live.start(choice === FOLLOW ? undefined : choice, agent)} data-testid="live-start">
                 <Play /> {t('live.start')}
               </Button>
             )}

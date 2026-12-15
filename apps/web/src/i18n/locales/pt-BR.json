@@ -1109,11 +1109,11 @@
   },
   "live": {
     "title": "Sessão ao vivo",
-    "desc": "Acompanhe uma sessão do Claude Code em andamento pela ponte e veja as métricas e verificações enquanto ela trabalha.",
-    "observeOnly": "A leitura ao vivo apenas observa. Ela nunca altera, pausa ou envia mensagens ao agente; ela lê a transcrição que o Claude Code grava no seu computador.",
+    "desc": "Acompanhe uma sessão ativa de um agente de programação pela ponte e veja métricas e verificações durante o trabalho.",
+    "observeOnly": "A leitura ao vivo apenas observa. Ela não altera, pausa nem envia mensagens ao agente; apenas lê a transcrição no seu computador.",
     "pick": "Sessão a acompanhar",
     "followProject": "Sessão mais recente do projeto da ponte (acompanha novas sessões)",
-    "followAny": "Sessão mais recente do Claude Code (acompanha novas sessões)",
+    "followAny": "Sessão mais recente (acompanhar novas sessões)",
     "refresh": "Atualizar a lista",
     "start": "Começar a acompanhar",
     "stop": "Parar",
@@ -1122,7 +1122,7 @@
     "connect": "Configurar a ponte",
     "oldBridgeTitle": "Atualize a ponte",
     "oldBridgeBody": "Esta ponte é antiga demais para a leitura ao vivo. Reinicie-a com npx -y @ai-agent-session-analyzer/bridge@latest.",
-    "noSession": "Nenhuma sessão do Claude Code encontrada ainda. Inicie o Claude Code e ela aparecerá aqui.",
+    "noSession": "Nenhuma sessão encontrada ainda. Inicie o agente selecionado e ela aparecerá aqui.",
     "waiting": "Aguardando a transcrição…",
     "idle": "Escolha uma sessão e clique em Começar a acompanhar.",
     "stopped": "Parada",
@@ -1153,6 +1153,8 @@
     "reportNone": "Nenhuma mudança reutilizável a sugerir. Uma verificação precisa disparar em pelo menos {{min}} sessões deste projeto (comparado com {{compared}} sessões anteriores na sua biblioteca).",
     "copyInstruction": "Copiar a instrução",
     "reportSessions": "Visto em: {{sessions}}",
-    "reportReview": "Nada é aplicado automaticamente. Revise a linha e adicione-a você mesmo ao CLAUDE.md ou AGENTS.md se fizer sentido."
+    "reportReview": "Nada é aplicado automaticamente. Revise a linha e adicione-a você mesmo ao CLAUDE.md ou AGENTS.md se fizer sentido.",
+    "clear": "Limpar",
+    "pickAgent": "Agente de programação para acompanhar"
   }
 }

@@ -1006,11 +1006,12 @@ Safari hat die Verbindung zur lokalen Bridge blockiert. Nutze Chrome, Edge oder 
 {{count}} Datei(en) werden importiert…
 ## live
 Live-Sitzung
-Eine laufende Claude-Code-Sitzung über die Bridge verfolgen und ihre Metriken und Prüfungen während der Arbeit sehen.
-Das Live-Lesen beobachtet nur. Es ändert, pausiert oder benachrichtigt den Agenten nie; es liest das Transkript, das Claude Code auf deinem Computer schreibt.
+Verfolge eine laufende Sitzung eines Coding-Agenten über die Bridge und sieh Metriken und Prüfungen während der Arbeit.
+Die Live-Ansicht beobachtet nur. Sie ändert, pausiert oder kontaktiert den Agenten nicht, sondern liest das Transkript auf deinem Computer.
+Coding-Agent auswählen
 Zu verfolgende Sitzung
 Neueste Sitzung im Projekt der Bridge (folgt neuen Sitzungen)
-Neueste Claude-Code-Sitzung (folgt neuen Sitzungen)
+Neueste Sitzung (neue Sitzungen verfolgen)
 Liste aktualisieren
 Verfolgen starten
 Stoppen
@@ -1019,7 +1020,7 @@ Das Live-Lesen braucht die lokale Bridge, die das Transkript der laufenden Sitzu
 Bridge einrichten
 Bridge aktualisieren
 Diese Bridge ist zu alt für das Live-Lesen. Starte sie neu mit npx -y @ai-agent-session-analyzer/bridge@latest.
-Noch keine Claude-Code-Sitzung gefunden. Starte Claude Code, dann erscheint sie hier.
+Noch keine Sitzung gefunden. Starte den ausgewählten Coding-Agenten, dann erscheint sie hier.
 Warte auf das Transkript…
 Wähle eine Sitzung und klicke auf Verfolgen starten.
 Gestoppt
@@ -1027,6 +1028,7 @@ Wartet auf dich
 Agent arbeitet
 Letzte Aktivität {{time}}
 Vollständige Analyse öffnen
+Leeren
 Änderungen seit dem letzten Test
 Codeänderungen ohne anschließenden Test- oder Build-Lauf
 Meiste Fehlschläge eines Aufrufs

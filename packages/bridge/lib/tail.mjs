@@ -120,6 +120,82 @@ export class FileTail {
   }
 }
 
+/** Watches a single append-only session transcript for any file-backed agent. */
+export class AgentLiveWatch {
+  constructor(roots, { agent, file, follow = !file, accepts, onBatch, intervalMs = 1000 } = {}) {
+    this.roots = roots;
+    this.agent = agent;
+    this.follow = follow;
+    this.accepts = accepts;
+    this.onBatch = onBatch;
+    this.intervalMs = intervalMs;
+    this.main = null;
+    this.tail = null;
+    this.switched = false;
+    this.timer = null;
+    if (file) this.switchTo(file);
+  }
+
+  rel(abs) {
+    const i = this.roots.findIndex((root) => abs.startsWith(root + path.sep));
+    if (i < 0) return null;
+    return path.posix.join(path.basename(this.roots[i]), path.relative(this.roots[i], abs).split(path.sep).join('/'));
+  }
+
+  switchTo(file) {
+    this.main = file;
+    this.tail = new FileTail(file);
+    this.switched = true;
+  }
+
+  tick() {
+    if (this.follow) {
+      let newest = null;
+      for (const root of this.roots) {
+        const walk = (dir, depth) => {
+          if (depth > 8) return;
+          let entries;
+          try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+          for (const e of entries) {
+            const full = path.join(dir, e.name);
+            if (e.isDirectory()) walk(full, depth + 1);
+            else if (e.isFile() && this.accepts(full)) {
+              try {
+                const st = fs.statSync(full);
+                if (!newest || st.mtimeMs > newest.mtime) newest = { path: full, mtime: st.mtimeMs };
+              } catch { /* file disappeared while listing */ }
+            }
+          }
+        };
+        walk(root, 0);
+      }
+      if (newest && newest.path !== this.main) this.switchTo(newest.path);
+    }
+    if (!this.main || !this.tail) return null;
+    const rel = this.rel(this.main);
+    if (!rel) return null;
+    const result = this.tail.poll();
+    const reset = this.switched || result.reset;
+    this.switched = false;
+    if (!result.lines.length && !reset) return null;
+    const batch = { session: rel, reset, files: [{ path: rel, lines: result.lines, reset: result.reset }] };
+    this.onBatch?.(batch);
+    return batch;
+  }
+
+  start() {
+    this.tick();
+    this.timer = setInterval(() => { try { this.tick(); } catch { /* recover on next poll */ } }, this.intervalMs);
+    this.timer.unref?.();
+    return this;
+  }
+
+  stop() {
+    clearInterval(this.timer);
+    this.timer = null;
+  }
+}
+
 /**
  * Watches one Claude Code session: its main transcript plus any sub-agent transcripts that
  * appear. With `follow`, it moves to a newer session in the same project when one starts.

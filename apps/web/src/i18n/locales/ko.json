@@ -1109,11 +1109,11 @@
   },
   "live": {
     "title": "라이브 세션",
-    "desc": "브리지를 통해 실행 중인 Claude Code 세션을 따라가며 작업 중 지표와 검사를 확인합니다.",
-    "observeOnly": "라이브 읽기는 관찰만 합니다. 에이전트를 변경하거나 일시 중지하거나 메시지를 보내지 않으며, Claude Code가 컴퓨터에 기록하는 트랜스크립트를 읽습니다.",
+    "desc": "브리지를 통해 실행 중인 코딩 에이전트 세션을 추적하고 작업 중 메트릭과 검사를 확인하세요.",
+    "observeOnly": "실시간 읽기는 관찰만 합니다. 에이전트를 변경하거나 일시 중지하거나 메시지를 보내지 않고 컴퓨터의 트랜스크립트를 읽습니다.",
     "pick": "따라갈 세션",
     "followProject": "브리지 프로젝트의 최신 세션(새 세션을 따라감)",
-    "followAny": "최신 Claude Code 세션(새 세션을 따라감)",
+    "followAny": "최신 세션 (새 세션도 추적)",
     "refresh": "목록 새로 고침",
     "start": "따라가기 시작",
     "stop": "중지",
@@ -1122,7 +1122,7 @@
     "connect": "브리지 설정",
     "oldBridgeTitle": "브리지를 업데이트하세요",
     "oldBridgeBody": "이 브리지는 라이브 읽기를 지원하기에 너무 오래되었습니다. npx -y @ai-agent-session-analyzer/bridge@latest 로 다시 시작하세요.",
-    "noSession": "아직 Claude Code 세션이 없습니다. Claude Code를 시작하면 여기에 표시됩니다.",
+    "noSession": "아직 세션이 없습니다. 선택한 코딩 에이전트를 시작하면 여기에 표시됩니다.",
     "waiting": "트랜스크립트를 기다리는 중…",
     "idle": "세션을 선택하고 따라가기 시작을 누르세요.",
     "stopped": "중지됨",
@@ -1153,6 +1153,8 @@
     "reportNone": "제안할 재사용 가능한 변경이 없습니다. 이 프로젝트의 세션 {{min}}개 이상에서 검사가 발생해야 합니다(라이브러리의 이전 세션 {{compared}}개와 비교).",
     "copyInstruction": "지침 복사",
     "reportSessions": "발생한 세션: {{sessions}}",
-    "reportReview": "자동으로 적용되는 것은 없습니다. 내용을 검토하고 적절하면 직접 CLAUDE.md 또는 AGENTS.md에 추가하세요."
+    "reportReview": "자동으로 적용되는 것은 없습니다. 내용을 검토하고 적절하면 직접 CLAUDE.md 또는 AGENTS.md에 추가하세요.",
+    "clear": "지우기",
+    "pickAgent": "추적할 코딩 에이전트"
   }
 }

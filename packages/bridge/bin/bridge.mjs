@@ -5,7 +5,7 @@
 //  - agents run in the folder you start the bridge from, so project-local skills are visible
 //  - serves session files from the default agent folders (incl. ones browsers can't pick)
 //  - records every ACP exchange to ~/.asa/acp-recordings/*.acp.jsonl (importable in the app)
-//  - tails a running Claude Code session for the app's Live page (read-only, observe-only)
+//  - tails append-only agent transcripts for the app's Live page (read-only, observe-only)
 //
 // Run it from npm:     npx -y @ai-agent-session-analyzer/bridge
 // From source (unreleased changes):  npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer
@@ -19,9 +19,9 @@ import { runPrompt, AcpChat } from '../lib/acp.mjs';
 import { pairingUrl } from '../lib/pairing.mjs';
 import { exportCursorSessions } from '../lib/cursor.mjs';
 import { VERSION } from '../lib/version.mjs';
-import { ClaudeLiveWatch, claudeProjectSlug, listClaudeSessions } from '../lib/tail.mjs';
+import { AgentLiveWatch, ClaudeLiveWatch, claudeProjectSlug, listClaudeSessions } from '../lib/tail.mjs';
 
-const PROTOCOL = 4; // 4: live-sessions / live-watch / live-stop
+const PROTOCOL = 5; // 4: Claude live reading; 5: append-only agent transcript live reading
 const DEFAULT_APP = 'https://arjunwadkarajay.github.io/ai-agent-session-analyzer/#/lab';
 const SKILLS_REPO = 'ArjunwadkarAjay/ai-agent-session-analyzer';
 
@@ -219,6 +219,15 @@ const ACCEPT = {
   'vscode-copilot': (p) => /[\\/](chatSessions|emptyWindowChatSessions)[\\/][^\\/]+\.jsonl?$/.test(p),
   acp: (p) => p.endsWith('.acp.jsonl'),
 };
+// Live tailing requires an append-only transcript. OpenCode's SQLite/JSON storage
+// needs a separate reader, so it remains importable but is not offered as live yet.
+const LIVE_TAIL_ACCEPT = {
+  codex: (p) => p.endsWith('.jsonl'),
+  pi: (p) => p.endsWith('.jsonl'),
+  'copilot-cli': (p) => p.endsWith('.jsonl'),
+  'vscode-copilot': (p) => /[\\/](?:chatSessions|emptyWindowChatSessions)[\\/][^\\/]+\.jsonl$/.test(p),
+  acp: (p) => p.endsWith('.acp.jsonl'),
+};
 const SKIP = new Set(['node_modules', '.git', 'snapshot', 'bin', 'log', 'cache', 'tool-output']);
 const MAX_TOTAL = 400 * 1024 * 1024;
 
@@ -250,6 +259,49 @@ function collect(agent) {
     walk(root, 0);
   }
   return out;
+}
+
+function liveRel(root, file) {
+  return path.posix.join(path.basename(root), path.relative(root, file).split(path.sep).join('/'));
+}
+
+function listAppendOnlySessions(agent, limit = 30) {
+  const accepts = LIVE_TAIL_ACCEPT[agent];
+  if (!accepts) return [];
+  const out = [];
+  for (const root of SESSION_ROOTS[agent] ?? []) {
+    const walk = (dir, depth) => {
+      if (depth > 8) return;
+      let entries;
+      try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+      for (const e of entries) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) walk(full, depth + 1);
+        else if (e.isFile() && accepts(full)) {
+          try {
+            const st = fs.statSync(full);
+            out.push({ path: liveRel(root, full), project: path.basename(path.dirname(full)), sessionId: path.basename(full).replace(/\.(?:acp\.)?jsonl$/, ''), mtime: st.mtimeMs, size: st.size });
+          } catch { /* file disappeared while listing */ }
+        }
+      }
+    };
+    walk(root, 0);
+  }
+  return out.sort((a, b) => b.mtime - a.mtime).slice(0, limit);
+}
+
+function resolveLivePath(agent, rel) {
+  const roots = SESSION_ROOTS[agent] ?? [];
+  for (const root of roots) {
+    const prefix = `${path.basename(root)}/`;
+    if (!String(rel).startsWith(prefix)) continue;
+    const tail = String(rel).slice(prefix.length);
+    if (!tail || tail.split(/[\\/]/).some((part) => !part || part === '.' || part === '..')) return null;
+    const full = path.resolve(root, tail);
+    if (!full.startsWith(path.resolve(root) + path.sep)) return null;
+    return full;
+  }
+  return null;
 }
 
 function recorder(agentId) {
@@ -536,29 +588,36 @@ function onConnection(ws, req) {
       return;
     }
     if (msg.type === 'live-sessions' || msg.type === 'live-watch') {
-      // Live reading only supports Claude Code so far (docs/approach/01-live-tracing.md).
-      if (msg.agent !== 'claude-code') return send({ type: 'error', id: msg.id, message: `Live reading is not available for ${msg.agent} yet.` });
-      const root = SESSION_ROOTS['claude-code'][0];
-      const cwdProject = claudeProjectSlug(CWD);
-      const hasCwdProject = fs.existsSync(path.join(root, cwdProject));
+      const agent = String(msg.agent ?? 'claude-code');
+      const root = SESSION_ROOTS[agent]?.[0];
+      if (!root || (agent !== 'claude-code' && !LIVE_TAIL_ACCEPT[agent])) return send({ type: 'error', id: msg.id, message: `Live reading is not available for ${agent} yet.` });
       if (msg.type === 'live-sessions') {
-        const list = listClaudeSessions(root, { limit: 30 }).map((x) => ({ ...x, path: path.posix.join('projects', x.project, `${x.sessionId}.jsonl`) }));
-        return send({ type: 'done', id: msg.id, sessions: list, project: hasCwdProject ? cwdProject : null });
+        if (agent === 'claude-code') {
+          const cwdProject = claudeProjectSlug(CWD);
+          const list = listClaudeSessions(root, { limit: 30 }).map((x) => ({ ...x, path: path.posix.join('projects', x.project, `${x.sessionId}.jsonl`) }));
+          return send({ type: 'done', id: msg.id, sessions: list, project: fs.existsSync(path.join(root, cwdProject)) ? cwdProject : null });
+        }
+        return send({ type: 'done', id: msg.id, sessions: listAppendOnlySessions(agent), project: null });
       }
       let file;
       if (msg.path) {
-        // Only main transcripts under the projects root: projects/<slug>/<id>.jsonl
-        const m = /^projects\/([^/\\]+)\/([^/\\]+\.jsonl)$/.exec(String(msg.path));
-        if (!m || m[1].startsWith('.') || m[2].startsWith('.')) return send({ type: 'error', id: msg.id, message: 'Not a Claude Code session path.' });
-        file = path.join(root, m[1], m[2]);
+        if (agent === 'claude-code') {
+          const m = /^projects\/([^/\\]+)\/([^/\\]+\.jsonl)$/.exec(String(msg.path));
+          if (!m || m[1].startsWith('.') || m[2].startsWith('.')) return send({ type: 'error', id: msg.id, message: 'Not a Claude Code session path.' });
+          file = path.join(root, m[1], m[2]);
+        } else {
+          file = resolveLivePath(agent, msg.path);
+          if (!file || !LIVE_TAIL_ACCEPT[agent](file)) return send({ type: 'error', id: msg.id, message: 'Not a supported live session path.' });
+        }
         if (!fs.existsSync(file)) return send({ type: 'error', id: msg.id, message: 'That session file no longer exists.' });
       }
-      // Without a path: follow the newest session, in the bridge's project folder when it has one.
-      const project = msg.scope === 'any' || !hasCwdProject ? undefined : cwdProject;
       watches.get(msg.id)?.stop();
-      const w = new ClaudeLiveWatch(root, { file, project, onBatch: (b) => send({ type: 'live', id: msg.id, ...b }) });
+      const onBatch = (b) => send({ type: 'live', id: msg.id, ...b });
+      const w = agent === 'claude-code'
+        ? new ClaudeLiveWatch(root, { file, project: msg.scope === 'any' ? undefined : (file ? undefined : (fs.existsSync(path.join(root, claudeProjectSlug(CWD))) ? claudeProjectSlug(CWD) : undefined)), onBatch })
+        : new AgentLiveWatch(SESSION_ROOTS[agent], { agent, file, accepts: LIVE_TAIL_ACCEPT[agent], onBatch });
       watches.set(msg.id, w);
-      bridgeLog(`👁 live: watching ${file ? tilde(file) : `the newest Claude Code session${project ? ` in ${project}` : ''}`}`);
+      bridgeLog(`👁 live: watching ${file ? tilde(file) : `the newest ${agent} session`}`);
       w.start();
       if (!w.main) send({ type: 'live', id: msg.id, session: null, reset: true, files: [] });
       return;

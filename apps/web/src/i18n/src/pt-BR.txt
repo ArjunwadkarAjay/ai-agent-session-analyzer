@@ -1006,11 +1006,12 @@ Processando {{count}} arquivos…
 Importando {{count}} arquivo(s)…
 ## live
 Sessão ao vivo
-Acompanhe uma sessão do Claude Code em andamento pela ponte e veja as métricas e verificações enquanto ela trabalha.
-A leitura ao vivo apenas observa. Ela nunca altera, pausa ou envia mensagens ao agente; ela lê a transcrição que o Claude Code grava no seu computador.
+Acompanhe uma sessão ativa de um agente de programação pela ponte e veja métricas e verificações durante o trabalho.
+A leitura ao vivo apenas observa. Ela não altera, pausa nem envia mensagens ao agente; apenas lê a transcrição no seu computador.
+Agente de programação para acompanhar
 Sessão a acompanhar
 Sessão mais recente do projeto da ponte (acompanha novas sessões)
-Sessão mais recente do Claude Code (acompanha novas sessões)
+Sessão mais recente (acompanhar novas sessões)
 Atualizar a lista
 Começar a acompanhar
 Parar
@@ -1019,7 +1020,7 @@ A leitura ao vivo precisa da ponte local, que lê a transcrição da sessão em 
 Configurar a ponte
 Atualize a ponte
 Esta ponte é antiga demais para a leitura ao vivo. Reinicie-a com npx -y @ai-agent-session-analyzer/bridge@latest.
-Nenhuma sessão do Claude Code encontrada ainda. Inicie o Claude Code e ela aparecerá aqui.
+Nenhuma sessão encontrada ainda. Inicie o agente selecionado e ela aparecerá aqui.
 Aguardando a transcrição…
 Escolha uma sessão e clique em Começar a acompanhar.
 Parada
@@ -1027,6 +1028,7 @@ Aguardando você
 Agente trabalhando
 Última atividade {{time}}
 Abrir análise completa
+Limpar
 Edições desde o último teste
 Edições de código sem execução de testes ou build depois
 Mais falhas de uma chamada

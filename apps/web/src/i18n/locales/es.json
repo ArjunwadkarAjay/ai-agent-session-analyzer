@@ -1109,11 +1109,11 @@
   },
   "live": {
     "title": "Sesión en vivo",
-    "desc": "Sigue una sesión de Claude Code en curso a través del puente y ve sus métricas y comprobaciones mientras trabaja.",
-    "observeOnly": "La lectura en vivo solo observa. Nunca cambia, pausa ni envía mensajes al agente; lee la transcripción que Claude Code escribe en tu ordenador.",
+    "desc": "Sigue una sesión activa de un agente de programación mediante el puente y consulta sus métricas y comprobaciones mientras trabaja.",
+    "observeOnly": "La lectura en vivo solo observa. No cambia, pausa ni envía mensajes al agente; lee la transcripción guardada en tu ordenador.",
     "pick": "Sesión a seguir",
     "followProject": "Sesión más reciente del proyecto del puente (sigue las nuevas sesiones)",
-    "followAny": "Sesión más reciente de Claude Code (sigue las nuevas sesiones)",
+    "followAny": "Sesión más reciente (seguir las nuevas)",
     "refresh": "Actualizar la lista",
     "start": "Empezar a seguir",
     "stop": "Detener",
@@ -1122,7 +1122,7 @@
     "connect": "Configurar el puente",
     "oldBridgeTitle": "Actualiza el puente",
     "oldBridgeBody": "Este puente es demasiado antiguo para la lectura en vivo. Reinícialo con npx -y @ai-agent-session-analyzer/bridge@latest.",
-    "noSession": "Aún no se encontró ninguna sesión de Claude Code. Inicia Claude Code y aparecerá aquí.",
+    "noSession": "Aún no se encontró ninguna sesión. Inicia el agente seleccionado y aparecerá aquí.",
     "waiting": "Esperando la transcripción…",
     "idle": "Elige una sesión y pulsa Empezar a seguir.",
     "stopped": "Detenida",
@@ -1153,6 +1153,8 @@
     "reportNone": "No hay ningún cambio reutilizable que sugerir. Una comprobación debe activarse en al menos {{min}} sesiones de este proyecto (comparado con {{compared}} sesiones anteriores de tu biblioteca).",
     "copyInstruction": "Copiar la instrucción",
     "reportSessions": "Visto en: {{sessions}}",
-    "reportReview": "No se aplica nada automáticamente. Revisa la línea y añádela tú a CLAUDE.md o AGENTS.md si encaja."
+    "reportReview": "No se aplica nada automáticamente. Revisa la línea y añádela tú a CLAUDE.md o AGENTS.md si encaja.",
+    "clear": "Borrar",
+    "pickAgent": "Agente de programación que seguir"
   }
 }
