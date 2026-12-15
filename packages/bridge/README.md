@@ -17,6 +17,20 @@ npx -y @ai-agent-session-analyzer/bridge
 
 It listens on `localhost:47321`, protected by a pairing token, and prints a pairing link that connects the app. Press **o + Enter** to open the link, or **q + Enter** to quit. `--help` lists the options.
 
+## Run an unreleased version
+
+When the npm release is behind the branch you are working on, run the bridge from source. Start it from, or point `--cwd` at, the project whose Claude Code session you want to watch, because the Live page looks in `~/.claude/projects` for that folder's sessions.
+
+```bash
+# From a local checkout (includes unpushed commits). Run `pnpm install` once first.
+node packages/bridge/bin/bridge.mjs --cwd <project-folder> --app 'http://localhost:5173/#/live'
+
+# From a branch on GitHub (the branch must be pushed)
+npx -y github:ArjunwadkarAjay/ai-agent-session-analyzer#phase2-approach --app 'http://localhost:5173/#/live'
+```
+
+Quote the `--app` URL: in zsh an unquoted `#` is a problem. Use `#/live` for the Live page and `#/lab` for the assistant.
+
 Requires Node.js 18 or later. Reading Cursor history needs Node.js 22.5 or later (`node:sqlite`).
 
 ## License
