@@ -37,12 +37,13 @@ The MCP module should be usable on its own: someone may want only the MCP server
 
 ## Consequences
 
-- Agents can be set up with one line: `claude mcp add asa -- npx -y @ai-agent-session-analyzer/mcp`. This needs the package published; there is no publish workflow for it yet.
+- Agents can be set up with one line: `claude mcp add asa -- npx -y @ai-agent-session-analyzer/mcp`, once a version is published.
+- **Release:** `.github/workflows/publish-mcp.yml` follows the bridge's workflow ([0021](0021-publish-bridge-to-npm.md)). A `mcp-v<version>` tag, or a manual run (a dry run by default), runs the tests and typecheck, builds the bundle, and checks that the bundle serves every default skill from an empty folder. It then stages the version with `npm stage publish` for a maintainer to approve on npmjs.com with 2FA. It uses the same `NPM_TOKEN` secret, refuses a tag that doesn't match the version, skips versions already on npm, and removes the build-only `devDependencies` (which name the unpublished `@asa/core`) before packing.
 - Agents that write JSONL transcripts are supported: Claude Code, Codex, Pi, Copilot CLI and ACP recordings. OpenCode, Cursor and VS Code Copilot Chat are not read yet: they need SQLite (sql.js with its WASM file) or a different layout.
 - `list_sessions` and other cross-session tools parse every transcript of an agent and cache the result until a file changes. `current_session_checks` parses only the newest transcript of the project. Large histories make the first cross-session call slow.
 - Tested in-process and through the built binary over stdio. It has not been tested inside each agent's MCP client yet (approach/02 asks for a test per agent).
 
 ## References
 
-- `packages/mcp/`
+- `packages/mcp/`, `.github/workflows/publish-mcp.yml`
 - [approach/02](../approach/02-agent-discovery-and-mcp.md), [approach/03](../approach/03-claims.md) (claims over MCP, not built)

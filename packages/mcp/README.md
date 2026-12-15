@@ -90,6 +90,10 @@ The package is three independent parts, also exported as a library (`dist/asa-mc
 
 `createServer()` in `src/server.ts` combines them.
 
+## Releasing
+
+Bump `version` in `packages/mcp/package.json`, then push a tag `mcp-v<version>` (for example `mcp-v0.0.1`). The **Stage MCP server on npm** workflow tests and builds the package and stages it on npm. A maintainer approves it on npmjs.com before it is public. A version with a `-` (like `0.0.2-beta.0`) goes to the `beta` tag.
+
 ## License
 
 Apache-2.0

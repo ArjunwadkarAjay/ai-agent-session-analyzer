@@ -1,0 +1,111 @@
+name: Stage MCP server on npm
+
+# Publishes packages/mcp as `@ai-agent-session-analyzer/mcp` (npm organization ai-agent-session-analyzer).
+#  - Push a tag `mcp-v<version>` (e.g. mcp-v0.0.1) whose version matches packages/mcp/package.json, or
+#  - run it by hand from the Actions tab (the workflow must be on the default branch to show there).
+# The package is one bundled file (dist/asa-mcp.mjs: the server, @asa/core and the default skills),
+# built by `prepack`, so it has no runtime dependencies.
+# It STAGES the version with `npm stage publish`; nothing is public until a maintainer approves it on
+# npmjs.com (or `npm stage approve <stage-id>`), with 2FA.
+# Needs the repository secret NPM_TOKEN: an npm granular token with staging access to the
+# ai-agent-session-analyzer organization (the same token the bridge uses).
+# Prerelease versions (with a `-`, like 0.0.1-beta.0) go to the `beta` dist-tag; others to `latest`.
+
+on:
+  push:
+    tags: ['mcp-v*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run: build the package and show its contents without staging it'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+concurrency:
+  group: publish-mcp
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Test and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: MCP tests (protocol, tools, skills, built server over stdio)
+        run: pnpm --filter @ai-agent-session-analyzer/mcp test
+      - name: Typecheck
+        run: pnpm --filter @ai-agent-session-analyzer/mcp typecheck
+
+      - name: Read version
+        id: v
+        working-directory: packages/mcp
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then echo "tag=beta" >> "$GITHUB_OUTPUT"; else echo "tag=latest" >> "$GITHUB_OUTPUT"; fi
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "mcp-v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package version $version (expected mcp-v$version)"
+            exit 1
+          fi
+
+      - name: Build and smoke-test the bundle
+        working-directory: packages/mcp
+        run: |
+          pnpm build
+          node bin/asa-mcp.mjs --help
+          # the bundle must answer initialize with the default skills, with no repository files next to it
+          out=$(cd "$RUNNER_TEMP" && printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"prompts/list"}' | node "$GITHUB_WORKSPACE/packages/mcp/bin/asa-mcp.mjs")
+          echo "$out"
+          skills=$(ls -d ../../skills/*/ | wc -l)
+          prompts=$(echo "$out" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const m=s.trim().split("\n").map(JSON.parse).find(x=>x.id===2);console.log(m.result.prompts.length)})')
+          if [[ "$prompts" != "$skills" ]]; then echo "::error::The bundle serves $prompts skills, expected $skills"; exit 1; fi
+
+      - name: Use an npm with staged publishing
+        run: npm install -g npm@11.21.3
+
+      - name: Skip if this version is already on npm or staged
+        id: exists
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if npm stage list "@ai-agent-session-analyzer/mcp" 2>/dev/null | grep -qF "${{ steps.v.outputs.version }}"; then
+            echo "::warning::@ai-agent-session-analyzer/mcp@${{ steps.v.outputs.version }} is already staged; approve it on npmjs.com"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          elif npm view "@ai-agent-session-analyzer/mcp@${{ steps.v.outputs.version }}" version >/dev/null 2>&1; then
+            echo "::warning::@ai-agent-session-analyzer/mcp@${{ steps.v.outputs.version }} is already published; bump the version in packages/mcp/package.json"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Package contents
+        working-directory: packages/mcp
+        run: |
+          cp ../../LICENSE .
+          # Build-time only: the bundle already contains @asa/core, which is not on npm.
+          npm pkg delete devDependencies
+          npm pack --dry-run
+
+      - name: Stage for approval on npmjs.com
+        if: steps.exists.outputs.published == 'false' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        working-directory: packages/mcp
+        run: |
+          npm stage publish --provenance --access public --tag ${{ steps.v.outputs.tag }}
+          echo "### Staged @ai-agent-session-analyzer/mcp@${{ steps.v.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Approve it on npmjs.com (or \`npm stage list\`, then \`npm stage approve <stage-id>\`) to make it public." >> "$GITHUB_STEP_SUMMARY"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
