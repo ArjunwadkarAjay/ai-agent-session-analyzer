@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { AlertTriangle, CircleDot, Coins, Eye, FileCode2, FlaskConical, Hash, Pause, Play, Radio, RefreshCw, Repeat, ThumbsDown, ThumbsUp, Wrench } from 'lucide-react';
+import { AlertTriangle, CircleDot, Coins, Eye, FileCode2, FlaskConical, Hash, Pause, Play, Radio, RefreshCw, Repeat, X, ThumbsDown, ThumbsUp, Wrench } from 'lucide-react';
 import { sessionReport, type LiveFinding } from '@asa/core';
 import { Badge, Button, Callout, Card, CardBody, CardHeader, EmptyState, PageHeader } from '@/components/ui/primitives';
 import { NativeSelect } from '@/components/ui/overlay';
@@ -64,9 +64,10 @@ export default function LivePage() {
       <PageHeader
         title={t('live.title')}
         description={t('live.desc')}
+        align="start"
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <NativeSelect value={choice} onChange={(e) => setChoice(e.target.value)} aria-label={t('live.pick')} className="max-w-72" disabled={watching}>
+          <div className="flex flex-nowrap items-center gap-2">
+            <NativeSelect value={choice} onChange={(e) => setChoice(e.target.value)} aria-label={t('live.pick')} className="w-64 min-w-0 shrink" disabled={watching}>
               <option value={FOLLOW}>{project ? t('live.followProject') : t('live.followAny')}</option>
               {sessions.map((s) => (
                 <option key={s.path} value={s.path}>
@@ -78,12 +79,17 @@ export default function LivePage() {
               <RefreshCw />
             </Button>
             {watching ? (
-              <Button variant="outline" onClick={() => live.stop()}>
+              <Button variant="outline" className="shrink-0" onClick={() => live.stop()}>
                 <Pause /> {t('live.stop')}
               </Button>
             ) : (
-              <Button onClick={() => void live.start(choice === FOLLOW ? undefined : choice)} data-testid="live-start">
+              <Button className="shrink-0" onClick={() => void live.start(choice === FOLLOW ? undefined : choice)} data-testid="live-start">
                 <Play /> {t('live.start')}
+              </Button>
+            )}
+            {(live.session || live.status === 'error') && (
+              <Button variant="ghost" className="shrink-0" onClick={() => live.clear()} data-testid="live-clear">
+                <X /> {t('live.clear')}
               </Button>
             )}
           </div>
@@ -99,7 +105,7 @@ export default function LivePage() {
       )}
       {live.status !== 'error' && !live.session && (
         <Card>
-          <CardBody className="text-sm text-muted-foreground">{watching ? (live.file === null ? t('live.noSession') : t('live.waiting')) : t('live.idle')}</CardBody>
+          <CardBody className="pt-4 text-sm text-muted-foreground">{watching ? (live.file === null ? t('live.noSession') : t('live.waiting')) : t('live.idle')}</CardBody>
         </Card>
       )}
       {live.session && live.metrics && live.checks && <LiveBody onOpen={openEvidence} />}

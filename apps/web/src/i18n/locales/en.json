@@ -1130,6 +1130,7 @@
     "working": "Agent working",
     "lastActivity": "Last activity {{time}}",
     "openFull": "Open full analysis",
+    "clear": "Clear",
     "editsSinceVerify": "Edits since last test",
     "editsSinceVerifySub": "Code edits with no test or build run after them",
     "worstFailure": "Most failures of one call",

@@ -32,6 +32,8 @@ interface LiveState {
   feedback: Record<string, LiveFeedback>;
   start(target?: string): Promise<void>;
   stop(): void;
+  /** stop following and drop the loaded session from the screen */
+  clear(): void;
   setFeedback(key: string, v: LiveFeedback | null): void;
 }
 
@@ -103,6 +105,13 @@ export const useLive = create<LiveState>((set, get) => ({
     // keep the last parse on screen; finish any lines still waiting
     void reparse().catch(() => {});
     if (get().status === 'watching') set({ status: 'idle' });
+  },
+
+  clear() {
+    get().stop();
+    files = new Map();
+    dirty = false;
+    set({ status: 'idle', file: undefined, session: undefined, metrics: undefined, checks: undefined, lines: 0, lastLineAt: undefined, error: undefined });
   },
 
   setFeedback(key, v) {
